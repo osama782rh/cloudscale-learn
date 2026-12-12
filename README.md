@@ -17,6 +17,9 @@ Une barre latérale unique, présente sur **toutes** les pages, donne accès à 
 | `quiz.html` | Réponses libres à taper, mêmes niveaux, mode exigeant |
 | `formations.html` | Révision par domaine (11 domaines × 10 niveaux, dans les deux modes) |
 
+`vocabulaire.html` réunit le glossaire anglais / français et un quiz à réponse tapée
+(énoncé en français, terme anglais à saisir).
+
 Les deux banques ont leur propre répétition espacée (6 paliers) et leur « révision du jour ».
 
 ### 2. Quiz par fournisseur
@@ -91,6 +94,7 @@ node audit.js              # trous de couverture et biais de longueur des QCM
 | Questions (réponses libres) | `data/*.js` |
 | Questions (choix multiples) | `qcm/*.js` |
 | Fiches d'étude | `fiches/*.js` |
+| Glossaire et quiz d'anglais | `tools/glossaire.js` |
 | Cours de certification (AZ-305, PCDE, Terraform) | `contenus/<parcours>/*.md` |
 | Banques des simulateurs dérivés (AZ-305, PCDE, DP-600, PL-300) | `tools/banque-<id>.js` + `node tools/make-certif.js` |
 | Liens de documentation | `tools/documentation.js` |

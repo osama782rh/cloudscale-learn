@@ -45,6 +45,7 @@
       { label: "Choix multiples",       href: "qcm.html",        icon: "list", count: "qcm" },
       { label: "Réponses libres",       href: "quiz.html",       icon: "pen",  count: "libre" },
       { label: "Révision par domaine",  href: "formations.html", icon: "grid", count: "domaines" },
+      { label: "Vocabulaire anglais", href: "vocabulaire.html", icon: "cap", count: "vocab" },
       { label: "Carnet d'erreurs",      href: "trainer.html#/notebook", icon: "note" }
     ]},
 

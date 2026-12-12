@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocabulaire anglais — CloudScale Learn</title>
+<meta name="description" content="Glossaire anglais du cloud engineering et quiz français vers anglais à réponse tapée.">
+<meta name="theme-color" content="#0b0f17">
+<link rel="stylesheet" href="assets/page.css">
+<style>
+  .btn{border:1px solid var(--border);background:var(--surface2);color:var(--ink);font:inherit;font-weight:650;
+    font-size:14px;padding:.55rem 1.1rem;border-radius:10px;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .barre{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .enonce{font-size:27px;font-weight:700;margin:14px 0 4px}
+  .saisie{width:100%;margin-top:14px;background:var(--bg);color:var(--ink);border:1px solid var(--border);
+    border-radius:10px;padding:.7rem .9rem;font:inherit;font-size:18px}
+  .saisie:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--faint);
+    font-variant-numeric:tabular-nums}
+  #retour{margin:16px 0 0}
+  .note.ok{background:var(--ok-soft);border-color:var(--ok)}
+  table.t td:first-child{font-weight:650}
+  s{color:var(--faint)}
+</style>
+</head>
+<body>
+<main class="page" id="csl-main">
+
+  <header class="ph">
+    <div class="eyebrow">Anglais technique</div>
+    <h1>Vocabulaire <span>cloud</span></h1>
+    <p>Le glossaire anglais / français, et un quiz à réponse tapée : l'énoncé est en français,
+       à toi de retrouver le terme anglais.</p>
+  </header>
+
+  <div class="chips" id="vues">
+    <button type="button" data-vue="quiz">Quiz français → anglais</button>
+    <button type="button" data-vue="liste">Glossaire</button>
+  </div>
+
+  <section id="vue-quiz">
+    <div id="reglages">
+      <div class="chips" id="cats"></div>
+      <div class="chips" id="tailles"></div>
+      <p class="shd">L'article (a, an, the) et « to » sont facultatifs, les majuscules aussi.
+         Entrée valide, puis Entrée passe à la question suivante.</p>
+      <div class="barre">
+        <button type="button" class="btn primary" id="demarrer">Commencer</button>
+        <button type="button" class="btn" id="revoir">Revoir mes erreurs</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="jeu">
+      <div class="meta"><span id="avance"></span><span id="score"></span></div>
+      <div class="enonce" id="enonce"></div>
+      <span class="pill" id="categorie"></span>
+      <form id="form" autocomplete="off">
+        <input class="saisie" id="saisie" type="text" lang="en" spellcheck="false" autocapitalize="off"
+               autocorrect="off" placeholder="Terme anglais" aria-label="Terme anglais">
+        <div id="retour" aria-live="polite"></div>
+        <div class="barre">
+          <button type="submit" class="btn primary" id="valider">Valider</button>
+          <button type="button" class="btn" id="passer">Je ne sais pas</button>
+          <button type="button" class="btn" id="quitter">Arrêter</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card hidden" id="bilan"></div>
+  </section>
+
+  <section id="vue-liste" class="hidden">
+    <div class="filt">
+      <input type="search" id="filtre" placeholder="Chercher un terme, en anglais ou en français" aria-label="Chercher">
+      <span class="res" id="nb"></span>
+    </div>
+    <div id="liste"></div>
+  </section>
+
+  <footer class="pf"><a href="index.html">← Tableau de bord</a></footer>
+</main>
+
+<script>
+/*__GLOSSAIRE__*/
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CLE = "csl_vocab_v1";
+const QUIZ = TERMES.filter(x => x.quiz !== false);
+const titreCat = id => CATEGORIES.find(c => c.id === id).titre;
+const enonce = x => x.q || x.fr;
+
+/* Erreurs à revoir, identifiées par leur énoncé. */
+function lireErreurs() {
+  try { return new Set(JSON.parse(localStorage.getItem(CLE)) || []); } catch (e) { return new Set(); }
+}
+const erreurs = lireErreurs();
+function sauver() {
+  try { localStorage.setItem(CLE, JSON.stringify([...erreurs])); } catch (e) { /* stockage indisponible */ }
+}
+
+function normaliser(s) {
+  return s.toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/(\d)\s*%/g, "$1%")
+    .replace(/[-\s]+/g, " ")
+    .replace(/[.!?,;:]+$/, "")
+    .trim()
+    .replace(/^(to|a|an|the) /, "");
+}
+/* Un verbe est accepté avec ou sans sa préposition (« to deploy », « deploy to »). */
+function estJuste(x, saisie) {
+  const attendu = x.rep.slice();
+  if (x.prep) x.prep.split("/").forEach(p => {
+    if (!p.includes("sb")) x.rep.forEach(r => attendu.push(r + " " + p.trim()));
+  });
+  const s = normaliser(saisie);
+  return attendu.some(r => normaliser(r) === s);
+}
+
+/* ---------- quiz ---------- */
+let categorie = "tout", taille = 10, serie = [], i = 0, bons = 0, repondu = false, rates = [];
+
+function puces(el, choix, actif, surClic) {
+  el.innerHTML = choix.map(c =>
+    `<button type="button" data-v="${c[0]}" class="${String(c[0]) === String(actif) ? "on" : ""}">${c[1]}</button>`).join("");
+  el.onclick = e => {
+    const b = e.target.closest("button");
+    if (b) surClic(b.dataset.v);
+  };
+}
+function reglages() {
+  puces($("#cats"),
+    [["tout", `Tout<span class="n">${QUIZ.length}</span>`]].concat(CATEGORIES.map(c =>
+      [c.id, `${esc(c.titre)}<span class="n">${QUIZ.filter(x => x.cat === c.id).length}</span>`])),
+    categorie, v => { categorie = v; reglages(); });
+  puces($("#tailles"), [[10, "10 questions"], [20, "20 questions"], [0, "Toutes"]],
+    taille, v => { taille = Number(v); reglages(); });
+  const n = QUIZ.filter(x => erreurs.has(enonce(x))).length;
+  $("#revoir").textContent = `Revoir mes erreurs (${n})`;
+  $("#revoir").disabled = !n;
+}
+function melanger(a) {
+  for (let k = a.length - 1; k > 0; k--) {
+    const j = Math.floor(Math.random() * (k + 1));
+    [a[k], a[j]] = [a[j], a[k]];
+  }
+  return a;
+}
+function montrer(id) {
+  ["reglages", "jeu", "bilan"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+}
+function lancer(liste) {
+  serie = melanger(liste.slice());
+  i = 0; bons = 0; rates = [];
+  montrer("jeu");
+  question();
+}
+function question() {
+  const x = serie[i];
+  repondu = false;
+  $("#avance").textContent = `Question ${i + 1} / ${serie.length}`;
+  $("#score").textContent = `${bons} juste${bons > 1 ? "s" : ""}`;
+  $("#enonce").textContent = enonce(x);
+  $("#categorie").textContent = titreCat(x.cat);
+  $("#retour").innerHTML = "";
+  $("#valider").textContent = "Valider";
+  $("#passer").classList.remove("hidden");
+  $("#saisie").value = "";
+  $("#saisie").readOnly = false;
+  $("#saisie").focus();
+}
+function corriger(juste) {
+  const x = serie[i];
+  repondu = true;
+  if (juste) { bons++; erreurs.delete(enonce(x)); }
+  else { rates.push(x); erreurs.add(enonce(x)); }
+  sauver();
+  const reponse = x.rep.join("  /  ") + (x.prep ? `  (+ ${x.prep})` : "");
+  $("#retour").innerHTML = `<div class="note ${juste ? "ok" : "warn"}">
+    <b>${juste ? "Juste !" : "Raté."}</b> <code>${esc(reponse)}</code>
+    ${x.ex ? `<br>${esc(x.ex)}` : ""}
+    ${x.faux ? `<br>À éviter : <s>${esc(x.faux)}</s>` : ""}</div>`;
+  $("#score").textContent = `${bons} juste${bons > 1 ? "s" : ""}`;
+  $("#valider").textContent = i + 1 < serie.length ? "Question suivante" : "Voir le bilan";
+  $("#passer").classList.add("hidden");
+  $("#saisie").readOnly = true;
+  $("#saisie").focus();
+}
+function bilan() {
+  $("#bilan").innerHTML = `<div class="enonce">${bons} / ${serie.length}</div>
+    <p class="shd">${rates.length ? "À retravailler :" : "Sans faute."}</p>
+    ${rates.length ? `<div class="wrapx"><table class="t">${rates.map(x =>
+      `<tr><td>${esc(enonce(x))}</td><td>${esc(x.rep.join(" / "))}</td></tr>`).join("")}</table></div>` : ""}
+    <div class="barre">
+      ${rates.length ? `<button type="button" class="btn primary" id="refaire">Refaire ces ${rates.length}</button>` : ""}
+      <button type="button" class="btn" id="retourner">Nouveau quiz</button>
+    </div>`;
+  montrer("bilan");
+  if (rates.length) { const liste = rates; $("#refaire").onclick = () => lancer(liste); }
+  $("#retourner").onclick = () => { reglages(); montrer("reglages"); };
+}
+
+$("#form").onsubmit = e => {
+  e.preventDefault();
+  if (repondu) { if (++i < serie.length) question(); else bilan(); return; }
+  const v = $("#saisie").value;
+  if (v.trim()) corriger(estJuste(serie[i], v));
+};
+$("#passer").onclick = () => corriger(false);
+$("#quitter").onclick = () => { reglages(); montrer("reglages"); };
+$("#demarrer").onclick = () => {
+  const liste = melanger(QUIZ.filter(x => categorie === "tout" || x.cat === categorie));
+  lancer(taille ? liste.slice(0, taille) : liste);
+};
+$("#revoir").onclick = () => lancer(QUIZ.filter(x => erreurs.has(enonce(x))));
+
+/* ---------- glossaire ---------- */
+function tableau(titre, entetes, lignes) {
+  return lignes.length ? `<h2 class="sh">${esc(titre)}</h2><div class="wrapx"><table class="t">
+    <tr>${entetes.map(h => `<th>${h}</th>`).join("")}</tr>
+    ${lignes.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>` : "";
+}
+function dessiner() {
+  const q = $("#filtre").value.trim().toLowerCase();
+  const vu = (...champs) => !q || champs.join(" ").toLowerCase().includes(q);
+  const termes = TERMES.filter(x => x.liste !== false && vu(x.t, x.fr, x.ex || ""));
+  const de = cat => termes.filter(x => x.cat === cat);
+  const sons = PRONONCIATION.filter(p => vu(p[0], p[1]));
+  $("#liste").innerHTML =
+    tableau(titreCat("verbes"), ["English", "Takes", "Example", "Français"],
+      de("verbes").map(x => [esc(x.t), esc(x.prep || "—"), esc(x.ex), esc(x.fr)])) +
+    tableau(titreCat("noms"), ["English", "Français", "Note"],
+      de("noms").map(x => [esc(x.t), esc(x.fr), esc(x.ex)])) +
+    tableau(titreCat("pieges"), ["Tu veux dire", "Faux", "Juste", "Note"],
+      de("pieges").map(x => [esc(x.fr), x.faux ? `<s>${esc(x.faux)}</s>` : "—", esc(x.t), esc(x.ex || "")])) +
+    tableau("Prononciation", ["Word", "How to say it"], sons.map(p => [esc(p[0]), esc(p[1])])) +
+    (q ? "" : `<div class="note info" style="margin-top:16px">${CONSEILS.map(esc).join("<br>")}</div>`);
+  $("#nb").textContent = `${termes.length + sons.length} entrées`;
+}
+$("#filtre").oninput = dessiner;
+
+/* ---------- vues ---------- */
+function vue(nom) {
+  $("#vue-quiz").classList.toggle("hidden", nom !== "quiz");
+  $("#vue-liste").classList.toggle("hidden", nom !== "liste");
+  document.querySelectorAll("#vues button").forEach(b => b.classList.toggle("on", b.dataset.vue === nom));
+}
+$("#vues").onclick = e => { const b = e.target.closest("button"); if (b) vue(b.dataset.vue); };
+
+reglages();
+dessiner();
+vue("quiz");
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocabulaire anglais — CloudScale Learn</title>
+<meta name="description" content="Glossaire anglais du cloud engineering et quiz français vers anglais à réponse tapée.">
+<meta name="theme-color" content="#0b0f17">
+<link rel="stylesheet" href="assets/page.css">
+<style>
+  .btn{border:1px solid var(--border);background:var(--surface2);color:var(--ink);font:inherit;font-weight:650;
+    font-size:14px;padding:.55rem 1.1rem;border-radius:10px;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .barre{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .enonce{font-size:27px;font-weight:700;margin:14px 0 4px}
+  .saisie{width:100%;margin-top:14px;background:var(--bg);color:var(--ink);border:1px solid var(--border);
+    border-radius:10px;padding:.7rem .9rem;font:inherit;font-size:18px}
+  .saisie:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--faint);
+    font-variant-numeric:tabular-nums}
+  #retour{margin:16px 0 0}
+  .note.ok{background:var(--ok-soft);border-color:var(--ok)}
+  table.t td:first-child{font-weight:650}
+  s{color:var(--faint)}
+</style>
+
+<!--CSL:HEAD-->
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg">
+<script src="assets/data.js"></script>
+<!--/CSL:HEAD-->
+</head>
+<body>
+<main class="page" id="csl-main">
+
+  <header class="ph">
+    <div class="eyebrow">Anglais technique</div>
+    <h1>Vocabulaire <span>cloud</span></h1>
+    <p>Le glossaire anglais / français, et un quiz à réponse tapée : l'énoncé est en français,
+       à toi de retrouver le terme anglais.</p>
+  </header>
+
+  <div class="chips" id="vues">
+    <button type="button" data-vue="quiz">Quiz français → anglais</button>
+    <button type="button" data-vue="liste">Glossaire</button>
+  </div>
+
+  <section id="vue-quiz">
+    <div id="reglages">
+      <div class="chips" id="cats"></div>
+      <div class="chips" id="tailles"></div>
+      <p class="shd">L'article (a, an, the) et « to » sont facultatifs, les majuscules aussi.
+         Entrée valide, puis Entrée passe à la question suivante.</p>
+      <div class="barre">
+        <button type="button" class="btn primary" id="demarrer">Commencer</button>
+        <button type="button" class="btn" id="revoir">Revoir mes erreurs</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="jeu">
+      <div class="meta"><span id="avance"></span><span id="score"></span></div>
+      <div class="enonce" id="enonce"></div>
+      <span class="pill" id="categorie"></span>
+      <form id="form" autocomplete="off">
+        <input class="saisie" id="saisie" type="text" lang="en" spellcheck="false" autocapitalize="off"
+               autocorrect="off" placeholder="Terme anglais" aria-label="Terme anglais">
+        <div id="retour" aria-live="polite"></div>
+        <div class="barre">
+          <button type="submit" class="btn primary" id="valider">Valider</button>
+          <button type="button" class="btn" id="passer">Je ne sais pas</button>
+          <button type="button" class="btn" id="quitter">Arrêter</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card hidden" id="bilan"></div>
+  </section>
+
+  <section id="vue-liste" class="hidden">
+    <div class="filt">
+      <input type="search" id="filtre" placeholder="Chercher un terme, en anglais ou en français" aria-label="Chercher">
+      <span class="res" id="nb"></span>
+    </div>
+    <div id="liste"></div>
+  </section>
+
+  <footer class="pf"><a href="index.html">← Tableau de bord</a></footer>
+</main>
+
+<script>
+const CATEGORIES = [{"id":"verbes","titre":"Verbes et prépositions"},{"id":"noms","titre":"Noms (plateforme)"},{"id":"pieges","titre":"Faux amis et pièges"}];
+const TERMES = [{"cat":"verbes","t":"to provision","prep":"","ex":"Terraform provisions the network.","fr":"provisionner","rep":["to provision"]},{"cat":"verbes","t":"to deploy","prep":"to","ex":"We deploy to production on Tuesdays.","fr":"déployer","rep":["to deploy"]},{"cat":"verbes","t":"to roll out","prep":"","ex":"We rolled out the policy in dev first.","fr":"déployer progressivement","rep":["to roll out"]},{"cat":"verbes","t":"to roll back","prep":"to","ex":"Roll back to the previous version.","fr":"revenir en arrière","rep":["to roll back"]},{"cat":"verbes","t":"to grant","prep":"to / sb sth","ex":"Grant the role to the group.","fr":"accorder","rep":["to grant"],"q":"accorder (un droit, un rôle)"},{"cat":"verbes","t":"to revoke","prep":"","ex":"I revoked her access at 14:00.","fr":"révoquer","rep":["to revoke"]},{"cat":"verbes","t":"to scope (sth)","prep":"to","ex":"Scope the binding to the project.","fr":"limiter la portée","rep":["to scope"]},{"cat":"verbes","t":"to rely","prep":"on","ex":"The pipeline relies on the OIDC token.","fr":"dépendre de","rep":["to rely","to depend"]},{"cat":"verbes","t":"to depend","prep":"on","ex":"This module depends on the hub.","fr":"dépendre de","rep":["to depend","to rely"]},{"cat":"verbes","t":"to comply","prep":"with","ex":"The resource complies with the policy.","fr":"être conforme à","rep":["to comply"]},{"cat":"verbes","t":"to result","prep":"in","ex":"The change resulted in an outage.","fr":"aboutir à","rep":["to result"]},{"cat":"verbes","t":"to consist","prep":"of","ex":"The hub consists of three subnets.","fr":"consister en","rep":["to consist"]},{"cat":"verbes","t":"to focus","prep":"on","ex":"Let's focus on the egress path.","fr":"se concentrer sur","rep":["to focus"]},{"cat":"verbes","t":"to account","prep":"for","ex":"Logging accounts for 30 % of the bill.","fr":"représenter","rep":["to account"],"q":"représenter (une part de la facture)"},{"cat":"verbes","t":"to troubleshoot","prep":"","ex":"I troubleshot the DNS resolution. (no 'to')","fr":"diagnostiquer","rep":["to troubleshoot"],"q":"diagnostiquer (une panne)"},{"cat":"verbes","t":"to escalate","prep":"to","ex":"Escalate to the network team after 15 minutes.","fr":"escalader","rep":["to escalate"]},{"cat":"verbes","t":"to raise","prep":"","ex":"The audit raised 14 findings.","fr":"soulever","rep":["to raise"]},{"cat":"verbes","t":"to address","prep":"","ex":"This PR addresses FR-04. (no preposition!)","fr":"traiter / répondre à","rep":["to address"]},{"cat":"verbes","t":"to mitigate","prep":"","ex":"We mitigated the risk by...","fr":"atténuer","rep":["to mitigate"]},{"cat":"verbes","t":"to enforce","prep":"","ex":"Policy enforces EU regions.","fr":"imposer","rep":["to enforce"],"q":"imposer (faire respecter une règle)"},{"cat":"verbes","t":"to flag","prep":"","ex":"The scanner flagged two resources.","fr":"signaler","rep":["to flag"]},{"cat":"verbes","t":"to spin up / tear down","prep":"","ex":"Spin up a cluster, then tear it down.","fr":"démarrer / démonter","rep":[],"quiz":false},{"cat":"verbes","t":"to spin up","fr":"démarrer (créer un cluster à la volée)","q":"démarrer (créer un cluster à la volée)","rep":["to spin up"],"ex":"Spin up a cluster, then tear it down.","liste":false},{"cat":"verbes","t":"to tear down","fr":"démonter (détruire une infrastructure)","q":"démonter (détruire une infrastructure)","rep":["to tear down"],"ex":"Spin up a cluster, then tear it down.","liste":false},{"cat":"verbes","t":"to trade off","prep":"","ex":"We traded off cost against resilience.","fr":"faire un compromis","rep":["to trade off"]},{"cat":"noms","t":"a landing zone","fr":"une zone d'atterrissage","ex":"keep the English term in French meetings too","rep":["a landing zone"]},{"cat":"noms","t":"a guardrail","fr":"un garde-fou","ex":"","rep":["a guardrail","a guard rail"]},{"cat":"noms","t":"blast radius","fr":"périmètre d'impact","ex":"limit the blast radius","rep":["blast radius"]},{"cat":"noms","t":"least privilege","fr":"moindre privilège","ex":"the principle of least privilege","rep":["least privilege","principle of least privilege"]},{"cat":"noms","t":"separation of duties","fr":"séparation des tâches","ex":"","rep":["separation of duties"]},{"cat":"noms","t":"drift","fr":"dérive","ex":"configuration drift, the state has drifted","rep":["drift","configuration drift"],"q":"dérive (de configuration)"},{"cat":"noms","t":"a workload","fr":"une charge de travail","ex":"","rep":["a workload"]},{"cat":"noms","t":"a tenant","fr":"un locataire / tenant","ex":"Azure: the Entra ID tenant","rep":["a tenant"],"q":"un locataire (Azure Entra ID)"},{"cat":"noms","t":"a subscription","fr":"un abonnement","ex":"Azure billing + isolation boundary","rep":["a subscription"]},{"cat":"noms","t":"a supernet / a CIDR block","fr":"un super-réseau / un bloc CIDR","ex":"","rep":[],"quiz":false},{"cat":"noms","t":"a supernet","fr":"un super-réseau","q":"un super-réseau","rep":["a supernet"],"ex":"","liste":false},{"cat":"noms","t":"a CIDR block","fr":"un bloc d'adresses IP noté 10.0.0.0/16","q":"un bloc d'adresses IP noté 10.0.0.0/16","rep":["a CIDR block","CIDR range"],"ex":"","liste":false},{"cat":"noms","t":"egress / ingress","fr":"sortie / entrée","ex":"adjectives too: egress traffic","rep":[],"quiz":false},{"cat":"noms","t":"egress","fr":"trafic réseau sortant (le terme)","q":"trafic réseau sortant (le terme)","rep":["egress"],"ex":"egress traffic","liste":false},{"cat":"noms","t":"ingress","fr":"trafic réseau entrant (le terme)","q":"trafic réseau entrant (le terme)","rep":["ingress"],"ex":"ingress traffic","liste":false},{"cat":"noms","t":"a hop","fr":"un saut","ex":"three hops away","rep":["a hop"],"q":"un saut (réseau)"},{"cat":"noms","t":"a sink","fr":"un puits (de logs)","ex":"GCP log sink","rep":["a sink","log sink"]},{"cat":"noms","t":"retention","fr":"la conservation","ex":"a 400-day retention policy","rep":["retention"],"q":"la conservation (des données)"},{"cat":"noms","t":"a finding","fr":"une constatation / un écart","ex":"audits produce findings","rep":["a finding"],"q":"une constatation d'audit"},{"cat":"noms","t":"a waiver / an exemption","fr":"une dérogation","ex":"","rep":["a waiver","an exemption"]},{"cat":"noms","t":"a bottleneck","fr":"un goulot d'étranglement","ex":"","rep":["a bottleneck"]},{"cat":"noms","t":"a trade-off","fr":"un compromis","ex":"countable: two trade-offs","rep":["a trade-off","tradeoff"]},{"cat":"noms","t":"a stakeholder","fr":"une partie prenante","ex":"","rep":["a stakeholder"]},{"cat":"noms","t":"an outage","fr":"une panne / une interruption","ex":"not \"a down\"","rep":["an outage"]},{"cat":"noms","t":"downtime / uptime","fr":"indisponibilité / disponibilité","ex":"uncountable","rep":[],"quiz":false},{"cat":"noms","t":"downtime","fr":"temps d'indisponibilité","q":"temps d'indisponibilité","rep":["downtime"],"ex":"uncountable","liste":false},{"cat":"noms","t":"uptime","fr":"temps de disponibilité","q":"temps de disponibilité","rep":["uptime"],"ex":"uncountable","liste":false},{"cat":"noms","t":"a backlog","fr":"un backlog","ex":"","rep":["a backlog"],"q":"la liste des travaux en attente"},{"cat":"noms","t":"headcount","fr":"les effectifs","ex":"I need one more headcount","rep":["headcount","head count"]},{"cat":"noms","t":"a lead time","fr":"un délai","ex":"","rep":["a lead time"],"q":"un délai (entre la demande et la livraison)"},{"cat":"noms","t":"showback / chargeback","fr":"refacturation (informative / réelle)","ex":"","rep":[],"quiz":false},{"cat":"noms","t":"showback","fr":"refacturation informative (on montre le coût aux équipes)","q":"refacturation informative (on montre le coût aux équipes)","rep":["showback"],"ex":"","liste":false},{"cat":"noms","t":"chargeback","fr":"refacturation réelle (on facture les équipes)","q":"refacturation réelle (on facture les équipes)","rep":["chargeback"],"ex":"","liste":false},{"cat":"pieges","fr":"actuellement","faux":"actually","t":"currently","rep":["currently"],"ex":"\"actually\" = en réalité"},{"cat":"pieges","fr":"éventuellement","faux":"eventually","t":"possibly / if needed","rep":["possibly","if needed"],"ex":"\"eventually\" = finalement"},{"cat":"pieges","fr":"prévoir","faux":"to prevent","t":"to plan / to anticipate","rep":["to plan","to anticipate"],"ex":"\"prevent\" = empêcher"},{"cat":"pieges","fr":"sensible","faux":"sensible","t":"sensitive","rep":["sensitive"],"ex":"\"sensible\" = raisonnable","q":"sensible (une donnée sensible)"},{"cat":"pieges","fr":"une opportunité (occasion)","faux":"","t":"an opportunity","rep":["an opportunity"],"ex":"\"an opportunity\" is countable"},{"cat":"pieges","fr":"demander","faux":"to demand","t":"to ask / to request","rep":["to ask","to request"],"ex":"\"demand\" = exiger"},{"cat":"pieges","fr":"supporter (une charge)","faux":"to support","t":"to handle / to withstand","rep":["to handle","to withstand"]},{"cat":"pieges","fr":"un inconvénient","faux":"an inconvenient","t":"a drawback / a downside","rep":["a drawback","a downside"]},{"cat":"pieges","fr":"assister à une réunion","faux":"to assist a meeting","t":"to attend a meeting","rep":["to attend a meeting"]},{"cat":"pieges","fr":"contrôler (vérifier)","faux":"to control","t":"to check / to verify","rep":["to check","to verify"]},{"cat":"pieges","fr":"réaliser (faire)","faux":"to realise","t":"to carry out / to implement","rep":["to carry out","to implement"]},{"cat":"pieges","fr":"informations","faux":"informations","t":"information","rep":["information"],"ex":"uncountable, no -s"},{"cat":"pieges","fr":"conseils","faux":"advices","t":"advice","rep":["advice"],"ex":"uncountable"},{"cat":"pieges","fr":"des logiciels","faux":"softwares","t":"software","rep":["software"],"ex":"uncountable"},{"cat":"pieges","fr":"le personnel / les équipes","faux":"the staffs","t":"the staff / the team","rep":["the staff","the team"]},{"cat":"pieges","fr":"10 % de plus","faux":"10 % more cheap","t":"10 % cheaper / 10 % higher","rep":["10% cheaper","10% higher"],"q":"10 % moins cher"},{"cat":"pieges","fr":"je propose de","faux":"I propose to","t":"I suggest (+ -ing) / I propose that we","rep":["I suggest","I propose that we"]},{"cat":"pieges","fr":"je suis d'accord","faux":"I am agree","t":"I agree","rep":["I agree"]},{"cat":"pieges","fr":"ça dépend de","faux":"it depends of","t":"it depends on","rep":["it depends on"]},{"cat":"pieges","fr":"en charge de","faux":"","t":"responsible for (+ -ing)","rep":["responsible for","in charge of"]}];
+const PRONONCIATION = [["architecture","AR-ki-tek-cher"],["azure","AZH-er / A-zhur (both heard; be consistent)"],["Kubernetes","koo-ber-NET-eez"],["cache","= cash, not \"ca-shay\""],["queue","= kyoo"],["schema","SKEE-ma"],["suite","= sweet"],["issue","ISH-oo"],["data","DAY-ta or DAH-ta"],["latency","LAY-ten-see"],["routing","ROO-ting (UK) or ROW-ting (US)"],["focused","two syllables"],["determine","de-TER-min"],["hierarchy","HIGH-rar-kee"],["policies","PO-li-seez"],["infrastructure","IN-fra-struk-cher"],["available","a-VAY-la-bul"],["comparable","COM-pa-ra-bul"]];
+const CONSEILS = ["Pronounce the h in hub, hierarchy, host, hybrid, behaviour.","Do not add a vowel before s clusters: \"state\", not \"estate\".","Stress the first syllable of most two-syllable nouns, the second of most two-syllable verbs (a REcord / to reCORD, an INcrease / to inCREASE)."];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CLE = "csl_vocab_v1";
+const QUIZ = TERMES.filter(x => x.quiz !== false);
+const titreCat = id => CATEGORIES.find(c => c.id === id).titre;
+const enonce = x => x.q || x.fr;
+
+/* Erreurs à revoir, identifiées par leur énoncé. */
+function lireErreurs() {
+  try { return new Set(JSON.parse(localStorage.getItem(CLE)) || []); } catch (e) { return new Set(); }
+}
+const erreurs = lireErreurs();
+function sauver() {
+  try { localStorage.setItem(CLE, JSON.stringify([...erreurs])); } catch (e) { /* stockage indisponible */ }
+}
+
+function normaliser(s) {
+  return s.toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/(\d)\s*%/g, "$1%")
+    .replace(/[-\s]+/g, " ")
+    .replace(/[.!?,;:]+$/, "")
+    .trim()
+    .replace(/^(to|a|an|the) /, "");
+}
+/* Un verbe est accepté avec ou sans sa préposition (« to deploy », « deploy to »). */
+function estJuste(x, saisie) {
+  const attendu = x.rep.slice();
+  if (x.prep) x.prep.split("/").forEach(p => {
+    if (!p.includes("sb")) x.rep.forEach(r => attendu.push(r + " " + p.trim()));
+  });
+  const s = normaliser(saisie);
+  return attendu.some(r => normaliser(r) === s);
+}
+
+/* ---------- quiz ---------- */
+let categorie = "tout", taille = 10, serie = [], i = 0, bons = 0, repondu = false, rates = [];
+
+function puces(el, choix, actif, surClic) {
+  el.innerHTML = choix.map(c =>
+    `<button type="button" data-v="${c[0]}" class="${String(c[0]) === String(actif) ? "on" : ""}">${c[1]}</button>`).join("");
+  el.onclick = e => {
+    const b = e.target.closest("button");
+    if (b) surClic(b.dataset.v);
+  };
+}
+function reglages() {
+  puces($("#cats"),
+    [["tout", `Tout<span class="n">${QUIZ.length}</span>`]].concat(CATEGORIES.map(c =>
+      [c.id, `${esc(c.titre)}<span class="n">${QUIZ.filter(x => x.cat === c.id).length}</span>`])),
+    categorie, v => { categorie = v; reglages(); });
+  puces($("#tailles"), [[10, "10 questions"], [20, "20 questions"], [0, "Toutes"]],
+    taille, v => { taille = Number(v); reglages(); });
+  const n = QUIZ.filter(x => erreurs.has(enonce(x))).length;
+  $("#revoir").textContent = `Revoir mes erreurs (${n})`;
+  $("#revoir").disabled = !n;
+}
+function melanger(a) {
+  for (let k = a.length - 1; k > 0; k--) {
+    const j = Math.floor(Math.random() * (k + 1));
+    [a[k], a[j]] = [a[j], a[k]];
+  }
+  return a;
+}
+function montrer(id) {
+  ["reglages", "jeu", "bilan"].forEach(x => $("#" + x).classList.toggle("hidden", x !== id));
+}
+function lancer(liste) {
+  serie = melanger(liste.slice());
+  i = 0; bons = 0; rates = [];
+  montrer("jeu");
+  question();
+}
+function question() {
+  const x = serie[i];
+  repondu = false;
+  $("#avance").textContent = `Question ${i + 1} / ${serie.length}`;
+  $("#score").textContent = `${bons} juste${bons > 1 ? "s" : ""}`;
+  $("#enonce").textContent = enonce(x);
+  $("#categorie").textContent = titreCat(x.cat);
+  $("#retour").innerHTML = "";
+  $("#valider").textContent = "Valider";
+  $("#passer").classList.remove("hidden");
+  $("#saisie").value = "";
+  $("#saisie").readOnly = false;
+  $("#saisie").focus();
+}
+function corriger(juste) {
+  const x = serie[i];
+  repondu = true;
+  if (juste) { bons++; erreurs.delete(enonce(x)); }
+  else { rates.push(x); erreurs.add(enonce(x)); }
+  sauver();
+  const reponse = x.rep.join("  /  ") + (x.prep ? `  (+ ${x.prep})` : "");
+  $("#retour").innerHTML = `<div class="note ${juste ? "ok" : "warn"}">
+    <b>${juste ? "Juste !" : "Raté."}</b> <code>${esc(reponse)}</code>
+    ${x.ex ? `<br>${esc(x.ex)}` : ""}
+    ${x.faux ? `<br>À éviter : <s>${esc(x.faux)}</s>` : ""}</div>`;
+  $("#score").textContent = `${bons} juste${bons > 1 ? "s" : ""}`;
+  $("#valider").textContent = i + 1 < serie.length ? "Question suivante" : "Voir le bilan";
+  $("#passer").classList.add("hidden");
+  $("#saisie").readOnly = true;
+  $("#saisie").focus();
+}
+function bilan() {
+  $("#bilan").innerHTML = `<div class="enonce">${bons} / ${serie.length}</div>
+    <p class="shd">${rates.length ? "À retravailler :" : "Sans faute."}</p>
+    ${rates.length ? `<div class="wrapx"><table class="t">${rates.map(x =>
+      `<tr><td>${esc(enonce(x))}</td><td>${esc(x.rep.join(" / "))}</td></tr>`).join("")}</table></div>` : ""}
+    <div class="barre">
+      ${rates.length ? `<button type="button" class="btn primary" id="refaire">Refaire ces ${rates.length}</button>` : ""}
+      <button type="button" class="btn" id="retourner">Nouveau quiz</button>
+    </div>`;
+  montrer("bilan");
+  if (rates.length) { const liste = rates; $("#refaire").onclick = () => lancer(liste); }
+  $("#retourner").onclick = () => { reglages(); montrer("reglages"); };
+}
+
+$("#form").onsubmit = e => {
+  e.preventDefault();
+  if (repondu) { if (++i < serie.length) question(); else bilan(); return; }
+  const v = $("#saisie").value;
+  if (v.trim()) corriger(estJuste(serie[i], v));
+};
+$("#passer").onclick = () => corriger(false);
+$("#quitter").onclick = () => { reglages(); montrer("reglages"); };
+$("#demarrer").onclick = () => {
+  const liste = melanger(QUIZ.filter(x => categorie === "tout" || x.cat === categorie));
+  lancer(taille ? liste.slice(0, taille) : liste);
+};
+$("#revoir").onclick = () => lancer(QUIZ.filter(x => erreurs.has(enonce(x))));
+
+/* ---------- glossaire ---------- */
+function tableau(titre, entetes, lignes) {
+  return lignes.length ? `<h2 class="sh">${esc(titre)}</h2><div class="wrapx"><table class="t">
+    <tr>${entetes.map(h => `<th>${h}</th>`).join("")}</tr>
+    ${lignes.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>` : "";
+}
+function dessiner() {
+  const q = $("#filtre").value.trim().toLowerCase();
+  const vu = (...champs) => !q || champs.join(" ").toLowerCase().includes(q);
+  const termes = TERMES.filter(x => x.liste !== false && vu(x.t, x.fr, x.ex || ""));
+  const de = cat => termes.filter(x => x.cat === cat);
+  const sons = PRONONCIATION.filter(p => vu(p[0], p[1]));
+  $("#liste").innerHTML =
+    tableau(titreCat("verbes"), ["English", "Takes", "Example", "Français"],
+      de("verbes").map(x => [esc(x.t), esc(x.prep || "—"), esc(x.ex), esc(x.fr)])) +
+    tableau(titreCat("noms"), ["English", "Français", "Note"],
+      de("noms").map(x => [esc(x.t), esc(x.fr), esc(x.ex)])) +
+    tableau(titreCat("pieges"), ["Tu veux dire", "Faux", "Juste", "Note"],
+      de("pieges").map(x => [esc(x.fr), x.faux ? `<s>${esc(x.faux)}</s>` : "—", esc(x.t), esc(x.ex || "")])) +
+    tableau("Prononciation", ["Word", "How to say it"], sons.map(p => [esc(p[0]), esc(p[1])])) +
+    (q ? "" : `<div class="note info" style="margin-top:16px">${CONSEILS.map(esc).join("<br>")}</div>`);
+  $("#nb").textContent = `${termes.length + sons.length} entrées`;
+}
+$("#filtre").oninput = dessiner;
+
+/* ---------- vues ---------- */
+function vue(nom) {
+  $("#vue-quiz").classList.toggle("hidden", nom !== "quiz");
+  $("#vue-liste").classList.toggle("hidden", nom !== "liste");
+  document.querySelectorAll("#vues button").forEach(b => b.classList.toggle("on", b.dataset.vue === nom));
+}
+$("#vues").onclick = e => { const b = e.target.closest("button"); if (b) vue(b.dataset.vue); };
+
+reglages();
+dessiner();
+vue("quiz");
+</script>
+
+<!--CSL:FOOT-->
+<script src="assets/shell.js" data-csl-root="./"></script>
+<script>
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+<!--/CSL:FOOT-->
+</body>
+</html>

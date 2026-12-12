@@ -23,6 +23,7 @@ const root = __dirname;
 const { injectShell } = require("./tools/shell.js");
 const { DOCS } = require("./tools/documentation.js");
 const { PARCOURS, CERTIF, LABS, EXTERNE } = require("./tools/cours.js");
+const GLOSSAIRE = require("./tools/glossaire.js");
 
 const sansTrainer = process.argv.includes("--no-trainer");
 const lire = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
@@ -233,6 +234,7 @@ const COMPTEURS = {
   labs: LABS.length,
   certifs: CATALOGUE.length,
   certifsQuestions: CATALOGUE.reduce((n, c) => n + c.questions, 0),
+  vocab: GLOSSAIRE.TERMES.filter(t => t.quiz !== false).length,
   trainer: TRAINER.total,
   tf: TRAINER.tf
 };
@@ -248,7 +250,8 @@ ecrire("assets/data.js",
    7. Génération des pages depuis src/
    ============================================================ */
 const PAGES = ["index.html", "qcm.html", "quiz.html", "formations.html",
-               "etude.html", "certifications.html", "documentation.html", "cours.html"];
+               "etude.html", "certifications.html", "documentation.html", "cours.html",
+               "vocabulaire.html"];
 
 function construire(nom) {
   let html = lire("src", nom);
@@ -256,6 +259,9 @@ function construire(nom) {
   html = html.replace("/*__INDEX__*/", () => "const INDEX = " + JSON.stringify(INDEX) + ";");
 
   html = html.replace("/*__DOCS__*/", () => "const DOCS = " + JSON.stringify(DOCS) + ";");
+
+  html = html.replace("/*__GLOSSAIRE__*/", () =>
+    Object.entries(GLOSSAIRE).map(([k, v]) => "const " + k + " = " + JSON.stringify(v) + ";").join("\n"));
 
   html = html.replace("/*__COURS__*/", () =>
     "const PARCOURS = " + JSON.stringify(PARCOURS) + ";\n" +
@@ -297,6 +303,7 @@ if (existe("trainer.html")) {
    ============================================================ */
 const PRECACHE = ["./", "./index.html", "./qcm.html", "./quiz.html", "./formations.html",
   "./etude.html", "./certifications.html", "./documentation.html", "./cours.html", "./trainer.html",
+  "./vocabulaire.html",
   "./assets/shell.css", "./assets/page.css", "./assets/shell.js", "./assets/data.js",
   "./manifest.webmanifest", "./icone.svg"];
 

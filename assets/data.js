@@ -9,6 +9,7 @@ window.CSL_COUNTS = {
   "labs": 6,
   "certifs": 12,
   "certifsQuestions": 2747,
+  "vocab": 73,
   "trainer": 255,
   "tf": 74,
   "az900": 153,
