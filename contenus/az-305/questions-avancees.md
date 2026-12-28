@@ -12,53 +12,53 @@ Plan : A. Identite/gouvernance (Q1-7) · B. Donnees (Q8-14) · C. Continuite et 
 ### Q1
 Exigences : (1) les administrateurs activent leurs droits **a la demande**, (2) **approbation** par un responsable, (3) **MFA** a l'activation, (4) **revue trimestrielle** des affectations. Quelle combinaison ?
 
-- A. Conditional Access seul
-- B. **PIM** (roles eligibles, approbation, MFA) + **Access reviews**
-- C. Azure Policy
-- D. Groupes de securite statiques
+- A. Conditional Access et MFA
+- B. PIM et Access reviews
+- C. Azure Policy et Access reviews
+- D. Groupes statiques et MFA
 
 <details><summary>Reponse</summary>
 
-**B.** PIM couvre JIT, approbation et MFA ; les access reviews couvrent la revue periodique.
+**B.** *Reponse complete :* PIM (roles eligibles, approbation, MFA) + Access reviews. PIM couvre JIT, approbation et MFA ; les access reviews couvrent la revue periodique.
 </details>
 
 ### Q2
 Une application web sur **App Service** doit lire un secret Key Vault. Exigences : **aucun secret** dans la config, droits **minimaux**, secret **rotatif**. Quelle conception ?
 
-- A. Service principal + secret client dans les parametres de l'application
-- B. **Managed identity** de l'App Service + role RBAC **Key Vault Secrets User** sur le secret/coffre + reference Key Vault
-- C. Cle d'acces du compte de stockage
-- D. Access policy donnant "All" a l'application
+- A. Un service principal et son secret client
+- B. Une managed identity et le role Secrets User
+- C. Une cle d'acces du compte de stockage
+- D. Une access policy avec tous les droits
 
 <details><summary>Reponse</summary>
 
-**B.** Pas de secret a gerer, moindre privilege (Secrets User = lecture seule), rotation geree dans Key Vault.
+**B.** *Reponse complete :* Managed identity de l'App Service + role RBAC Key Vault Secrets User sur le secret/coffre + reference Key Vault. Pas de secret a gerer, moindre privilege (Secrets User = lecture seule), rotation geree dans Key Vault.
 </details>
 
 ### Q3
 Exigences : appliquer la meme baseline a **tous les abonnements presents et futurs**, **bloquer** les regions non autorisees, **activer automatiquement** les parametres de diagnostic vers Log Analytics. Quelle solution ?
 
-- A. Policy `Deny` (regions) et `DeployIfNotExists` (diagnostics), assignees au **management group racine de la landing zone**, avec **identite manage** et remediation
-- B. Un script PowerShell hebdomadaire
-- C. RBAC Reader
-- D. Tags
+- A. Des policies `Deny` et `DeployIfNotExists` a la racine
+- B. Un script PowerShell lance chaque semaine
+- C. Un role Reader attribue au management group
+- D. Des tags obligatoires sur chaque ressource
 
 <details><summary>Reponse</summary>
 
-**A.** Heritage vers les abonnements futurs ; `DeployIfNotExists` demande une managed identity avec droits suffisants et des remediation tasks pour l'existant.
+**A.** *Reponse complete :* Policy `Deny` (regions) et `DeployIfNotExists` (diagnostics), assignees au management group racine de la landing zone, avec identite manage et remediation. Heritage vers les abonnements futurs ; `DeployIfNotExists` demande une managed identity avec droits suffisants et des remediation tasks pour l'existant.
 </details>
 
 ### Q4
 Un utilisateur **Owner** d'un abonnement ne peut pas creer une VM en `eastus`. Cause la plus probable ?
 
-- A. Role insuffisant
-- B. Une **Azure Policy Deny (Allowed locations)** heritee depuis un management group
-- C. Quota ARM
-- D. Probleme de licence
+- A. Un role Owner insuffisant pour creer une VM
+- B. Une policy `Deny` heritee sur les regions
+- C. Un quota d'appels ARM atteint pour l'heure
+- D. Une licence Entra ID P2 manquante
 
 <details><summary>Reponse</summary>
 
-**B.** Policy s'applique independamment de RBAC : meme un Owner est bloque.
+**B.** *Reponse complete :* Une Azure Policy Deny (Allowed locations) heritee depuis un management group. Policy s'applique independamment de RBAC : meme un Owner est bloque.
 </details>
 
 ### Q5
@@ -77,27 +77,27 @@ Une entreprise rachete une societe avec son propre **tenant**. Exigence : les em
 ### Q6
 Pour reduire le cout de **Log Analytics** tout en conservant 7 ans de logs d'audit consultables rarement : quelle conception ?
 
-- A. Garder 7 ans en retention interactive Analytics
-- B. Retention interactive courte (ex. 90 j) + **archivage long terme** (archive/Auxiliary) ; filtrer a la source avec **DCR** ; tables **Basic** pour logs verbeux
-- C. Supprimer les logs
-- D. Les stocker sur disque VM
+- A. Une retention interactive de 7 ans
+- B. Une retention courte, puis un archivage long
+- C. Une suppression des logs apres 90 jours
+- D. Une copie des logs sur un disque de VM
 
 <details><summary>Reponse</summary>
 
-**B.** Combinaison de niveaux de tables, archive et filtrage a la source.
+**B.** *Reponse complete :* Retention interactive courte (ex. 90 j) + archivage long terme (archive/Auxiliary) ; filtrer a la source avec DCR ; tables Basic pour logs verbeux. Combinaison de niveaux de tables, archive et filtrage a la source.
 </details>
 
 ### Q7
 Politiques de Conditional Access : un compte **break-glass** est necessaire. Quelle est la meilleure pratique ?
 
-- A. Utiliser un compte nominatif d'administrateur
-- B. Deux comptes **cloud-only**, mots de passe longs hors ligne, **exclus de la CA habituelle** ou proteges par MFA resistant au phishing dedie, avec **alertes de connexion**
-- C. Aucun compte d'urgence
-- D. Un compte partage avec MFA SMS
+- A. Un compte nominatif d'administrateur, soumis a la CA
+- B. Deux comptes cloud-only, exclus de la CA, avec alertes
+- C. Aucun compte d'urgence, mais un ticket au support
+- D. Un compte partage, protege par un code SMS
 
 <details><summary>Reponse</summary>
 
-**B.** Evite le verrouillage total du tenant en cas de panne MFA/CA, avec surveillance forte.
+**B.** *Reponse complete :* Deux comptes cloud-only, mots de passe longs hors ligne, exclus de la CA habituelle ou proteges par MFA resistant au phishing dedie, avec alertes de connexion. Evite le verrouillage total du tenant en cas de panne MFA/CA, avec surveillance forte.
 </details>
 
 ---
@@ -107,14 +107,14 @@ Politiques de Conditional Access : un compte **break-glass** est necessaire. Que
 ### Q8
 Une application utilise SQL Server avec **SQL Agent**, des **requetes entre 12 bases**, et doit etre migree avec **le minimum de changements** vers un service **PaaS**. En outre elle doit pouvoir etre reliee en **reseau prive** au on-prem. Que choisir ?
 
-- A. Azure SQL Database (base unique)
-- B. **SQL Managed Instance** dans un VNet (acces prive)
-- C. Pool elastique
-- D. Cosmos DB
+- A. Azure SQL Database
+- B. SQL Managed Instance
+- C. Un pool elastique
+- D. SQL Server sur VM
 
 <details><summary>Reponse</summary>
 
-**B.** MI offre SQL Agent et requetes inter-bases, deployee dans un VNet.
+**B.** *Reponse complete :* SQL Managed Instance dans un VNet (acces prive). MI offre SQL Agent et requetes inter-bases, deployee dans un VNet.
 </details>
 
 ### Q9
@@ -133,23 +133,23 @@ Une base Azure SQL de **60 To** doit offrir des **restaurations rapides** et des
 ### Q10
 Cosmos DB : application mondiale avec ecritures dans 3 regions (**multi-region writes**). Un architecte propose le niveau de coherence **Strong**. Pourquoi est-ce problematique ?
 
-- A. Aucun probleme
-- B. **Strong n'est pas supporte avec les ecritures multi-regions** (et couterait en latence) ; choisir Session/Bounded staleness/Eventual
-- C. Strong est moins couteux
-- D. Strong supprime la replication
+- A. Strong ne pose aucun probleme dans cette configuration
+- B. Strong est incompatible avec les ecritures multi-regions
+- C. Strong divise par deux le cout des lectures
+- D. Strong desactive la replication entre les regions
 
 <details><summary>Reponse</summary>
 
-**B.** Strong exige une ecriture synchrone coordonnee ; incompatible avec multi-write.
+**B.** *Reponse complete :* Strong n'est pas supporte avec les ecritures multi-regions (et couterait en latence) ; choisir Session/Bounded staleness/Eventual. Strong exige une ecriture synchrone coordonnee ; incompatible avec multi-write.
 </details>
 
 ### Q11
 Une collection Cosmos DB contient `{ "tenantId": ..., "orderId": ... }`. 95 % du trafic vient d'un seul tenant. Quelle partition key evite un point chaud ?
 
-- A. `tenantId` seul
-- B. **Une cle composite/synthetique** (`tenantId + orderId` ou hierarchical partition key)
-- C. Une constante
-- D. `country`
+- A. La propriete `tenantId` utilisee seule
+- B. Une cle synthetique `tenantId` + `orderId`
+- C. Une valeur constante pour tous les documents
+- D. La propriete `country` du client
 
 <details><summary>Reponse</summary>
 
@@ -161,12 +161,12 @@ Compte de stockage : exigences **(1)** survivre a la perte d'une zone, **(2)** s
 
 - A. LRS
 - B. GRS
-- C. **RA-GZRS** — mais si (1) n'etait pas exige, **RA-GRS** serait moins cher
+- C. RA-GZRS
 - D. ZRS
 
 <details><summary>Reponse</summary>
 
-**C.** (1)+(2)+(3) => RA-GZRS. L'exigence (4) ne contredit pas : on choisit le moins cher qui **satisfait toutes** les autres.
+**C.** *Reponse complete :* RA-GZRS — mais si (1) n'etait pas exige, RA-GRS serait moins cher. (1)+(2)+(3) => RA-GZRS. L'exigence (4) ne contredit pas : on choisit le moins cher qui **satisfait toutes** les autres.
 </details>
 
 ### Q13
@@ -185,14 +185,14 @@ Des fichiers tres volumineux (HPC, Oracle) exigent **NFS** a **tres haute perfor
 ### Q14
 Des evenements de capteurs (1,5 M/s) doivent etre stockes pour l'analyse **sans code**, tout en alimentant des alertes temps reel. Quelle architecture ?
 
-- A. Service Bus -> SQL
-- B. **Event Hubs** avec **Capture** vers ADLS Gen2 (cold path) + **Stream Analytics** (hot path)
-- C. Storage Queue
-- D. Event Grid
+- A. Service Bus avec une ecriture vers Azure SQL
+- B. Event Hubs avec Capture et Stream Analytics
+- C. Storage Queue avec une fonction par message
+- D. Event Grid avec un abonnement par capteur
 
 <details><summary>Reponse</summary>
 
-**B.** Event Hubs gere le debit ; Capture archive sans code ; Stream Analytics pour le temps reel.
+**B.** *Reponse complete :* Event Hubs avec Capture vers ADLS Gen2 (cold path) + Stream Analytics (hot path). Event Hubs gere le debit ; Capture archive sans code ; Stream Analytics pour le temps reel.
 </details>
 
 ---
@@ -217,8 +217,8 @@ Deux regions actives, chacune avec un SLA applicatif de 99,9 %. Sans compter le 
 
 - A. 99,9 %
 - B. 99,99 %
-- C. **99,9999 %**
-- D. 100 %
+- C. 99,9999 %
+- D. 99,8001 %
 
 <details><summary>Reponse</summary>
 
@@ -255,13 +255,13 @@ Un SLA de **99,95 %** correspond a quelle indisponibilite maximale **par mois** 
 Exigences DR : **RTO 1 h**, **RPO 5 min**, VM IaaS legacy, regions Azure differentes, **tests de reprise sans impact**. Solution ?
 
 - A. Azure Backup
-- B. **Azure Site Recovery** avec plan de reprise et tests de failover
-- C. Snapshots manuels
-- D. Reinstaller
+- B. Azure Site Recovery
+- C. Des snapshots manuels
+- D. Azure Import/Export
 
 <details><summary>Reponse</summary>
 
-**B.** Replication continue (RPO ~ minute) et tests de failover isoles. Backup n'atteint pas ce RPO/RTO.
+**B.** *Reponse complete :* Azure Site Recovery avec plan de reprise et tests de failover. Replication continue (RPO ~ minute) et tests de failover isoles. Backup n'atteint pas ce RPO/RTO.
 </details>
 
 ### Q20
@@ -274,33 +274,33 @@ Une equipe sauvegarde ses VM dans un coffre du **meme abonnement** que la produc
 
 <details><summary>Reponse</summary>
 
-**A et D.** A protege contre la suppression malveillante (separation de responsabilites + immuabilite) ; D ajoute la resilience regionale. B reduit la protection, C est la cause du probleme.
+**A et D.** Le coffre immuable avec MUA protege contre la suppression malveillante (separation de responsabilites + immuabilite) ; le Cross-Region Restore ajoute la resilience regionale. Le LRS reduit la protection, et l'abonnement unique est la cause du probleme.
 </details>
 
 ### Q21
 Une application dans un seul datacenter Azure (availability set) doit survivre a la **perte du datacenter**. Quelle modification **minimale** ?
 
 - A. Ajouter des VM dans l'availability set
-- B. **Repartir les VM sur des zones de disponibilite** (zone-redundant) + services zone-redundant
-- C. Passer en LRS
-- D. Ajouter un NSG
+- B. Repartir les VM sur plusieurs zones
+- C. Passer les disques en LRS Premium
+- D. Ajouter un NSG devant les VM
 
 <details><summary>Reponse</summary>
 
-**B.** Un availability set est limite a un datacenter. Les zones protegent d'une panne de datacenter.
+**B.** *Reponse complete :* Repartir les VM sur des zones de disponibilite (zone-redundant) + services zone-redundant. Un availability set est limite a un datacenter. Les zones protegent d'une panne de datacenter.
 </details>
 
 ### Q22
 Quelle strategie DR minimise le **cout** pour une application dont l'indisponibilite acceptable est de **24 h** et la perte de donnees de **12 h** ?
 
-- A. Actif-actif multi-region
-- B. Warm standby
-- C. **Sauvegarde/restauration vers une autre region** (GRS + cross-region restore)
-- D. Pilot light avec replicas
+- A. Un actif-actif sur deux regions
+- B. Un warm standby a capacite reduite
+- C. Une restauration dans une autre region
+- D. Un pilot light avec replicas de base
 
 <details><summary>Reponse</summary>
 
-**C.** RTO/RPO larges : le plus economique suffit.
+**C.** *Reponse complete :* Sauvegarde/restauration vers une autre region (GRS + cross-region restore). RTO/RPO larges : le plus economique suffit.
 </details>
 
 ---
@@ -352,7 +352,7 @@ Une application HTTPS regionale necessite **routage par chemin (/api, /web)**, *
 
 - A. Azure Load Balancer
 - B. Traffic Manager
-- C. **Application Gateway (WAF v2)**
+- C. Application Gateway
 - D. NAT Gateway
 
 <details><summary>Reponse</summary>
@@ -363,23 +363,23 @@ Une application HTTPS regionale necessite **routage par chemin (/api, /web)**, *
 ### Q27
 Des VM sortent massivement vers Internet et subissent des erreurs de **SNAT port exhaustion**. Solution ?
 
-- A. Ajouter des NSG
-- B. **NAT Gateway** associee au sous-reseau (IP publiques dediees)
-- C. Reduire la taille des VM
-- D. Activer Bastion
+- A. Ajouter un NSG sur le sous-reseau
+- B. Associer une NAT Gateway au sous-reseau
+- C. Reduire la taille des VM concernees
+- D. Activer Azure Bastion sur le VNet
 
 <details><summary>Reponse</summary>
 
-**B.** NAT Gateway fournit un SNAT evolutif et previsible.
+**B.** *Reponse complete :* NAT Gateway associee au sous-reseau (IP publiques dediees). NAT Gateway fournit un SNAT evolutif et previsible.
 </details>
 
 ### Q28
 Vous exposez **votre propre service** (derriere un Standard Load Balancer) a des **clients dans d'autres tenants/VNets**, en prive, sans peering. Quelle fonction ?
 
-- A. VNet peering
-- B. **Private Link Service** (le client cree un Private Endpoint)
+- A. Global VNet peering
+- B. Private Link Service
 - C. VPN point-a-site
-- D. Service Endpoint
+- D. Service endpoint
 
 <details><summary>Reponse</summary>
 
@@ -393,9 +393,9 @@ Vous exposez **votre propre service** (derriere un Standard Load Balancer) a des
 ### Q29
 Microservices HTTP, **scale-to-zero**, equipe sans competences Kubernetes, besoin de **Dapr**. Quel service ?
 
-- A. AKS
+- A. Azure Kubernetes Service
 - B. VM Scale Sets
-- C. **Azure Container Apps**
+- C. Azure Container Apps
 - D. Azure Batch
 
 <details><summary>Reponse</summary>
@@ -406,22 +406,22 @@ Microservices HTTP, **scale-to-zero**, equipe sans competences Kubernetes, besoi
 ### Q30
 Une fonction doit s'executer **toute l'annee avec zero cold start**, acceder a des ressources **dans un VNet** et gerer des traitements longs. Quel plan ?
 
-- A. Consumption
-- B. **Premium** (ou Dedicated avec Always On)
+- A. Le plan Consumption
+- B. Le plan Premium
 - C. Logic Apps Consumption
 - D. Container Instances
 
 <details><summary>Reponse</summary>
 
-**B.** Instances pre-chauffees, integration VNet, durees longues.
+**B.** *Reponse complete :* Premium (ou Dedicated avec Always On). Instances pre-chauffees, integration VNet, durees longues.
 </details>
 
 ### Q31
 Messages de commandes : **ordre par client (FIFO)**, **transactions**, **dead-letter**, plusieurs applications abonnees avec **filtres** differents. Quel service ?
 
 - A. Storage Queue
-- B. Event Grid
-- C. **Service Bus Topics** (sessions)
+- B. Event Grid Topics
+- C. Service Bus Topics
 - D. Event Hubs
 
 <details><summary>Reponse</summary>
@@ -432,14 +432,14 @@ Messages de commandes : **ordre par client (FIFO)**, **transactions**, **dead-le
 ### Q32
 Pour migrer 800 serveurs, vous devez d'abord obtenir **dimensionnement, readiness et estimation de cout** avec **dependances applicatives**. Quelle approche ?
 
-- A. Migrer tout en rehost sans analyse
-- B. **Azure Migrate** (appliance de decouverte + analyse de dependances + evaluation) puis vagues
-- C. Excel manuel
-- D. Data Box
+- A. Migrer tout en rehost, puis ajuster les tailles
+- B. Evaluer avec Azure Migrate, puis migrer par vagues
+- C. Recenser dans un tableur, puis estimer a la main
+- D. Envoyer une Data Box, puis recreer les serveurs
 
 <details><summary>Reponse</summary>
 
-**B.** Decouverte + dependances + evaluation sont le point de depart.
+**B.** *Reponse complete :* Azure Migrate (appliance de decouverte + analyse de dependances + evaluation) puis vagues. Decouverte + dependances + evaluation sont le point de depart.
 </details>
 
 ### Q33

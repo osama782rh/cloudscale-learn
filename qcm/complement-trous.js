@@ -5,7 +5,7 @@ window.QCM = (window.QCM || []).concat([
 /* ---------- AZURE — niveau 10 ---------- */
 { id:"cqt-az-10-01", lvl:10, dom:"Azure",
   q:"« Pourquoi Azure plutôt qu'AWS chez nous ? » Quelle réponse est la bonne ?",
-  choix:["L'existant Microsoft, les compétences et les contrats","Azure est techniquement supérieur sur le PaaS","AWS est plus cher à volumétrie équivalente","Azure offre une meilleure conformité bancaire"],
+  choix:["L'existant Microsoft, les compétences et les contrats","La supériorité technique d'Azure sur tous les services PaaS","Le prix d'AWS, toujours plus élevé à volumétrie équivalente","La conformité bancaire, qu'AWS ne couvre pas en Europe"],
   bonne:0,
   explain:"Le choix d'un cloud en grande entreprise n'est presque jamais technique : annuaire et licences existants, accords entreprise, compétences en place, conformité déjà négociée. Affirmer une supériorité technique est un piège — les deux couvrent 95 % des besoins." },
 
@@ -66,7 +66,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cqt-don-10-03", lvl:10, dom:"Messagerie",
   q:"« On a perdu des messages. » Par quoi commences-tu l'analyse ?",
-  choix:["Établir s'ils sont perdus ou seulement non traités","Augmenter la rétention du broker","Rejouer les messages depuis le producteur","Ajouter des réplicas aux consommateurs"],
+  choix:["Établir s'ils sont perdus ou seulement non traités","Augmenter la rétention du broker pour les prochains incidents","Rejouer tous les messages depuis le producteur","Ajouter des réplicas aux consommateurs du groupe"],
   bonne:0,
   explain:"Profondeur de la DLQ, offsets consommés, journaux du producteur. On situe le point de rupture — production non acquittée, rétention expirée, commit avant traitement — puis on répare ET on rejoue si la rétention le permet." },
 

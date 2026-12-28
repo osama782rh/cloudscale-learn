@@ -13,14 +13,14 @@ Questions a choix unique sauf mention *(choisir 2)*.
 ### Q1
 Votre entreprise exige qu'**aucune VM de l'organisation** n'ait d'adresse IP externe, meme si un administrateur de projet dispose du role Owner. Que faites-vous ?
 
-- A. Accorder `compute.instanceAdmin` uniquement aux equipes reseau
-- B. Definir l'Organization Policy `constraints/compute.vmExternalIpAccess` au niveau organisation
-- C. Creer une regle de pare-feu bloquant le trafic entrant sur toutes les VM
-- D. Demander aux equipes de ne pas utiliser d'IP externe
+- A. Reserver `roles/compute.instanceAdmin` a l'equipe reseau
+- B. Definir l'Org Policy `compute.vmExternalIpAccess` a la racine
+- C. Creer une regle de pare-feu qui bloque le trafic entrant
+- D. Demander par ecrit aux equipes de ne pas utiliser d'IP externe
 
 <details><summary>Reponse</summary>
 
-**B.** Les Organization Policies imposent des contraintes **independamment d'IAM** : meme un Owner ne peut pas les contourner. Le pare-feu (C) ne retire pas l'IP, IAM (A) n'est pas une garantie, et D n'est pas un controle technique.
+**B.** *Reponse complete :* Definir l'Organization Policy `constraints/compute.vmExternalIpAccess` au niveau organisation. Les Organization Policies imposent des contraintes **independamment d'IAM** : meme un Owner ne peut pas les contourner. Une regle de pare-feu ne retire pas l'IP, un role IAM n'est pas une garantie, et une consigne ecrite n'est pas un controle technique.
 </details>
 
 ### Q2
@@ -33,16 +33,16 @@ Un pipeline **GitHub Actions** doit deployer sur Cloud Run. La securite interdit
 
 <details><summary>Reponse</summary>
 
-**B.** La Workload Identity Federation echange le jeton OIDC de GitHub contre des identifiants GCP **temporaires**, sans aucune cle. A garde une cle (meme renouvelee), C change l'architecture et utilise un compte trop permissif, D est trop large.
+**B.** La Workload Identity Federation echange le jeton OIDC de GitHub contre des identifiants GCP **temporaires**, sans aucune cle. Le secret GitHub garde une cle (meme renouvelee), la VM change l'architecture et utilise un compte trop permissif, le role Editor est trop large.
 </details>
 
 ### Q3
 Une equipe reseau centrale doit gerer **un reseau unique** partage par 15 projets applicatifs, tandis que chaque equipe garde le controle de ses propres ressources. Quelle architecture ?
 
-- A. VPC Peering entre les 15 projets
-- B. Un VPC par projet relie par Cloud VPN
-- C. **Shared VPC** : un projet hote, 15 projets de service
-- D. Un seul projet contenant tout
+- A. Un VPC Peering entre les 15 projets
+- B. Un VPC par projet, relies par Cloud VPN
+- C. Un Shared VPC avec 15 projets de service
+- D. Un seul projet pour les 15 applications
 
 <details><summary>Reponse</summary>
 
@@ -52,40 +52,40 @@ Une equipe reseau centrale doit gerer **un reseau unique** partage par 15 projet
 ### Q4
 Vous devez conserver les journaux d'audit de **tous les projets** de l'organisation pendant 7 ans, de facon **non modifiable** pour la conformite. Que configurez-vous ?
 
-- A. Un sink par projet vers BigQuery
-- B. Un **sink agrege au niveau organisation** (`--include-children`) vers un bucket Cloud Storage avec **retention policy verrouillee** (Bucket Lock)
-- C. Augmenter la retention du bucket `_Required` a 7 ans
-- D. Exporter manuellement les logs chaque mois
+- A. Un sink par projet vers un dataset BigQuery
+- B. Un sink agrege vers un bucket Cloud Storage verrouille
+- C. Une retention du bucket `_Required` portee a 7 ans
+- D. Un export mensuel des logs, lance a la main
 
 <details><summary>Reponse</summary>
 
-**B.** Le sink agrege couvre tous les projets (presents et futurs) ; le Bucket Lock rend la retention irreversible. `_Required` est fixe a 400 jours et non modifiable (C). A est fastidieux, non garanti pour les futurs projets, et non immuable.
+**B.** *Reponse complete :* Un sink agrege au niveau organisation (`--include-children`) vers un bucket Cloud Storage avec retention policy verrouillee (Bucket Lock). Le sink agrege couvre tous les projets (presents et futurs) ; le Bucket Lock rend la retention irreversible. `_Required` est fixe a 400 jours et non modifiable. Un sink par projet est fastidieux, non garanti pour les futurs projets, et non immuable.
 </details>
 
 ### Q5
 Des developpeurs creent des cles JSON de comptes de service et les commitent par erreur dans Git. Quelle mesure **preventive** a le plus d'effet ?
 
-- A. Former les developpeurs
-- B. Activer la contrainte d'organisation `iam.disableServiceAccountKeyCreation` et utiliser des SA attaches / Workload Identity Federation
-- C. Scanner les depots Git chaque semaine
-- D. Faire tourner les cles toutes les semaines
+- A. Former les developpeurs a la gestion des cles
+- B. Interdire la creation de cles par une Org Policy
+- C. Scanner les depots Git toutes les semaines
+- D. Renouveler toutes les cles chaque semaine
 
 <details><summary>Reponse</summary>
 
-**B.** On supprime la cause : plus de creation de cles possible. Les autres options sont detectives ou palliatives.
+**B.** *Reponse complete :* Activer la contrainte d'organisation `iam.disableServiceAccountKeyCreation` et utiliser des SA attaches / Workload Identity Federation. On supprime la cause : plus de creation de cles possible. Les autres options sont detectives ou palliatives.
 </details>
 
 ### Q6
 Une equipe de developpement doit pouvoir deployer des services Cloud Run en non-production mais **ne doit pas pouvoir modifier l'IAM**. Quelle approche respecte le moindre privilege ?
 
-- A. Role Editor sur le projet
-- B. Role Owner sur le projet de dev
-- C. Role predefini `roles/run.developer` accorde a un **groupe Google** sur le dossier/projet non-prod
-- D. Role personnalise accorde a chaque utilisateur individuellement
+- A. `roles/editor` pour un groupe, sur le projet de dev
+- B. `roles/owner` pour un groupe, sur le projet de dev
+- C. `roles/run.developer` pour un groupe, sur le non-prod
+- D. Un role personnalise pour chaque utilisateur
 
 <details><summary>Reponse</summary>
 
-**C.** Role predefini precis, accorde a un groupe, a la portee adequate. Editor/Owner sont trop larges (A, B) ; accorder a des individus (D) complique la gestion.
+**C.** *Reponse complete :* Role predefini `roles/run.developer` accorde a un groupe Google sur le dossier/projet non-prod. Role predefini precis, accorde a un groupe, a la portee adequate. Editor et Owner sont trop larges ; accorder a des individus complique la gestion.
 </details>
 
 ---
@@ -108,92 +108,92 @@ Un build Cloud Build doit appliquer des migrations sur une base **Cloud SQL a IP
 ### Q8
 Vous voulez **garantir que seules les images construites par votre pipeline** peuvent etre deployees sur GKE. Que mettez-vous en place ?
 
-- A. Artifact Registry avec IAM restrictif uniquement
-- B. **Binary Authorization** avec un attestor : le pipeline signe l'image apres les tests, GKE refuse toute image non attestee
-- C. Un scan de vulnerabilites uniquement
-- D. Un controle manuel avant chaque deploiement
+- A. Artifact Registry avec un acces en ecriture restreint
+- B. Binary Authorization avec un attestor du pipeline
+- C. Artifact Analysis avec un scan de vulnerabilites
+- D. Une verification manuelle avant chaque deploiement
 
 <details><summary>Reponse</summary>
 
-**B.** Binary Authorization applique une politique a l'admission : pas d'attestation valide = deploiement refuse. L'IAM du registre (A) n'empeche pas de deployer une image d'ailleurs ; le scan (C) detecte mais ne prouve pas la provenance.
+**B.** *Reponse complete :* Binary Authorization avec un attestor : le pipeline signe l'image apres les tests, GKE refuse toute image non attestee. Binary Authorization applique une politique a l'admission : pas d'attestation valide = deploiement refuse. L'IAM du registre n'empeche pas de deployer une image d'ailleurs ; le scan detecte mais ne prouve pas la provenance.
 </details>
 
 ### Q9
 Vous devez livrer une application sur dev, puis staging, puis production, avec **approbation manuelle avant la production**, de maniere managee et auditable. Quel service ?
 
-- A. Cloud Scheduler
-- B. **Cloud Deploy** avec `requireApproval: true` sur la cible production
-- C. Un script bash lance depuis un poste
-- D. Cloud Functions declenchee par Pub/Sub
+- A. Cloud Scheduler avec un job par environnement
+- B. Cloud Deploy avec `requireApproval` sur la production
+- C. Un script bash lance depuis un poste d'administration
+- D. Une fonction Cloud Run declenchee par Pub/Sub
 
 <details><summary>Reponse</summary>
 
-**B.** Cloud Deploy gere pipelines de livraison, promotions, approbations, rollbacks et historique. Les autres n'offrent pas ces fonctions nativement.
+**B.** *Reponse complete :* Cloud Deploy avec `requireApproval: true` sur la cible production. Cloud Deploy gere pipelines de livraison, promotions, approbations, rollbacks et historique. Les autres n'offrent pas ces fonctions nativement.
 </details>
 
 ### Q10
 Les builds Docker prennent 25 minutes car toutes les couches sont reconstruites a chaque fois. Que faire en premier ?
 
-- A. Reduire le nombre de tests
-- B. Activer le **cache de couches** (Kaniko `--cache=true`) et augmenter le `machineType`
-- C. Passer a un autre outil CI
-- D. Desactiver les logs
+- A. Retirer les tests les plus longs du pipeline
+- B. Activer le cache de couches et agrandir la machine
+- C. Migrer le pipeline vers un autre outil de CI
+- D. Desactiver les logs de build les plus verbeux
 
 <details><summary>Reponse</summary>
 
-**B.** Le cache evite de reconstruire les couches inchangees ; une machine plus puissante accelere le reste. Reduire les tests (A) degrade la qualite.
+**B.** *Reponse complete :* Activer le cache de couches (Kaniko `--cache=true`) et augmenter le `machineType`. Le cache evite de reconstruire les couches inchangees ; une machine plus puissante accelere le reste. Reduire les tests degrade la qualite.
 </details>
 
 ### Q11
 Vous deployez une nouvelle revision de votre service **Cloud Run** et voulez d'abord l'exposer a **10 % du trafic**, avec possibilite de revenir immediatement en arriere. Comment ?
 
-- A. Deployer la nouvelle revision avec 100 % puis surveiller
-- B. Deployer avec `--no-traffic`, puis `gcloud run services update-traffic --to-revisions=nouvelle=10,ancienne=90`
-- C. Creer un second service et changer le DNS
-- D. Utiliser un Cloud Scheduler pour changer les revisions
+- A. Deployer a 100 %, puis surveiller les erreurs
+- B. Deployer avec `--no-traffic`, puis repartir a 10/90
+- C. Creer un second service, puis changer le DNS
+- D. Reduire `--max-instances` a 10 % sur la nouvelle revision
 
 <details><summary>Reponse</summary>
 
-**B.** Cloud Run gere nativement les revisions et le fractionnement du trafic ; le rollback = remettre 100 % sur l'ancienne revision (instantane).
+**B.** *Reponse complete :* Deployer avec `--no-traffic`, puis `gcloud run services update-traffic --to-revisions=nouvelle=10,ancienne=90`. Cloud Run gere nativement les revisions et le fractionnement du trafic ; le rollback = remettre 100 % sur l'ancienne revision (instantane).
 </details>
 
 ### Q12
 Une etape de build a besoin d'un **token d'API** tiers. Comment le fournir ?
 
-- A. Le placer en clair dans `cloudbuild.yaml`
-- B. Le passer en substitution `_TOKEN` dans le trigger
-- C. Le stocker dans **Secret Manager** et le referencer via `availableSecrets`
-- D. L'inclure dans l'image Docker
+- A. En clair dans une variable de `cloudbuild.yaml`
+- B. En substitution `_TOKEN` dans le trigger
+- C. Dans Secret Manager, via `availableSecrets`
+- D. Dans une couche de l'image Docker de build
 
 <details><summary>Reponse</summary>
 
-**C.** Secret Manager : chiffre, versionne, controle d'acces IAM, audite. Les substitutions (B) apparaissent dans les logs et la configuration ; A et D exposent le secret.
+**C.** *Reponse complete :* Le stocker dans Secret Manager et le referencer via `availableSecrets`. Secret Manager : chiffre, versionne, controle d'acces IAM, audite. Les substitutions apparaissent dans les logs et la configuration ; le texte en clair et la couche d'image exposent le secret.
 </details>
 
 ### Q13
 Vous voulez etre alerte automatiquement quand une **image poussee** contient des vulnerabilites critiques, et bloquer son deploiement. Quelle combinaison ?
 
-- A. Artifact Analysis (scan a la poussee) + Binary Authorization (attestation conditionnee au resultat du scan)
-- B. Cloud Monitoring uniquement
-- C. Cloud Armor
-- D. VPC Service Controls
+- A. Artifact Analysis et Binary Authorization
+- B. Cloud Monitoring et une alerte par email
+- C. Cloud Armor et une regle de blocage
+- D. VPC Service Controls et un perimetre
 
 <details><summary>Reponse</summary>
 
-**A.** Le scan detecte, Binary Authorization applique le blocage. Cloud Armor protege des attaques web ; VPC-SC protege contre l'exfiltration.
+**A.** *Reponse complete :* Artifact Analysis (scan a la poussee) + Binary Authorization (attestation conditionnee au resultat du scan). Le scan detecte, Binary Authorization applique le blocage. Cloud Armor protege des attaques web ; VPC-SC protege contre l'exfiltration.
 </details>
 
 ### Q14
 La configuration d'un cluster GKE **derive** car des administrateurs appliquent des modifications manuelles avec `kubectl`. Vous voulez que Git soit la source de verite et que la derive soit corrigee automatiquement. Que faites-vous ?
 
-- A. Interdire kubectl aux developpeurs sans rien d'autre
-- B. Adopter **Config Sync** (ou Argo CD/Flux) : l'agent reconcilie en continu le cluster avec le depot Git
-- C. Recreer le cluster chaque semaine
-- D. Documenter la configuration dans un wiki
+- A. Un role RBAC qui interdit `kubectl` aux developpeurs
+- B. Config Sync, qui reconcilie le cluster avec Git
+- C. Une recreation du cluster chaque semaine
+- D. Un wiki qui documente la configuration attendue
 
 <details><summary>Reponse</summary>
 
-**B.** GitOps : etat desire dans Git, reconciliation continue, historique et rollback via Git.
+**B.** *Reponse complete :* Adopter Config Sync (ou Argo CD/Flux) : l'agent reconcilie en continu le cluster avec le depot Git. GitOps : etat desire dans Git, reconciliation continue, historique et rollback via Git.
 </details>
 
 ### Q15
@@ -229,92 +229,92 @@ Votre SLO de disponibilite est de **99,9 % sur 30 jours**. Quel est l'error budg
 ### Q17
 Une equipe a consomme **100 % de l'error budget** du mois, a cause de plusieurs releases defectueuses. Selon les pratiques SRE, que faire ?
 
-- A. Continuer les releases pour livrer les fonctionnalites promises
-- B. **Geler les releases non liees a la fiabilite** et se concentrer sur la stabilite/automatisation
-- C. Augmenter le SLO a 99,99 %
-- D. Supprimer l'alerting pour reduire le bruit
+- A. Poursuivre les releases promises aux clients
+- B. Geler les releases et prioriser la stabilite
+- C. Relever le SLO a 99,99 % pour le mois suivant
+- D. Supprimer des alertes pour reduire le bruit
 
 <details><summary>Reponse</summary>
 
-**B.** C'est le role de l'error budget policy : budget epuise = priorite a la fiabilite. Resserrer le SLO (C) n'aide pas, supprimer l'alerting (D) est dangereux.
+**B.** *Reponse complete :* Geler les releases non liees a la fiabilite et se concentrer sur la stabilite/automatisation. C'est le role de l'error budget policy : budget epuise = priorite a la fiabilite. Resserrer le SLO n'aide pas, supprimer l'alerting est dangereux.
 </details>
 
 ### Q18
 Quel est le **meilleur SLI** de disponibilite pour une API publique ?
 
-- A. Utilisation CPU moyenne des serveurs
-- B. Nombre de pods en etat Running
-- C. **Proportion de requetes valides reussies (non-5xx), mesuree au load balancer**
-- D. Temps de reponse moyen
+- A. L'utilisation CPU moyenne des serveurs
+- B. Le nombre de pods en etat Running
+- C. La proportion de requetes valides reussies
+- D. Le temps de reponse moyen de l'API
 
 <details><summary>Reponse</summary>
 
-**C.** Un bon SLI mesure l'experience utilisateur : `bons evenements / evenements valides`, au plus pres de l'utilisateur (le LB). CPU et nombre de pods sont des causes/ressources, pas des symptomes ; la moyenne masque les latences extremes.
+**C.** *Reponse complete :* Proportion de requetes valides reussies (non-5xx), mesuree au load balancer. Un bon SLI mesure l'experience utilisateur : `bons evenements / evenements valides`, au plus pres de l'utilisateur (le LB). CPU et nombre de pods sont des causes/ressources, pas des symptomes ; la moyenne masque les latences extremes.
 </details>
 
 ### Q19
 Pendant un incident majeur, l'ingenieur d'astreinte le plus senior veut a la fois **coordonner l'equipe, communiquer avec la direction et depanner**. Que recommande l'approche SRE ?
 
-- A. Qu'il fasse tout pour aller plus vite
-- B. **Separer les roles** : un Incident Commander qui coordonne, un Operations Lead qui agit, un Communications Lead
-- C. Attendre que l'incident se resolve seul
+- A. Garder une seule personne pour aller plus vite
+- B. Separer coordination, action et communication
+- C. Attendre que l'incident se resolve de lui-meme
 - D. Laisser chacun modifier la production librement
 
 <details><summary>Reponse</summary>
 
-**B.** Le cumul de roles degrade la prise de decision. Un seul Operations Lead modifie la production pour eviter les actions concurrentes ; l'IC garde la vue d'ensemble.
+**B.** *Reponse complete :* Separer les roles : un Incident Commander qui coordonne, un Operations Lead qui agit, un Communications Lead. Le cumul de roles degrade la prise de decision. Un seul Operations Lead modifie la production pour eviter les actions concurrentes ; l'IC garde la vue d'ensemble.
 </details>
 
 ### Q20
 Apres un incident, la direction demande **qui est responsable** pour le sanctionner. Quelle est la bonne approche de postmortem ?
 
-- A. Identifier et sanctionner l'ingenieur fautif
-- B. **Postmortem sans blame** : analyser les causes systemiques et definir des actions correctives avec responsables et echeances
-- C. Ne pas rediger de postmortem
-- D. Limiter le document a la direction
+- A. Un postmortem qui nomme l'ingenieur responsable
+- B. Un postmortem sans blame, avec des actions suivies
+- C. Aucun postmortem, pour ne froisser personne
+- D. Un postmortem reserve aux membres de la direction
 
 <details><summary>Reponse</summary>
 
-**B.** Le blame decourage la transparence. On cherche pourquoi le systeme a permis l'erreur et on corrige le systeme.
+**B.** *Reponse complete :* Postmortem sans blame : analyser les causes systemiques et definir des actions correctives avec responsables et echeances. Le blame decourage la transparence. On cherche pourquoi le systeme a permis l'erreur et on corrige le systeme.
 </details>
 
 ### Q21
 Un SRE passe 70 % de son temps a redemarrer manuellement des services et a mettre a jour des certificats a la main. Quel est le probleme principal et la reponse ?
 
-- A. C'est normal pour un SRE
-- B. C'est du **toil** (> 50 %) : il faut automatiser et eliminer les causes
-- C. Il faut embaucher plus de personnel pour faire ces taches
-- D. Il faut desactiver les certificats
+- A. C'est la norme : garder cette repartition du temps
+- B. C'est du toil : automatiser et traiter les causes
+- C. C'est un sous-effectif : recruter pour ces taches
+- D. C'est un exces de certificats : les desactiver
 
 <details><summary>Reponse</summary>
 
-**B.** Taches manuelles, repetitives, automatisables, sans valeur durable = toil. L'objectif est de garder le toil sous 50 % et de le reduire par l'ingenierie.
+**B.** *Reponse complete :* C'est du toil (> 50 %) : il faut automatiser et eliminer les causes. Taches manuelles, repetitives, automatisables, sans valeur durable = toil. L'objectif est de garder le toil sous 50 % et de le reduire par l'ingenierie.
 </details>
 
 ### Q22
 Un service A appelle un service B qui est partiellement en panne. A reessaie immediatement et sans limite, et B s'effondre completement. Quelle amelioration ?
 
-- A. Augmenter le nombre de retries
-- B. **Retries avec backoff exponentiel et jitter**, plus circuit breaker et timeouts
-- C. Supprimer les timeouts
-- D. Ajouter plus de threads cote A
+- A. Un nombre de reessais plus eleve, sans delai
+- B. Un backoff exponentiel avec jitter et un circuit breaker
+- C. Une suppression des timeouts cote A
+- D. Un plus grand nombre de threads cote A
 
 <details><summary>Reponse</summary>
 
-**B.** Le backoff avec jitter etale les tentatives et evite le "retry storm" ; le circuit breaker laisse B se retablir.
+**B.** *Reponse complete :* Retries avec backoff exponentiel et jitter, plus circuit breaker et timeouts. Le backoff avec jitter etale les tentatives et evite le "retry storm" ; le circuit breaker laisse B se retablir.
 </details>
 
 ### Q23
 Une nouvelle version vient d'etre deployee et le taux d'erreur monte a 15 %. Une cause possible est identifiee mais pas confirmee. Quelle est la **premiere action** ?
 
-- A. Investiguer la cause racine en production pendant 2 heures
-- B. **Faire un rollback vers la version precedente** pour attenuer l'impact, puis investiguer
-- C. Ecrire le postmortem
-- D. Desactiver la supervision
+- A. Confirmer la cause racine, puis revenir en arriere
+- B. Revenir a la version precedente, puis investiguer
+- C. Rediger le postmortem, puis corriger le code
+- D. Couper la supervision, puis redeployer
 
 <details><summary>Reponse</summary>
 
-**B.** Mitigation d'abord, cause racine ensuite. Un rollback est rapide et a faible risque.
+**B.** *Reponse complete :* Faire un rollback vers la version precedente pour attenuer l'impact, puis investiguer. Mitigation d'abord, cause racine ensuite. Un rollback est rapide et a faible risque.
 </details>
 
 ---
@@ -324,79 +324,79 @@ Une nouvelle version vient d'etre deployee et le taux d'erreur monte a 15 %. Une
 ### Q24
 Vous voulez etre prevenu **rapidement** quand le service consomme son error budget trop vite, tout en evitant les faux positifs. Quelle alerte ?
 
-- A. Alerte sur CPU > 80 % pendant 1 minute
-- B. Alerte sur **burn rate multi-fenetres** (fenetre longue + fenetre courte)
-- C. Alerte a chaque erreur 5xx
-- D. Alerte hebdomadaire par email
+- A. Une alerte de CPU > 80 % pendant 1 minute
+- B. Une alerte de burn rate a deux fenetres
+- C. Une alerte a chaque reponse 5xx
+- D. Une alerte hebdomadaire par email
 
 <details><summary>Reponse</summary>
 
-**B.** Exemple : burn rate 14,4 sur 1 h **et** sur 5 min pour une page. La fenetre longue limite les faux positifs, la courte permet de s'eteindre vite apres resolution. Les alertes sur causes (A) ou sur chaque erreur (C) generent du bruit.
+**B.** Exemple : burn rate 14,4 sur 1 h **et** sur 5 min pour une page. La fenetre longue limite les faux positifs, la courte permet de s'eteindre vite apres resolution. Les alertes sur causes (CPU) ou sur chaque erreur 5xx generent du bruit.
 </details>
 
 ### Q25
 L'equipe securite veut analyser les journaux d'audit de toute l'organisation avec des **requetes SQL**. Que faire ?
 
-- A. Lire les logs a la main dans la console
-- B. Creer un **sink agrege** vers **BigQuery** (ou utiliser Log Analytics sur un bucket mis a niveau)
-- C. Exporter vers Cloud Storage et ouvrir les fichiers localement
-- D. Utiliser Cloud Trace
+- A. Lire les logs dans l'explorateur de journaux
+- B. Creer un sink agrege vers BigQuery
+- C. Exporter vers Cloud Storage et ouvrir les fichiers
+- D. Envoyer les logs vers Cloud Trace
 
 <details><summary>Reponse</summary>
 
-**B.** Sink vers BigQuery ou Log Analytics = requetes SQL a grande echelle. Cloud Trace concerne la latence, pas les journaux d'audit.
+**B.** *Reponse complete :* Creer un sink agrege vers BigQuery (ou utiliser Log Analytics sur un bucket mis a niveau). Sink vers BigQuery ou Log Analytics = requetes SQL a grande echelle. Cloud Trace concerne la latence, pas les journaux d'audit.
 </details>
 
 ### Q26
 La facture Cloud Logging est elevee a cause de millions de logs de **health checks** sans valeur. Comment la reduire sans perdre les logs utiles ?
 
-- A. Desactiver Cloud Logging
-- B. Ajouter un **filtre d'exclusion** sur le sink `_Default` pour ces logs
-- C. Reduire la retention a 1 jour pour tous les logs
-- D. Supprimer le projet
+- A. Une desactivation de l'API Cloud Logging
+- B. Un filtre d'exclusion sur le sink `_Default`
+- C. Une retention de 1 jour pour tous les logs
+- D. Un second sink vers un bucket Cloud Storage
 
 <details><summary>Reponse</summary>
 
-**B.** Les exclusions evitent le stockage des entrees ciblees, donc leur cout, sans toucher au reste.
+**B.** *Reponse complete :* Ajouter un filtre d'exclusion sur le sink `_Default` pour ces logs. Les exclusions evitent le stockage des entrees ciblees, donc leur cout, sans toucher au reste.
 </details>
 
 ### Q27
 Vous gerez 12 projets (dev, staging, prod de 4 applications) et voulez **un seul tableau de bord** et des alertes couvrant toutes les metriques. Quelle fonction utilisez-vous ?
 
-- A. Un dashboard par projet
-- B. Un **projet de scoping avec un metrics scope** incluant les 12 projets
-- C. Exporter les metriques vers BigQuery
+- A. Un dashboard distinct dans chaque projet
+- B. Un metrics scope qui inclut les 12 projets
+- C. Un export des metriques vers BigQuery
 - D. Un script qui agrege les metriques
 
 <details><summary>Reponse</summary>
 
-**B.** Le metrics scope permet a un projet de visualiser et d'alerter sur les metriques de plusieurs projets.
+**B.** *Reponse complete :* Un projet de scoping avec un metrics scope incluant les 12 projets. Le metrics scope permet a un projet de visualiser et d'alerter sur les metriques de plusieurs projets.
 </details>
 
 ### Q28
 Vous voulez declencher une alerte quand le message **"payment failed"** apparait plus de 50 fois par minute dans les logs applicatifs. Comment ?
 
-- A. Lire les logs manuellement
-- B. Creer une **metrique basee sur les journaux** (compteur) puis une alerte sur cette metrique
-- C. Creer un uptime check
-- D. Utiliser Error Reporting uniquement
+- A. Un uptime check sur l'API, puis une alerte
+- B. Une metrique basee sur les journaux, puis une alerte
+- C. Un sink vers Pub/Sub, puis un tableau de bord
+- D. Un groupe d'erreurs dans Error Reporting
 
 <details><summary>Reponse</summary>
 
-**B.** Une log-based metric transforme un motif de log en serie temporelle exploitable par Cloud Monitoring.
+**B.** *Reponse complete :* Creer une metrique basee sur les journaux (compteur) puis une alerte sur cette metrique. Une log-based metric transforme un motif de log en serie temporelle exploitable par Cloud Monitoring.
 </details>
 
 ### Q29
 Des auditeurs signalent qu'ils ne voient **aucune lecture d'objets** Cloud Storage dans les journaux d'audit. Pourquoi ?
 
-- A. Les logs Admin Activity sont desactives
-- B. Les **Data Access audit logs** ne sont pas actives par defaut (sauf BigQuery) et doivent etre actives explicitement
-- C. Cloud Storage ne supporte pas l'audit
-- D. Les logs sont supprimes apres une heure
+- A. Les Admin Activity logs ne sont pas actives par defaut
+- B. Les Data Access logs ne sont pas actives par defaut
+- C. Cloud Storage ne produit pas de journaux d'audit
+- D. Les journaux de lecture expirent apres une heure
 
 <details><summary>Reponse</summary>
 
-**B.** Seuls Admin Activity et System Event sont actives par defaut. Data Access doit etre active (couts a anticiper) via IAM > Audit Logs.
+**B.** *Reponse complete :* Les Data Access audit logs ne sont pas actives par defaut (sauf BigQuery) et doivent etre actives explicitement. Seuls Admin Activity et System Event sont actives par defaut. Data Access doit etre active (couts a anticiper) via IAM > Audit Logs.
 </details>
 
 ### Q30
@@ -433,39 +433,39 @@ En production, le CPU d'un service est eleve et vous devez savoir **quelles fonc
 Une requete traverse 8 microservices et la latence globale est elevee. Comment trouver **quel service** ajoute le plus de latence ?
 
 - A. Cloud Profiler
-- B. Cloud Trace (traces distribuees via OpenTelemetry)
-- C. Cloud Billing
-- D. IAM Recommender
+- B. Cloud Trace
+- C. Cloud Logging
+- D. Error Reporting
 
 <details><summary>Reponse</summary>
 
-**B.** Les traces montrent la decomposition en spans par service. On utilise ensuite Profiler pour descendre au niveau du code.
+**B.** *Reponse complete :* Cloud Trace (traces distribuees via OpenTelemetry). Les traces montrent la decomposition en spans par service. On utilise ensuite Profiler pour descendre au niveau du code.
 </details>
 
 ### Q33
 Un MIG demarre des VM qui mettent 4 minutes a etre pretes. L'autoscaler en ajoute beaucoup trop pendant le demarrage car il mesure des VM encore non pretes. Que configurer ?
 
-- A. Reduire la taille maximale du MIG a 1
-- B. Definir une **periode d'initialisation (cool-down)** adaptee au temps de demarrage
-- C. Desactiver l'autoscaler
-- D. Utiliser des disques plus petits
+- A. Une taille maximale du MIG fixee a 1
+- B. Une periode d'initialisation plus longue
+- C. Une desactivation de l'autoscaler la nuit
+- D. Des disques de demarrage plus petits
 
 <details><summary>Reponse</summary>
 
-**B.** La periode d'initialisation evite de prendre en compte les metriques des VM en cours de demarrage.
+**B.** *Reponse complete :* Definir une periode d'initialisation (cool-down) adaptee au temps de demarrage. La periode d'initialisation evite de prendre en compte les metriques des VM en cours de demarrage.
 </details>
 
 ### Q34
 Des pods GKE restent en etat **Pending** car aucun noeud n'a assez de ressources. Quel composant doit resoudre cela automatiquement ?
 
-- A. HPA
-- B. VPA
-- C. **Cluster Autoscaler** (ou node auto-provisioning / Autopilot)
+- A. Horizontal Pod Autoscaler
+- B. Vertical Pod Autoscaler
+- C. Cluster Autoscaler
 - D. Cloud NAT
 
 <details><summary>Reponse</summary>
 
-**C.** Il ajoute des noeuds quand des pods ne peuvent pas etre planifies. HPA ajuste le nombre de replicas, VPA les requests/limits.
+**C.** *Reponse complete :* Cluster Autoscaler (ou node auto-provisioning / Autopilot). Il ajoute des noeuds quand des pods ne peuvent pas etre planifies. HPA ajuste le nombre de replicas, VPA les requests/limits.
 </details>
 
 ### Q35

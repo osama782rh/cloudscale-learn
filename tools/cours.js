@@ -28,6 +28,7 @@ const PARCOURS = [
     faire: [
       ["Lire", "etude.html#azure", "Fiche Azure"],
       ["S'entraîner", "certifs/az104/index.html", "AZ-104 : 3 niveaux + 10 labs"],
+      ["Visualiser", "landing-zone.html#azure", "Plan interactif de la landing zone Azure"],
       ["Concevoir", "trainer.html#/course/az/Cours", "Cours AZ-305 par domaine d'examen"],
       ["Approfondir", "trainer.html#/course/az/Approfondissement", "Calculs de SLA, critères de décision"],
       ["Examen blanc", "certifs/az305/index.html", "AZ-305 : 3 niveaux + 8 labs"]
@@ -35,6 +36,7 @@ const PARCOURS = [
   { n: 4, titre: "Google Cloud et la culture SRE", duree: "3 à 4 semaines", couleur: "gcp",
     quoi: "Le PCDE est autant un examen de SRE que de Google Cloud : SLO, budget d'erreur, incidents.",
     faire: [
+      ["Visualiser", "landing-zone.html#gcp", "Plan interactif de la landing zone Google Cloud"],
       ["Cours", "trainer.html#/course/gcp/Cours", "Cours PCDE par domaine"],
       ["Approfondir", "trainer.html#/course/gcp/Approfondissement", "Burn rate, canary, postmortems"],
       ["S'entraîner", "certifs/gcp-devops/index.html", "PCDE : 3 niveaux + 8 labs"]

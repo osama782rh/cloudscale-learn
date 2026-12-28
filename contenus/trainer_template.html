@@ -10,14 +10,14 @@
 :root[data-theme=dark]{--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--acc:#6b9bff;--acc-ink:#0c1020;--ok:#4cc79a;--okbg:#14382c;--ko:#ff8a80;--kobg:#3c1d1b;--warn:#e5b04a;--code:#252b38}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{position:sticky;top:54px;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
-@media (min-width:1080px){header{top:0}}
+header.barre-trainer{position:sticky;top:54px;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+@media (min-width:1080px){header.barre-trainer{top:0}}
 .bar{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:8px;min-height:56px;flex-wrap:wrap}
 .brand{font-weight:700;margin-right:12px}
-nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
-nav a{color:var(--mute);text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:15px}
-nav a:hover{background:var(--bg)}
-nav a.on{background:var(--acc);color:var(--acc-ink)}
+#nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+#nav a{color:var(--mute);text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:15px}
+#nav a:hover{background:var(--bg)}
+#nav a.on{background:var(--acc);color:var(--acc-ink)}
 .badge{background:var(--ko);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:6px}
 .icon{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
 main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
@@ -59,10 +59,13 @@ pre code{background:none;padding:0}
 .fb{border-radius:10px;padding:12px 14px;margin-top:12px}
 .fb.ok{background:var(--okbg)}.fb.ko{background:var(--kobg)}.fb.neutral{background:var(--code)}
 .fb h3{margin:0 0 4px;font-size:16px}
+.fb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .timer{font-variant-numeric:tabular-nums;font-weight:700}
 table.t{border-collapse:collapse;width:100%}
 table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}
-.course{display:grid;grid-template-columns:240px 1fr;gap:24px}
+.course{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
+.course>*{min-width:0}
+a.btn{text-decoration:none}
 .toc{position:sticky;top:130px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
 .toc a{display:block;color:var(--mute);text-decoration:none;padding:4px 8px;border-left:2px solid var(--line)}
 .toc a:hover{color:var(--ink);border-color:var(--acc)}
@@ -74,11 +77,11 @@ table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid v
 .md h1,.md h2,.md h3{scroll-margin-top:76px}
 .md h2{border-top:1px solid var(--line);padding-top:18px}
 .md a{color:var(--acc)}
-@media (max-width:760px){.course{grid-template-columns:1fr}.toc{position:static;max-height:none}.brand{width:100%}}
+@media (max-width:760px){.course{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}.brand{width:100%}}
 </style>
 </head>
 <body>
-<header><div class="bar">
+<header class="barre-trainer"><div class="bar">
   <span class="brand">Cours &amp; quiz de certification</span>
   <nav aria-label="Navigation principale" id="nav"></nav>
   <button class="icon" id="theme" title="Changer de thème" aria-label="Changer de thème">Thème</button>
@@ -129,7 +132,7 @@ function renderMd(md){
 /* ---------- utilitaires ---------- */
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const pct = (a,b) => b ? Math.round(100*a/b) : 0;
-const sectionOf = q => q.section || 'General';
+const sectionOf = q => q.section || 'Général';
 const failed = () => Q.filter(q => stat(q.id).last === false || store.flags[q.id]);
 const fmt = s => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
 
@@ -257,6 +260,8 @@ function startRun(cfg, ids){
 }
 const isOk = (item) => { const a=item.q.ans.slice().sort().join(); return item.sel.slice().sort().join()===a; };
 function viewRun(){
+  clearInterval(timerId);   // un seul chrono à la fois : sinon ceux des questions précédentes continuent
+  renderNav('quiz');        // le compteur du carnet d'erreurs suit chaque réponse
   const it = run.qs[run.i], q = it.q, exam = run.cfg.mode==='exam';
   const multi = q.ans.length>1;
   const letters = {}; it.order.forEach((k,i)=>letters[k]=String.fromCharCode(65+i));
@@ -270,19 +275,19 @@ function viewRun(){
   const answered = run.qs.filter(x=>x.done||x.sel.length).length;
   $('#app').innerHTML = `
   <div class="row" style="justify-content:space-between;margin-bottom:10px">
-    <div class="small mute">Question ${run.i+1} / ${run.qs.length} · ${answered} repondue(s)</div>
+    <div class="small mute">Question ${run.i+1} / ${run.qs.length} · ${answered} répondue(s)</div>
     <div class="row">${run.limit?`<span class="timer" id="tm"></span>`:''}
       <button class="btn sec" id="quit">Abandonner</button></div>
   </div>
   <div class="meter" style="margin:0 0 16px"><i style="width:${pct(run.i+1,run.qs.length)}%"></i></div>
   <div class="card">
     <div class="qhead"><span><span class="tag">${T[q.track].short}</span> <span class="tag">${q.source}</span> <span class="tag">${esc(sectionOf(q))}</span> ${q.num}</span>
-      <button class="icon" id="flag" aria-pressed="${!!store.flags[q.id]}">${store.flags[q.id]?'Marquee':'Marquer'}</button></div>
+      <button class="icon" id="flag" aria-pressed="${!!store.flags[q.id]}">${store.flags[q.id]?'Marquée':'Marquer'}</button></div>
     <div class="stem">${mini(q.q)}</div>
-    ${q.open ? '' : `<div class="small mute">${multi?`Plusieurs reponses (${q.ans.length}).`:'Une seule reponse.'}</div><div class="opts" id="opts">${optHtml}</div>`}
+    ${q.open ? '' : `<div class="small mute">${multi?`Plusieurs réponses (${q.ans.length}).`:'Une seule réponse.'}</div><div class="opts" id="opts">${optHtml}</div>`}
     <div id="fb"></div>
     <div class="row" style="margin-top:14px">
-      <button class="btn sec" id="prev" ${run.i?'':'disabled'}>Precedente</button>
+      <button class="btn sec" id="prev" ${run.i?'':'disabled'}>Précédente</button>
       <span id="actions"></span>
     </div>
   </div>`;
@@ -292,20 +297,20 @@ function viewRun(){
   const showFeedback = () => {
     const f = $('#fb');
     if (q.open) {
-      if (it.done) { f.innerHTML = `<div class="fb ${it.ok?'ok':'ko'} exp"><h3>${it.ok?'Auto-evaluation : acquis':'Auto-evaluation : a revoir'}</h3>${mini(q.exp)}</div>`; return; }
-      f.innerHTML = `<div class="fb neutral exp"><h3>Reponse type</h3>${mini(q.exp)}</div>
-        <div class="row" style="margin-top:10px"><span>Votre reponse etait-elle complete ?</span>
-        <button class="btn" data-self="1">Oui</button><button class="btn sec" data-self="0">A revoir</button></div>`;
+      if (it.done) { f.innerHTML = `<div class="fb ${it.ok?'ok':'ko'} exp"><h3>${it.ok?'Auto-évaluation : acquis':'Auto-évaluation : à revoir'}</h3>${mini(q.exp)}</div>`; return; }
+      f.innerHTML = `<div class="fb neutral exp"><h3>Réponse type</h3>${mini(q.exp)}</div>
+        <div class="row" style="margin-top:10px"><span>Votre réponse était-elle complète ?</span>
+        <button class="btn" data-self="1">Oui</button><button class="btn sec" data-self="0">À revoir</button></div>`;
       f.querySelectorAll('[data-self]').forEach(b => b.onclick = () => { it.self = b.dataset.self==='1'; it.ok = it.self; it.done = true; record(q.id, it.ok); viewRun(); });
       return;
     }
     const good = it.ok;
     const ans = q.ans.map(k=>letters[k]).sort().join(', ');
-    f.innerHTML = `<div class="fb ${good?'ok':'ko'} exp"><h3>${good?'Correct':'Incorrect'} - bonne(s) reponse(s) : ${ans}</h3>${mini(q.exp)}
+    f.innerHTML = `<div class="fb ${good?'ok':'ko'} exp"><h3>${good?'Correct':'Incorrect'} - bonne(s) réponse(s) : ${ans}</h3>${mini(q.exp)}
       <p class="small"><a href="#/course/${q.track}/Cours">Revoir le cours ${T[q.track].short}</a></p></div>`;
   };
   if (it.done && (q.open || !exam)) { showFeedback(); actions.innerHTML = `<button class="btn" id="nx">${nextLabel}</button>`; $('#nx').onclick = next; }
-  else if (q.open) { actions.innerHTML = `<button class="btn" id="rv">Voir la reponse</button>`; $('#rv').onclick = showFeedback; }
+  else if (q.open) { actions.innerHTML = `<button class="btn" id="rv">Voir la réponse</button>`; $('#rv').onclick = showFeedback; }
   else {
     actions.innerHTML = exam
       ? `<button class="btn" id="nx">${nextLabel}</button>`
@@ -321,7 +326,7 @@ function viewRun(){
   });
   $('#prev').onclick = () => { run.i--; viewRun(); };
   $('#flag').onclick = () => { store.flags[q.id] ? delete store.flags[q.id] : store.flags[q.id]=true; save(); renderNav('quiz'); viewRun(); };
-  $('#quit').onclick = () => { if (confirm('Abandonner cette session ?')) { run=null; location.hash='#/quiz'; route(); } };
+  $('#quit').onclick = () => { if (confirm('Abandonner cette session ?')) { clearInterval(timerId); run=null; location.hash='#/quiz'; route(); } };
   if (run.limit) {
     const tick = () => { const left = run.limit - Math.floor((Date.now()-run.t0)/1000); const e=$('#tm'); if(e) e.textContent = fmt(Math.max(0,left)); if (left<=0) finish(); };
     tick(); timerId = setInterval(tick, 1000);

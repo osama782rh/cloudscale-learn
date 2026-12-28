@@ -26,9 +26,9 @@ Des employes d'un partenaire doivent acceder a votre application d'entreprise av
 ### Q2
 Vous lancez une application grand public. Les clients doivent s'inscrire avec Google, Facebook ou un email, avec des parcours d'inscription personnalises. Quelle solution ?
 
-- A. Entra B2B
+- A. Entra B2B collaboration
 - B. Entra Connect Sync
-- C. **Entra External ID (Azure AD B2C)**
+- C. Entra External ID
 - D. Entra Domain Services
 
 <details><summary>Reponse</summary>
@@ -41,8 +41,8 @@ Les administrateurs ne doivent avoir des droits Contributor sur la production qu
 
 - A. Conditional Access
 - B. Access reviews
-- C. **Privileged Identity Management (PIM)**
-- D. Azure Policy
+- C. Privileged Identity Management
+- D. Entitlement management
 
 <details><summary>Reponse</summary>
 
@@ -65,10 +65,10 @@ Une application sur une VM Azure doit lire des secrets dans Key Vault **sans sto
 ### Q5
 Vous synchronisez Active Directory on-premise avec Entra ID. Exigences : **haute disponibilite de l'authentification meme si le on-prem est hors ligne**, deploiement minimal. Quelle methode ?
 
-- A. Federation AD FS
+- A. Federation avec AD FS
 - B. Pass-through Authentication
-- C. **Password Hash Synchronization** (+ Seamless SSO)
-- D. Authentification locale uniquement
+- C. Password Hash Synchronization
+- D. Federation avec PingFederate
 
 <details><summary>Reponse</summary>
 
@@ -91,9 +91,9 @@ Une entreprise utilise des **cartes a puce** et un fournisseur MFA tiers existan
 ### Q7
 Vous devez exiger le **MFA** pour tout acces depuis l'exterieur du reseau d'entreprise a Microsoft 365. Quelle solution ?
 
-- A. NSG
-- B. Azure Firewall
-- C. **Conditional Access**
+- A. Network Security Group
+- B. Azure Firewall Premium
+- C. Conditional Access
 - D. Azure Policy
 
 <details><summary>Reponse</summary>
@@ -105,13 +105,13 @@ Vous devez exiger le **MFA** pour tout acces depuis l'exterieur du reseau d'entr
 Chaque trimestre, les proprietaires de ressources doivent **confirmer que les membres de groupes privilegies ont encore besoin d'acces**. Quelle fonction ?
 
 - A. PIM alerts
-- B. **Access reviews** (Entra ID Governance)
-- C. Azure Monitor
+- B. Access reviews
+- C. Azure Monitor alerts
 - D. Resource Graph
 
 <details><summary>Reponse</summary>
 
-**B.** Les access reviews automatisent les revues periodiques et retirent les acces non confirmes.
+**B.** *Reponse complete :* Access reviews (Entra ID Governance). Les access reviews automatisent les revues periodiques et retirent les acces non confirmes.
 </details>
 
 ### Q9
@@ -130,14 +130,14 @@ Vous devez stocker des cles de chiffrement dans un **HSM dedie, mono-locataire, 
 ### Q10
 Toutes les ressources de tous les abonnements doivent etre deployees **uniquement en France Central et West Europe**, et un tag `CostCenter` doit etre ajoute automatiquement s'il manque. Que concevoir ?
 
-- A. Role RBAC personnalise
-- B. **Azure Policy** au niveau management group : *Allowed locations* (Deny) + *Modify* pour le tag
-- C. Resource locks
-- D. NSG
+- A. Azure Policy en `Audit` uniquement
+- B. Azure Policy en `Deny` et en `Modify`
+- C. Un role RBAC personnalise par region
+- D. Un verrou de ressource par abonnement
 
 <details><summary>Reponse</summary>
 
-**B.** Policy definit ce qui est autorise ; Deny pour les regions, Modify/Append pour les tags, avec heritage depuis le management group. RBAC ne controle que qui peut agir.
+**B.** *Reponse complete :* Azure Policy au niveau management group : *Allowed locations* (Deny) + *Modify* pour le tag. Policy definit ce qui est autorise ; Deny pour les regions, Modify/Append pour les tags, avec heritage depuis le management group. RBAC ne controle que qui peut agir.
 </details>
 
 ### Q11
@@ -169,22 +169,22 @@ Vous gerez 40 abonnements et voulez appliquer les memes politiques et attributio
 ### Q13
 Plusieurs applications dans trois regions envoient leurs journaux. Exigence : correlation entre applications, administration simple, et **donnees des clients europeens qui doivent rester en Europe**. Quelle conception de Log Analytics ?
 
-- A. Un workspace unique aux Etats-Unis
-- B. Un workspace par application
-- C. **Un workspace centralise par frontiere de residence des donnees (ex. un en Europe, un autre ailleurs)**
-- D. Pas de workspace : stockage local
+- A. Un workspace unique, situe aux Etats-Unis
+- B. Un workspace par application et par region
+- C. Un workspace par zone de residence des donnees
+- D. Aucun workspace, mais un stockage local
 
 <details><summary>Reponse</summary>
 
-**C.** On centralise au maximum (simplicite, correlation) mais on separe quand la residence des donnees l'exige.
+**C.** *Reponse complete :* Un workspace centralise par frontiere de residence des donnees (ex. un en Europe, un autre ailleurs). On centralise au maximum (simplicite, correlation) mais on separe quand la residence des donnees l'exige.
 </details>
 
 ### Q14
 Vous voulez surveiller les performances d'une application web, tracer les dependances (SQL, API) et voir les exceptions avec une carte d'application. Quel service ?
 
 - A. Network Watcher
-- B. **Application Insights**
-- C. Azure Advisor
+- B. Application Insights
+- C. VM Insights
 - D. Service Health
 
 <details><summary>Reponse</summary>
@@ -199,10 +199,10 @@ Vous voulez surveiller les performances d'une application web, tracer les depend
 ### Q15
 Un compte de stockage doit **survivre a la perte d'une zone ET d'une region entiere**, avec **acces en lecture** a la region secondaire. Quelle redondance ?
 
-- A. LRS
-- B. ZRS
-- C. GRS
-- D. **RA-GZRS**
+- A. RA-GRS
+- B. GZRS
+- C. ZRS
+- D. RA-GZRS
 
 <details><summary>Reponse</summary>
 
@@ -212,27 +212,27 @@ Un compte de stockage doit **survivre a la perte d'une zone ET d'une region enti
 ### Q16
 Des documents reglementaires doivent etre conserves 7 ans, **non modifiables et non supprimables**, au cout le plus bas possible. Que concevez-vous ?
 
-- A. Blob Hot avec RBAC
-- B. **Stockage immuable (time-based retention, WORM) + lifecycle vers le niveau Archive**
-- C. Azure Files
-- D. Disques manages
+- A. Un stockage Blob Hot, protege par RBAC
+- B. Un stockage immuable, puis le niveau Archive
+- C. Un partage Azure Files, avec des snapshots
+- D. Un disque manage, avec un verrou ReadOnly
 
 <details><summary>Reponse</summary>
 
-**B.** L'immutabilite impose WORM ; le niveau Archive minimise le cout du stockage froid.
+**B.** *Reponse complete :* Stockage immuable (time-based retention, WORM) + lifecycle vers le niveau Archive. L'immutabilite impose WORM ; le niveau Archive minimise le cout du stockage froid.
 </details>
 
 ### Q17
 Une application mondiale necessite des **ecritures locales dans plusieurs regions** avec des latences monocouche de ms et un schema JSON flexible. Quel service ?
 
-- A. Azure SQL Database avec geo-replication
-- B. **Azure Cosmos DB (API NoSQL) avec multi-region writes**
-- C. Table Storage
-- D. SQL Server sur VM
+- A. Azure SQL Database, avec geo-replication
+- B. Cosmos DB, avec ecritures multi-regions
+- C. Table Storage, avec redondance RA-GRS
+- D. SQL Server sur VM, avec Always On
 
 <details><summary>Reponse</summary>
 
-**B.** Cosmos DB est distribue globalement, avec ecritures multi-regions et SLA de latence.
+**B.** *Reponse complete :* Azure Cosmos DB (API NoSQL) avec multi-region writes. Cosmos DB est distribue globalement, avec ecritures multi-regions et SLA de latence.
 </details>
 
 ### Q18
@@ -264,10 +264,10 @@ Vous migrez une base SQL Server on-prem qui utilise **SQL Agent, des requetes en
 ### Q20
 Une application interne utilise une base SQL **quelques heures par jour de maniere imprevisible**, et le cout doit etre minimal quand elle est inactive. Quelle option ?
 
-- A. Business Critical provisionne
-- B. **Azure SQL Database serverless (pause automatique)**
-- C. SQL Server sur VM
-- D. Hyperscale avec replicas
+- A. Azure SQL Database Business Critical
+- B. Azure SQL Database serverless
+- C. SQL Server sur une VM reservee
+- D. Azure SQL Database Hyperscale
 
 <details><summary>Reponse</summary>
 
@@ -329,10 +329,10 @@ Vous concevez l'ingestion de **millions d'evenements par seconde** de telemetrie
 ### Q25
 Des postes AVD utilisent des **profils FSLogix** et vous voulez des partages de fichiers manages **hautes performances SMB**. Quelle option ?
 
-- A. Blob Storage
-- B. **Azure Files Premium** (ou Azure NetApp Files)
-- C. Table Storage
-- D. Queue Storage
+- A. Azure Blob Storage Premium
+- B. Azure Files Premium
+- C. Azure Files en niveau Cool
+- D. Azure Queue Storage
 
 <details><summary>Reponse</summary>
 
@@ -359,10 +359,10 @@ Une application web (App Service, SLA 99,95 %) utilise Azure SQL Database (SLA 9
 ### Q27
 Vous voulez proteger des VM contre la panne d'un **datacenter entier** dans une region, avec le meilleur SLA de VM. Que faites-vous ?
 
-- A. Availability set
-- B. VM unique Premium SSD
-- C. **Deployer les VM sur plusieurs Availability Zones**
-- D. Stockage LRS
+- A. Placer les VM dans un availability set
+- B. Garder une VM unique en Premium SSD
+- C. Repartir les VM sur plusieurs zones
+- D. Repliquer les disques en LRS
 
 <details><summary>Reponse</summary>
 
@@ -441,9 +441,9 @@ Une base **Azure SQL Database** critique doit basculer automatiquement vers une 
 ### Q33
 Vous deployez des **microservices conteneurises** et voulez eviter de gerer Kubernetes, avec **mise a l'echelle jusqu'a zero** et facturation a l'usage. Quel service ?
 
-- A. AKS
-- B. Virtual Machines
-- C. **Azure Container Apps**
+- A. Azure Kubernetes Service
+- B. Azure Virtual Machines
+- C. Azure Container Apps
 - D. Azure Batch
 
 <details><summary>Reponse</summary>
@@ -454,10 +454,10 @@ Vous deployez des **microservices conteneurises** et voulez eviter de gerer Kube
 ### Q34
 Des VM doivent acceder a un compte de stockage et une base SQL **uniquement via le reseau prive**, y compris depuis le on-prem par ExpressRoute, avec **acces public desactive**. Que concevoir ?
 
-- A. Service endpoints
-- B. **Private Endpoints + zones DNS privees**
-- C. Regles de pare-feu IP publiques
-- D. NSG uniquement
+- A. Des service endpoints sur le sous-reseau
+- B. Des Private Endpoints et un DNS prive
+- C. Des regles de pare-feu sur les IP publiques
+- D. Des NSG avec des service tags
 
 <details><summary>Reponse</summary>
 
@@ -480,27 +480,27 @@ Une organisation a **150 sites** a connecter a Azure avec transit automatique et
 ### Q36
 Vous concevez un hub-and-spoke et devez **inspecter tout le trafic entre spokes** et vers Internet. Que faites-vous ?
 
-- A. Aucun routage particulier
-- B. **Azure Firewall dans le hub + routes definies par l'utilisateur (UDR) dans les spokes**
-- C. Service endpoints
-- D. NSG sur le hub uniquement
+- A. Un peering direct entre tous les spokes
+- B. Un Azure Firewall dans le hub et des UDR
+- C. Des service endpoints dans chaque spoke
+- D. Un NSG sur le sous-reseau du hub
 
 <details><summary>Reponse</summary>
 
-**B.** Le peering n'est pas transitif et ne force pas l'inspection ; les UDR dirigent le trafic vers le pare-feu du hub.
+**B.** *Reponse complete :* Azure Firewall dans le hub + routes definies par l'utilisateur (UDR) dans les spokes. Le peering n'est pas transitif et ne force pas l'inspection ; les UDR dirigent le trafic vers le pare-feu du hub.
 </details>
 
 ### Q37
 Une application de commandes doit echanger des messages **dans l'ordre (FIFO), avec dead-letter et transactions**. Quel service ?
 
-- A. Storage Queue
-- B. Event Grid
-- C. **Service Bus** (queues/topics avec sessions)
-- D. Event Hubs
+- A. Azure Storage Queue
+- B. Azure Event Grid
+- C. Azure Service Bus
+- D. Azure Event Hubs
 
 <details><summary>Reponse</summary>
 
-**C.** Service Bus offre sessions FIFO, dead-letter, transactions et detection de doublons.
+**C.** *Reponse complete :* Service Bus (queues/topics avec sessions). Service Bus offre sessions FIFO, dead-letter, transactions et detection de doublons.
 </details>
 
 ### Q38
@@ -532,10 +532,10 @@ Vous publiez des API internes vers des partenaires avec **quotas, throttling, au
 ### Q40
 Vous devez evaluer et migrer **300 VM VMware** vers Azure, avec dimensionnement et estimation des couts. Quel outil de depart ?
 
-- A. Azure Site Recovery uniquement
-- B. **Azure Migrate** (decouverte, evaluation, migration)
-- C. Data Box
-- D. AzCopy
+- A. Azure Site Recovery
+- B. Azure Migrate
+- C. Azure Data Box
+- D. Azure Advisor
 
 <details><summary>Reponse</summary>
 
@@ -545,14 +545,14 @@ Vous devez evaluer et migrer **300 VM VMware** vers Azure, avec dimensionnement 
 ### Q41
 Vous avez des licences **Windows Server et SQL Server avec Software Assurance** et une charge VM **stable pendant 3 ans**. Comment reduire le cout au maximum ?
 
-- A. Spot VMs
-- B. **Azure Hybrid Benefit + Reservations (ou Savings Plan) 3 ans**
-- C. Pay-as-you-go
-- D. Dev/Test pricing
+- A. Azure Hybrid Benefit et paiement a l'usage
+- B. Azure Hybrid Benefit et reservations 3 ans
+- C. Des Spot VMs et un Savings Plan 1 an
+- D. Une offre Dev/Test et des Spot VMs
 
 <details><summary>Reponse</summary>
 
-**B.** Hybrid Benefit supprime le cout de licence ; la reservation reduit le cout de calcul pour une charge previsible. Spot est inadapte a une charge stable et critique.
+**B.** *Reponse complete :* Azure Hybrid Benefit + Reservations (ou Savings Plan) 3 ans. Hybrid Benefit supprime le cout de licence ; la reservation reduit le cout de calcul pour une charge previsible. Spot est inadapte a une charge stable et critique.
 </details>
 
 ### Q42
@@ -577,10 +577,10 @@ Les administrateurs doivent acceder en RDP/SSH aux VM **sans IP publique et sans
 **Contexte** : Contoso exploite un site e-commerce sur des VM IIS et SQL Server on-premise. Objectifs : migration vers Azure, **reduction de l'effort d'administration**, **disponibilite 99,95 % minimum**, le site est utilise en France et en Allemagne, et les donnees clients doivent rester dans l'UE. La base utilise **SQL Agent** et plusieurs bases liees. Les administrateurs se connectent via AD on-premise.
 
 **A1.** Quelle plateforme pour le site web ?
-- A. VM IIS dans un availability set
-- B. **App Service (plan Premium, redondance de zone)**
-- C. AKS
-- D. Azure Batch
+- A. Des VM IIS dans un availability set
+- B. App Service Premium, avec redondance de zone
+- C. Un cluster AKS, avec trois pools de noeuds
+- D. Un compte Azure Batch, avec autoscaling
 
 <details><summary>Reponse</summary>
 
@@ -588,10 +588,10 @@ Les administrateurs doivent acceder en RDP/SSH aux VM **sans IP publique et sans
 </details>
 
 **A2.** Quelle plateforme pour la base ?
-- A. Azure SQL Database
-- B. **Azure SQL Managed Instance**
-- C. Cosmos DB
-- D. Table Storage
+- A. Azure SQL Database Hyperscale
+- B. Azure SQL Managed Instance
+- C. Azure Cosmos DB for NoSQL
+- D. Azure Database for PostgreSQL
 
 <details><summary>Reponse</summary>
 
@@ -599,10 +599,10 @@ Les administrateurs doivent acceder en RDP/SSH aux VM **sans IP publique et sans
 </details>
 
 **A3.** Comment les administrateurs s'authentifient-ils avec les identifiants AD existants, avec une infrastructure minimale et une haute disponibilite ?
-- A. AD FS
-- B. **Entra Connect avec Password Hash Sync**
-- C. Comptes cloud separes
-- D. Entra Domain Services
+- A. Entra Connect et une ferme AD FS
+- B. Entra Connect et Password Hash Sync
+- C. Des comptes cloud separes pour les admins
+- D. Entra Domain Services dans un VNet
 
 <details><summary>Reponse</summary>
 
@@ -610,14 +610,14 @@ Les administrateurs doivent acceder en RDP/SSH aux VM **sans IP publique et sans
 </details>
 
 **A4.** Comment garantir que les ressources restent dans l'UE ?
-- A. Resource lock
-- B. **Azure Policy "Allowed locations" (Deny) sur le management group**
-- C. NSG
-- D. Tags
+- A. Un verrou ReadOnly sur les abonnements
+- B. Une Azure Policy `Deny` sur les regions
+- C. Un NSG qui bloque les autres regions
+- D. Un tag de region sur chaque ressource
 
 <details><summary>Reponse</summary>
 
-**B.** Policy empeche techniquement le deploiement hors des regions autorisees.
+**B.** *Reponse complete :* Azure Policy "Allowed locations" (Deny) sur le management group. Policy empeche techniquement le deploiement hors des regions autorisees.
 </details>
 
 ---
@@ -638,21 +638,21 @@ Les administrateurs doivent acceder en RDP/SSH aux VM **sans IP publique et sans
 </details>
 
 **B2.** Stockage de l'historique et de l'archive ?
-- A. Azure SQL Database
-- B. **ADLS Gen2 (Blob) avec immutabilite et lifecycle vers Archive**
-- C. Table Storage
-- D. Managed disks
+- A. Azure SQL Database, avec retention longue
+- B. ADLS Gen2, immuable, puis niveau Archive
+- C. Table Storage, avec un verrou ReadOnly
+- D. Des disques manages, avec des snapshots
 
 <details><summary>Reponse</summary>
 
-**B.** Lac de donnees analytique ; WORM pour l'archivage reglementaire ; lifecycle pour le cout.
+**B.** *Reponse complete :* ADLS Gen2 (Blob) avec immutabilite et lifecycle vers Archive. Lac de donnees analytique ; WORM pour l'archivage reglementaire ; lifecycle pour le cout.
 </details>
 
 **B3.** Acces prive aux comptes de stockage depuis le on-prem ?
-- A. Service endpoints
-- B. **Private Endpoints (+ DNS prive) via ExpressRoute**
-- C. IP publique restreinte
-- D. SAS tokens
+- A. Des service endpoints dans le VNet
+- B. Des Private Endpoints et un DNS prive
+- C. Une IP publique, limitee au on-prem
+- D. Des jetons SAS a duree courte
 
 <details><summary>Reponse</summary>
 
@@ -660,14 +660,14 @@ Les administrateurs doivent acceder en RDP/SSH aux VM **sans IP publique et sans
 </details>
 
 **B4.** Redondance du stockage pour le DR regional ?
-- A. LRS
-- B. ZRS
-- C. **GZRS / GRS (avec acces secondaire en lecture si necessaire)**
-- D. Aucune
+- A. LRS uniquement
+- B. ZRS uniquement
+- C. GZRS ou GRS
+- D. Premium LRS
 
 <details><summary>Reponse</summary>
 
-**C.** La replication geo-redondante protege d'une panne regionale ; GZRS ajoute la protection de zone.
+**C.** *Reponse complete :* GZRS / GRS (avec acces secondaire en lecture si necessaire). La replication geo-redondante protege d'une panne regionale ; GZRS ajoute la protection de zone.
 </details>
 
 ---

@@ -7,40 +7,40 @@
 ### Q1
 Vous voulez que **seules les images construites par votre pipeline Cloud Build** puissent etre deployees sur GKE en production. Quelle solution ?
 
-- A. Restreindre l'acces en ecriture a Artifact Registry
-- B. Activer Container Analysis pour scanner les vulnerabilites
-- C. Activer **Binary Authorization** avec une politique exigeant une attestation signee par le pipeline
-- D. Utiliser des noms d'image avec le tag `prod`
+- A. Restreindre l'ecriture dans Artifact Registry
+- B. Scanner les images avec Artifact Analysis
+- C. Exiger une attestation avec Binary Authorization
+- D. Reserver le tag `prod` aux images validees
 
 <details><summary>Reponse</summary>
 
-**C.** Binary Authorization verifie a l'admission que l'image porte les attestations requises (signees par Cloud Build apres tests). A limite qui pousse, pas ce qui est deploye ; B detecte mais ne bloque pas ; D n'est pas un controle.
+**C.** *Reponse complete :* Activer Binary Authorization avec une politique exigeant une attestation signee par le pipeline. Binary Authorization verifie a l'admission que l'image porte les attestations requises (signees par Cloud Build apres tests). Restreindre le registre limite qui pousse, pas ce qui est deploye ; le scan detecte mais ne bloque pas ; un tag n'est pas un controle.
 </details>
 
 ### Q2
 Une application doit etre promue automatiquement de `dev` vers `staging`, puis **apres approbation manuelle** vers `prod`, avec un historique de releases. Quel service ?
 
 - A. Cloud Scheduler
-- B. **Cloud Deploy** (delivery pipeline avec cibles et approbation)
-- C. Cloud Functions declenchee par Pub/Sub
+- B. Cloud Deploy
+- C. Cloud Run functions et Pub/Sub
 - D. Un script Bash dans Cloud Build
 
 <details><summary>Reponse</summary>
 
-**B.** Cloud Deploy modelise une progression de cibles, des approbations, des rollbacks et un historique. D est faisable mais sans ces fonctions natives.
+**B.** *Reponse complete :* Cloud Deploy (delivery pipeline avec cibles et approbation). Cloud Deploy modelise une progression de cibles, des approbations, des rollbacks et un historique. Un script Bash est faisable, mais sans ces fonctions natives.
 </details>
 
 ### Q3
 Un deploiement Cloud Run doit envoyer **5 % du trafic** vers la nouvelle revision, puis augmenter si les metriques sont bonnes. Que faites-vous ?
 
-- A. Deployer la nouvelle revision avec `--no-traffic`, puis repartir le trafic avec `gcloud run services update-traffic`
-- B. Creer deux services et utiliser Cloud DNS
-- C. Utiliser un Load Balancer externe pour chaque revision
-- D. Impossible sur Cloud Run
+- A. Deployer avec `--no-traffic`, puis `update-traffic`
+- B. Creer deux services, puis ponderer avec Cloud DNS
+- C. Creer un Load Balancer externe par revision
+- D. Reduire `--concurrency` a 5 % sur la revision
 
 <details><summary>Reponse</summary>
 
-**A.** Cloud Run gere nativement la repartition du trafic par revision (canary, rollback instantane). Les autres options ajoutent de la complexite inutile.
+**A.** *Reponse complete :* Deployer la nouvelle revision avec `--no-traffic`, puis repartir le trafic avec `gcloud run services update-traffic`. Cloud Run gere nativement la repartition du trafic par revision (canary, rollback instantane). Les autres options ajoutent de la complexite inutile.
 </details>
 
 ### Q4
@@ -53,7 +53,7 @@ Vos builds Cloud Build doivent atteindre une base de donnees **sans IP publique*
 
 <details><summary>Reponse</summary>
 
-**B.** Les private pools executent les builds dans un reseau peered avec votre VPC. A affaiblit la securite, D n'aide pas le reseau.
+**B.** Les private pools executent les builds dans un reseau peered avec votre VPC. Ouvrir la base a Internet affaiblit la securite ; le role Owner n'aide pas le reseau.
 </details>
 
 ## Domaine 3 - SRE
@@ -74,53 +74,53 @@ Un service a un SLO de **99,9 %** de disponibilite sur 30 jours. Quel est le **b
 ### Q6
 Le budget d'erreur du trimestre est **epuise** alors que l'equipe produit veut livrer de nouvelles fonctions. Que dit l'approche SRE ?
 
-- A. Livrer quand meme, les clients comprendront
-- B. **Geler les deploiements de fonctionnalites** et prioriser la fiabilite jusqu'au retour dans le budget
-- C. Baisser le SLO pour remettre le budget a positif
-- D. Supprimer les alertes
+- A. Livrer quand meme et prevenir les clients
+- B. Geler les fonctionnalites et prioriser la fiabilite
+- C. Baisser le SLO pour retrouver un budget positif
+- D. Supprimer les alertes jusqu'au trimestre suivant
 
 <details><summary>Reponse</summary>
 
-**B.** La politique de budget d'erreur lie vitesse et fiabilite. C (modifier le SLO apres coup) masque le probleme, sauf revue legitime du SLO.
+**B.** *Reponse complete :* Geler les deploiements de fonctionnalites et prioriser la fiabilite jusqu'au retour dans le budget. La politique de budget d'erreur lie vitesse et fiabilite. C (modifier le SLO apres coup) masque le probleme, sauf revue legitime du SLO.
 </details>
 
 ### Q7
 Quelle alerte detecte le mieux un **epuisement rapide** du budget d'erreur tout en limitant les faux positifs ?
 
-- A. Alerte sur chaque erreur 5xx
-- B. Alerte sur un seuil CPU > 80 %
-- C. Alerte basee sur le **burn rate** avec fenetres multiples (courte et longue)
-- D. Alerte sur la latence moyenne
+- A. Une alerte sur chaque reponse 5xx
+- B. Une alerte sur un seuil de CPU a 80 %
+- C. Une alerte de burn rate a fenetres multiples
+- D. Une alerte sur la latence moyenne
 
 <details><summary>Reponse</summary>
 
-**C.** Le burn rate mesure la vitesse de consommation du budget ; combiner une fenetre courte (reactivite) et longue (fiabilite) reduit le bruit. Les symptomes pour l'utilisateur priment sur les causes (CPU).
+**C.** *Reponse complete :* Alerte basee sur le burn rate avec fenetres multiples (courte et longue). Le burn rate mesure la vitesse de consommation du budget ; combiner une fenetre courte (reactivite) et longue (fiabilite) reduit le bruit. Les symptomes pour l'utilisateur priment sur les causes (CPU).
 </details>
 
 ### Q8
 Laquelle est un exemple de **toil** ?
 
-- A. Ecrire un outil qui automatise le renouvellement des certificats
-- B. Redemarrer manuellement chaque semaine le meme service qui fuit en memoire
-- C. Rediger un postmortem
-- D. Concevoir un nouveau SLO
+- A. Automatiser le renouvellement des certificats
+- B. Redemarrer chaque semaine un service qui fuit
+- C. Rediger le postmortem d'un incident majeur
+- D. Concevoir le SLO d'un nouveau service
 
 <details><summary>Reponse</summary>
 
-**B.** Le toil est manuel, repetitif, automatisable, sans valeur durable et croit avec le service. A est de l'ingenierie qui reduit le toil.
+**B.** *Reponse complete :* Redemarrer manuellement chaque semaine le meme service qui fuit en memoire. Le toil est manuel, repetitif, automatisable, sans valeur durable et croit avec le service. Automatiser le renouvellement des certificats est de l'ingenierie, qui reduit le toil.
 </details>
 
 ### Q9
 Apres un incident majeur, quelle pratique de postmortem est recommandee ?
 
-- A. Identifier la personne fautive pour la sanctionner
-- B. Ne documenter que le correctif
-- C. Postmortem **sans blame** : chronologie, causes racines, impact, actions suivies avec responsables
-- D. Garder le document confidentiel dans l'equipe d'astreinte
+- A. Un document qui designe la personne fautive
+- B. Un document limite au correctif applique
+- C. Un document sans blame, avec des actions suivies
+- D. Un document reserve a l'equipe d'astreinte
 
 <details><summary>Reponse</summary>
 
-**C.** L'objectif est d'apprendre et d'ameliorer les systemes ; le blame decourage la transparence. Les actions doivent etre suivies jusqu'a cloture.
+**C.** *Reponse complete :* Postmortem sans blame : chronologie, causes racines, impact, actions suivies avec responsables. L'objectif est d'apprendre et d'ameliorer les systemes ; le blame decourage la transparence. Les actions doivent etre suivies jusqu'a cloture.
 </details>
 
 ### Q10
@@ -141,27 +141,27 @@ Quels SLI choisir pour un **pipeline de traitement de donnees par lots** ? *(cho
 ### Q11
 Vous devez surveiller **plusieurs projets** depuis un seul tableau de bord Cloud Monitoring. Que configurer ?
 
-- A. Un export manuel de metriques vers chaque projet
-- B. Une **portee de metriques** (metrics scope) dans un projet de supervision incluant les autres projets
-- C. Un compte de service par projet
-- D. Impossible
+- A. Un export manuel des metriques de chaque projet
+- B. Un metrics scope dans un projet de supervision
+- C. Un compte de service dans chaque projet
+- D. Un sink agrege au niveau de l'organisation
 
 <details><summary>Reponse</summary>
 
-**B.** Le projet hote du metrics scope peut lire les metriques des projets surveilles et centraliser tableaux de bord et alertes.
+**B.** *Reponse complete :* Une portee de metriques (metrics scope) dans un projet de supervision incluant les autres projets. Le projet hote du metrics scope peut lire les metriques des projets surveilles et centraliser tableaux de bord et alertes.
 </details>
 
 ### Q12
 Vous devez garder les logs d'audit **7 ans** au moindre cout, sans besoin de requetes frequentes. Quelle destination de sink ?
 
-- A. BigQuery
-- B. Pub/Sub
-- C. **Cloud Storage** (classe Archive / Coldline avec retention)
-- D. Cloud Logging avec retention 30 jours
+- A. BigQuery, en stockage actif
+- B. Pub/Sub, avec retention maximale
+- C. Cloud Storage, en classe Archive
+- D. Cloud Logging, bucket `_Default`
 
 <details><summary>Reponse</summary>
 
-**C.** Pour de l'archivage long et peu consulte, Cloud Storage est le plus economique (avec bucket lock si exigence reglementaire). BigQuery convient a l'analyse SQL.
+**C.** *Reponse complete :* Cloud Storage (classe Archive / Coldline avec retention). Pour de l'archivage long et peu consulte, Cloud Storage est le plus economique (avec bucket lock si exigence reglementaire). BigQuery convient a l'analyse SQL.
 </details>
 
 ### Q13
@@ -180,27 +180,27 @@ Un service est lent en production et vous voulez savoir **quelle fonction consom
 ### Q14
 Votre facture Cloud Logging est elevee a cause de logs de debug tres verbeux et inutiles. Quelle action reduit le cout **sans modifier le code** ?
 
-- A. Desactiver Cloud Monitoring
-- B. Ajouter un **filtre d'exclusion** sur le routeur de logs (sink `_Default`)
-- C. Passer les VM a un type plus petit
-- D. Supprimer le projet
+- A. Une desactivation de Cloud Monitoring
+- B. Un filtre d'exclusion sur le sink `_Default`
+- C. Un type de VM plus petit pour les applications
+- D. Un sink supplementaire vers BigQuery
 
 <details><summary>Reponse</summary>
 
-**B.** Les exclusions evitent de stocker les logs correspondants (les logs d'audit des activites d'administration ne peuvent pas etre exclus). Le meilleur levier reste de reduire le niveau de log applicatif.
+**B.** *Reponse complete :* Ajouter un filtre d'exclusion sur le routeur de logs (sink `_Default`). Les exclusions evitent de stocker les logs correspondants (les logs d'audit des activites d'administration ne peuvent pas etre exclus). Le meilleur levier reste de reduire le niveau de log applicatif.
 </details>
 
 ### Q15
 Vous collectez des metriques **Prometheus** depuis GKE et voulez eviter d'exploiter votre propre serveur Prometheus. Que choisir ?
 
-- A. Installer Prometheus sur un noeud
-- B. **Google Cloud Managed Service for Prometheus**
-- C. Exporter vers un fichier CSV
-- D. Utiliser uniquement des logs
+- A. Un serveur Prometheus sur un noeud GKE
+- B. Managed Service for Prometheus
+- C. Un export des metriques en fichiers CSV
+- D. Des metriques basees sur les journaux
 
 <details><summary>Reponse</summary>
 
-**B.** Service gere, compatible PromQL, sans operations de stockage a assurer.
+**B.** *Reponse complete :* Google Cloud Managed Service for Prometheus. Service gere, compatible PromQL, sans operations de stockage a assurer.
 </details>
 
 ## Domaine 5 - Performance et cout

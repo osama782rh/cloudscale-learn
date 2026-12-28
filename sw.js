@@ -18,7 +18,7 @@
  *    barre latérale qui change est ainsi visible au rechargement suivant, et
  *    non deux visites plus tard.
  */
-const VERSION = "cloudscale-97c2dfc6";
+const VERSION = "cloudscale-c742e62c";
 
 const FICHIERS = [
   "./",
@@ -32,6 +32,8 @@ const FICHIERS = [
   "./cours.html",
   "./trainer.html",
   "./vocabulaire.html",
+  "./landing-zone.html",
+  "./landing-zone-en.html",
   "./assets/shell.css",
   "./assets/page.css",
   "./assets/shell.js",
