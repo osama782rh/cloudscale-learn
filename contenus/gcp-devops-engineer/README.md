@@ -3,32 +3,32 @@
 > Parcours : ce cours -> [questions.md](questions.md) -> [approfondissement.md](approfondissement.md) -> [questions-avancees.md](questions-avancees.md).
 > Terraform (outil d'IaC du parcours) : [../terraform/README.md](../terraform/README.md), lab 4.
 
-## Table des matieres
+## Table des matières
 
-1. [Presentation de l'examen](#1-presentation-de-lexamen)
+1. [Présentation de l'examen](#1-présentation-de-lexamen)
 2. [Domaine 1 - Bootstrapping de l'organisation](#2-domaine-1---bootstrapping-de-lorganisation-15-)
 3. [Domaine 2 - CI/CD](#3-domaine-2---pipelines-cicd-25-)
 4. [Domaine 3 - SRE](#4-domaine-3---pratiques-sre-23-)
 5. [Domaine 4 - Supervision](#5-domaine-4---supervision-21-)
-6. [Domaine 5 - Performance et cout](#6-domaine-5---optimisation-des-performances-16-)
-7. [Aide-memoire gcloud et exemples](#7-aide-memoire)
-8. [Pieges classiques et conseils](#8-pieges-classiques-et-conseils)
+6. [Domaine 5 - Performance et coût](#6-domaine-5---optimisation-des-performances-16-)
+7. [Aide-mémoire gcloud et exemples](#7-aide-mémoire)
+8. [Pièges classiques et conseils](#8-pièges-classiques-et-conseils)
 
 ---
 
-## 1. Presentation de l'examen
+## 1. Présentation de l'examen
 
-Cet examen valide la capacite a **construire des pipelines de livraison, operer des services de maniere fiable (SRE) et les superviser** sur Google Cloud.
+Cet examen valide la capacité à **construire des pipelines de livraison, opérer des services de manière fiable (SRE) et les superviser** sur Google Cloud.
 
-Etat d'esprit attendu : *"Comment livrer vite **et** de maniere fiable, en mesurant la fiabilite avec des SLO, et en automatisant tout ce qui est repetitif ?"*
+État d'esprit attendu : *"Comment livrer vite **et** de manière fiable, en mesurant la fiabilité avec des SLO, et en automatisant tout ce qui est répétitif ?"*
 
-Le vocabulaire **SRE de Google** (SLI, SLO, error budget, toil, postmortem sans blame) est au coeur de l'examen. Les reponses qui suivent la philosophie SRE de Google sont presque toujours les bonnes.
+Le vocabulaire **SRE de Google** (SLI, SLO, error budget, toil, postmortem sans blâme) est au cœur de l'examen. Les réponses qui suivent la philosophie SRE de Google sont presque toujours les bonnes.
 
 ---
 
 ## 2. Domaine 1 - Bootstrapping de l'organisation (~15 %)
 
-### 2.1 Hierarchie des ressources
+### 2.1 Hiérarchie des ressources
 
 ```
 Organisation (example.com)            <- Org Policies, IAM, audit logs agreges
@@ -43,88 +43,88 @@ Organisation (example.com)            <- Org Policies, IAM, audit logs agreges
        |-- Projet : logging-central    (sinks agreges)
 ```
 
-Regles de base :
-- **IAM et Org Policies sont heritees** de haut en bas. Une permission accordee a l'organisation s'applique a tout.
-- Le **projet** est l'unite de facturation, de quotas, d'activation d'API et d'isolation.
-- Bonne pratique : **un projet par environnement et par application/equipe** (isolation des blast radius).
+Règles de base :
+- **IAM et Org Policies sont héritées** de haut en bas. Une permission accordée à l'organisation s'applique à tout.
+- Le **projet** est l'unité de facturation, de quotas, d'activation d'API et d'isolation.
+- Bonne pratique : **un projet par environnement et par application/équipe** (isolation des blast radius).
 - Utiliser des **dossiers** pour appliquer des politiques par groupe (prod / non-prod).
 
 ### 2.2 IAM
 
-| Concept | Detail |
+| Concept | Détail |
 |---------|--------|
 | **Principal** | Compte Google, groupe Google, compte de service, domaine Workspace, `allAuthenticatedUsers`, `allUsers` |
-| **Role primitif** | Owner / Editor / Viewer : **a eviter** en production (trop larges) |
-| **Role predefini** | Granulaire, maintenu par Google (ex. `roles/cloudbuild.builds.editor`) |
-| **Role personnalise** | Pour un besoin precis, defini au niveau projet ou organisation |
-| **Deny policies** | Interdisent explicitement des permissions, evaluees **avant** les allow |
-| **IAM Conditions** | Acces conditionnel (heure, ressource, tag...) |
-| **Policy Troubleshooter / Recommender** | Debug des acces et suppression des permissions inutilisees |
+| **Rôle primitif** | Owner / Editor / Viewer : **à éviter** en production (trop larges) |
+| **Rôle prédéfini** | Granulaire, maintenu par Google (ex. `roles/cloudbuild.builds.editor`) |
+| **Rôle personnalisé** | Pour un besoin précis, défini au niveau projet ou organisation |
+| **Deny policies** | Interdisent explicitement des permissions, évaluées **avant** les allow |
+| **IAM Conditions** | Accès conditionnel (heure, ressource, tag...) |
+| **Policy Troubleshooter / Recommender** | Debug des accès et suppression des permissions inutilisées |
 
 Bonnes pratiques :
-- Accorder des roles a des **groupes**, pas a des individus.
-- **Moindre privilege**, a la portee la plus basse possible.
-- Separer les roles (separation of duties) : celui qui deploie n'est pas celui qui administre l'IAM.
+- Accorder des rôles à des **groupes**, pas à des individus.
+- **Moindre privilège**, à la portée la plus basse possible.
+- Séparer les rôles (séparation of duties) : celui qui déploie n'est pas celui qui administre l'IAM.
 
 ### 2.3 Comptes de service (Service Accounts)
 
-- Identite pour une **application / un pipeline**, pas pour un humain.
-- Un compte de service est a la fois une **identite** (on lui donne des roles) et une **ressource** (on donne a d'autres le droit de l'utiliser : `roles/iam.serviceAccountUser`, `roles/iam.serviceAccountTokenCreator`).
-- **Eviter les cles JSON** (risque de fuite, pas d'expiration). Alternatives :
+- Identité pour une **application / un pipeline**, pas pour un humain.
+- Un compte de service est à la fois une **identité** (on lui donne des rôles) et une **ressource** (on donne à d'autres le droit de l'utiliser : `roles/iam.serviceAccountUser`, `roles/iam.serviceAccountTokenCreator`).
+- **Éviter les clés JSON** (risque de fuite, pas d'expiration). Alternatives :
 
 | Besoin | Solution |
 |--------|----------|
-| Workload sur GCE / Cloud Run / GKE | **Service account attache** a la ressource (metadata server) |
-| Pod GKE | **Workload Identity Federation for GKE** (KSA -> GSA ou acces direct) |
-| Pipeline externe (GitHub Actions, GitLab, Azure DevOps, AWS) | **Workload Identity Federation** (OIDC / SAML) : pas de cle |
+| Workload sur GCE / Cloud Run / GKE | **Service account attaché** à la ressource (metadata server) |
+| Pod GKE | **Workload Identity Federation for GKE** (KSA -> GSA ou accès direct) |
+| Pipeline externe (GitHub Actions, GitLab, Azure DevOps, AWS) | **Workload Identity Federation** (OIDC / SAML) : pas de clé |
 | Utilisateur qui doit agir comme SA | **Impersonation** (`--impersonate-service-account`) |
 
 - Org Policy utile : `constraints/iam.disableServiceAccountKeyCreation`.
-- Creer des SA **dediees par workload**, jamais le compte Compute Engine par defaut avec le role Editor.
+- Créer des SA **dédiées par workload**, jamais le compte Compute Engine par défaut avec le rôle Editor.
 
 ### 2.4 Organization Policies
 
-Contraintes appliquees a toute la hierarchie, independantes d'IAM (elles limitent **ce qui est possible**, meme pour un Owner).
+Contraintes appliquées à toute la hiérarchie, indépendantes d'IAM (elles limitent **ce qui est possible**, même pour un Owner).
 
 | Contrainte | Effet |
 |------------|-------|
 | `constraints/compute.vmExternalIpAccess` | Interdit les IP externes sur les VM |
-| `constraints/gcp.resourceLocations` | Limite les regions utilisables (residence des donnees) |
-| `constraints/iam.disableServiceAccountKeyCreation` | Interdit la creation de cles SA |
+| `constraints/gcp.resourceLocations` | Limite les régions utilisables (résidence des données) |
+| `constraints/iam.disableServiceAccountKeyCreation` | Interdit la création de clés SA |
 | `constraints/iam.allowedPolicyMemberDomains` | Restreint les domaines des membres IAM |
-| `constraints/storage.uniformBucketLevelAccess` | Impose l'acces uniforme sur les buckets |
+| `constraints/storage.uniformBucketLevelAccess` | Impose l'accès uniforme sur les buckets |
 | `constraints/compute.requireOsLogin` | Impose OS Login |
 | `constraints/compute.requireShieldedVm` | Impose les Shielded VM |
 
-### 2.5 Reseau : Shared VPC et connectivite
+### 2.5 Réseau : Shared VPC et connectivité
 
-- **Shared VPC** : un projet **hote** possede le reseau, des projets **de service** y attachent leurs ressources. Gestion reseau centralisee, equipes applicatives autonomes (role `compute.networkUser` sur les sous-reseaux).
+- **Shared VPC** : un projet **hôte** possède le réseau, des projets **de service** y attachent leurs ressources. Gestion réseau centralisée, équipes applicatives autonomes (rôle `compute.networkUser` sur les sous-réseaux).
 - **VPC Peering** : connecte deux VPC (non transitif).
 - **Cloud NAT** : sortie Internet pour des VM sans IP externe.
-- **Private Google Access** : acces aux API Google depuis des VM sans IP externe.
-- **VPC Service Controls** : perimetre de securite contre l'exfiltration de donnees (BigQuery, Cloud Storage...).
-- **Cloud VPN / Interconnect** : connectivite hybride.
+- **Private Google Access** : accès aux API Google depuis des VM sans IP externe.
+- **VPC Service Controls** : périmètre de sécurité contre l'exfiltration de données (BigQuery, Cloud Storage...).
+- **Cloud VPN / Interconnect** : connectivité hybride.
 
 ### 2.6 Infrastructure as Code et bootstrap
 
-- **Terraform** est l'outil de reference. Le **backend d'etat** doit etre distant : bucket Cloud Storage avec versioning (et verrouillage natif).
-- **Cloud Foundation Toolkit / Terraform blueprints** : modules de reference (org bootstrap, projets, reseau).
-- **Project factory** : module qui cree des projets standardises (APIs, budgets, labels, SA, Shared VPC).
-- Appliquer l'IaC via un **pipeline** (Cloud Build) : `plan` sur Pull Request, `apply` apres merge, avec revue.
-- Les labels (`env`, `team`, `cost-center`) permettent le suivi des couts.
+- **Terraform** est l'outil de référence. Le **backend d'état** doit être distant : bucket Cloud Storage avec versioning (et verrouillage natif).
+- **Cloud Foundation Toolkit / Terraform blueprints** : modules de référence (org bootstrap, projets, réseau).
+- **Project factory** : module qui crée des projets standardisés (APIs, budgets, labels, SA, Shared VPC).
+- Appliquer l'IaC via un **pipeline** (Cloud Build) : `plan` sur Pull Request, `apply` après merge, avec revue.
+- Les labels (`env`, `team`, `cost-center`) permettent le suivi des coûts.
 - **Budgets et alertes** de facturation, export de la facturation vers BigQuery.
-- **Config Connector / Config Controller** : gerer des ressources GCP via des manifestes Kubernetes.
+- **Config Connector / Config Controller** : gérer des ressources GCP via des manifestes Kubernetes.
 
 ### 2.7 Journaux d'audit
 
-| Type | Active par defaut | Contenu | Retention bucket |
+| Type | Activé par défaut | Contenu | Rétention bucket |
 |------|-------------------|---------|------------------|
-| **Admin Activity** | Oui, non desactivable | Modifications de config/metadata | 400 jours (`_Required`) |
-| **System Event** | Oui, non desactivable | Actions systeme Google | 400 jours (`_Required`) |
-| **Data Access** | **Non** (sauf BigQuery) | Lecture/ecriture de donnees | 30 jours (`_Default`) |
+| **Admin Activity** | Oui, non désactivable | Modifications de config/metadata | 400 jours (`_Required`) |
+| **System Event** | Oui, non désactivable | Actions système Google | 400 jours (`_Required`) |
+| **Data Access** | **Non** (sauf BigQuery) | Lecture/écriture de données | 30 jours (`_Default`) |
 | **Policy Denied** | Oui | Refus par VPC-SC / Org Policy | 30 jours (`_Default`) |
 
-Pour conserver plus longtemps ou centraliser : **sink agrege** au niveau organisation/dossier (`--include-children`) vers Cloud Storage (avec **retention policy / Bucket Lock** pour conformite), BigQuery ou un bucket de logs central.
+Pour conserver plus longtemps ou centraliser : **sink agrégé** au niveau organisation/dossier (`--include-children`) vers Cloud Storage (avec **retention policy / Bucket Lock** pour conformité), BigQuery ou un bucket de logs central.
 
 ---
 
@@ -146,7 +146,7 @@ Pour conserver plus longtemps ou centraliser : **sink agrege** au niveau organis
 
 ### 3.2 Cloud Build
 
-Service CI manage, serverless. Chaque etape est un **conteneur**.
+Service CI managé, serverless. Chaque étape est un **conteneur**.
 
 ```yaml
 # cloudbuild.yaml
@@ -183,38 +183,38 @@ options:
 timeout: 1200s
 ```
 
-Points cles :
-| Sujet | A retenir |
+Points clés :
+| Sujet | À retenir |
 |-------|-----------|
-| **Triggers** | Push, Pull Request, tag, Pub/Sub, webhook, manuel, planifie (Cloud Scheduler) |
-| **Substitutions** | Variables integrees (`$PROJECT_ID`, `$COMMIT_SHA`, `$SHORT_SHA`, `$BRANCH_NAME`, `$TAG_NAME`, `$BUILD_ID`) et personnalisees (`_MA_VAR`, doivent commencer par `_`) |
-| **Compte de service** | Utiliser un **SA specifie par l'utilisateur** avec moindre privilege plutot que le compte par defaut |
-| **Private pools** | Workers dans un reseau prive (acces a des ressources VPC : Cloud SQL prive, GKE prive, depots on-prem) |
+| **Triggers** | Push, Pull Request, tag, Pub/Sub, webhook, manuel, planifié (Cloud Scheduler) |
+| **Substitutions** | Variables intégrées (`$PROJECT_ID`, `$COMMIT_SHA`, `$SHORT_SHA`, `$BRANCH_NAME`, `$TAG_NAME`, `$BUILD_ID`) et personnalisées (`_MA_VAR`, doivent commencer par `_`) |
+| **Compte de service** | Utiliser un **SA spécifié par l'utilisateur** avec moindre privilège plutôt que le compte par défaut |
+| **Private pools** | Workers dans un réseau privé (accès à des ressources VPC : Cloud SQL privé, GKE privé, dépôts on-prem) |
 | **Secrets** | `availableSecrets` + Secret Manager. **Jamais** de secret en clair dans le YAML ou les substitutions |
 | **Cache** | Kaniko `--cache=true`, `--cache-from` Docker, ou cache dans Cloud Storage ; machine plus puissante (`machineType`) |
-| **Duree** | Timeout par defaut 10 minutes (`timeout` modifiable, max 24 h) |
-| **Parallelisme** | `waitFor: ['-']` pour demarrer immediatement, `waitFor: [id]` pour creer un graphe |
-| **Artefacts** | `images:` (pousses a la fin) et `artifacts:` (fichiers vers Cloud Storage) |
-| **Approbation** | Trigger avec **approbation manuelle** requise avant execution |
+| **Durée** | Timeout par défaut 10 minutes (`timeout` modifiable, max 24 h) |
+| **Parallélisme** | `waitFor: ['-']` pour démarrer immédiatement, `waitFor: [id]` pour créer un graphe |
+| **Artefacts** | `images:` (poussés à la fin) et `artifacts:` (fichiers vers Cloud Storage) |
+| **Approbation** | Trigger avec **approbation manuelle** requise avant exécution |
 | **Pull Requests** | Trigger PR (GitHub/GitLab/Bitbucket) avec `comment-control` pour les contributeurs externes |
 
 ### 3.3 Artifact Registry
 
-Remplace Container Registry (GCR, deprecie). Stocke **images Docker/OCI, Helm, Maven, npm, Python, Apt, Yum, Go, Generic**.
+Remplace Container Registry (GCR, déprécié). Stocke **images Docker/OCI, Helm, Maven, npm, Python, Apt, Yum, Go, Generic**.
 
-| Fonction | Detail |
+| Fonction | Détail |
 |----------|--------|
-| **Depots standard** | Vos propres artefacts |
-| **Depots remote** | Proxy/cache de depots publics (Docker Hub, PyPI, npm, Maven Central) : fiabilite, pas de rate limit |
-| **Depots virtuels** | Un point d'entree qui agrege plusieurs depots (priorites) : protection contre le *dependency confusion* |
-| **Artifact Analysis** | Scan de vulnerabilites automatique a la poussee, SBOM, metadonnees de provenance |
-| **IAM** | Par depot : `artifactregistry.reader / writer / admin` |
-| **Cleanup policies** | Suppression automatique des anciennes versions (cout) |
-| **Regional / multi-regional** | Placer le depot **pres du runtime** pour la vitesse et la sortie reseau |
+| **Dépôts standard** | Vos propres artefacts |
+| **Dépôts remote** | Proxy/cache de dépôts publics (Docker Hub, PyPI, npm, Maven Central) : fiabilité, pas de rate limit |
+| **Dépôts virtuels** | Un point d'entrée qui agrège plusieurs dépôts (priorités) : protection contre le *dependency confusion* |
+| **Artifact Analysis** | Scan de vulnérabilités automatique à la poussée, SBOM, métadonnées de provenance |
+| **IAM** | Par dépôt : `artifactregistry.reader / writer / admin` |
+| **Cleanup policies** | Suppression automatique des anciennes versions (coût) |
+| **Régional / multi-régional** | Placer le dépôt **près du runtime** pour la vitesse et la sortie réseau |
 
 ### 3.4 Cloud Deploy
 
-Livraison continue **geree** vers GKE, Cloud Run, GKE Enterprise (et plus). Basee sur **Skaffold**.
+Livraison continue **gérée** vers GKE, Cloud Run, GKE Enterprise (et plus). Basée sur **Skaffold**.
 
 ```yaml
 # clouddeploy.yaml
@@ -247,60 +247,60 @@ run:
 
 | Concept | Description |
 |---------|-------------|
-| **Delivery pipeline** | Sequence de cibles (stages) |
-| **Target** | Environnement de deploiement (cluster, service Cloud Run), `requireApproval` pour la prod |
-| **Release** | Instantane immuable (manifestes rendus + images) cree a chaque build |
-| **Rollout** | Deploiement d'une release vers une cible |
-| **Promotion** | Passage de la release a l'etape suivante |
-| **Strategies** | Standard, **canary**, (blue/green via configuration) |
-| **Verification** | Tests post-deploiement (job conteneur), echec = rollback |
-| **Automations** | Promotion automatique, reparation (relance/rollback) |
-| **Rollback** | Redeployer une release precedente (immuable, donc fiable) |
+| **Delivery pipeline** | Séquence de cibles (stages) |
+| **Target** | Environnement de déploiement (cluster, service Cloud Run), `requireApproval` pour la prod |
+| **Release** | Instantané immuable (manifestes rendus + images) créé à chaque build |
+| **Rollout** | Déploiement d'une release vers une cible |
+| **Promotion** | Passage de la release à l'étape suivante |
+| **Stratégies** | Standard, **canary**, (blue/green via configuration) |
+| **Vérification** | Tests post-déploiement (job conteneur), échec = rollback |
+| **Automations** | Promotion automatique, réparation (relance/rollback) |
+| **Rollback** | Redéployer une release précédente (immuable, donc fiable) |
 
-### 3.5 Strategies de deploiement
+### 3.5 Stratégies de déploiement
 
-| Strategie | Principe | Avantages | Inconvenients |
+| Stratégie | Principe | Avantages | Inconvénients |
 |-----------|----------|-----------|---------------|
-| **Recreate** | On arrete l'ancienne version, on demarre la nouvelle | Simple | Interruption de service |
-| **Rolling update** | Remplacement progressif des instances | Sans interruption, pas de surcout | Deux versions coexistent, rollback lent |
-| **Blue/Green** | Deux environnements complets, bascule du trafic | **Rollback instantane**, test complet avant bascule | Double de ressources |
-| **Canary** | Une petite part du trafic (1-10 %) vers la nouvelle version, augmentation progressive | Risque limite, validation sur trafic reel | Complexite, necessite de bonnes metriques |
-| **A/B testing** | Routage selon des criteres utilisateurs | Test de fonctionnalites | Pas une strategie de securite de livraison |
-| **Shadow (mirror)** | Copie du trafic vers la nouvelle version sans impact | Test sans risque | Cout, effets de bord sur les ecritures |
+| **Recreate** | On arrête l'ancienne version, on démarre la nouvelle | Simple | Interruption de service |
+| **Rolling update** | Remplacement progressif des instances | Sans interruption, pas de surcoût | Deux versions coexistent, rollback lent |
+| **Blue/Green** | Deux environnements complets, bascule du trafic | **Rollback instantané**, test complet avant bascule | Double de ressources |
+| **Canary** | Une petite part du trafic (1-10 %) vers la nouvelle version, augmentation progressive | Risque limité, validation sur trafic réel | Complexité, nécessite de bonnes métriques |
+| **A/B testing** | Routage selon des critères utilisateurs | Test de fonctionnalités | Pas une stratégie de sécurité de livraison |
+| **Shadow (mirror)** | Copie du trafic vers la nouvelle version sans impact | Test sans risque | Coût, effets de bord sur les écritures |
 
-Implementation sur GCP :
-- **Cloud Run** : revisions + `gcloud run services update-traffic --to-revisions=api-v2=10` ; tags pour tester une revision (`--tag`).
+Implémentation sur GCP :
+- **Cloud Run** : révisions + `gcloud run services update-traffic --to-revisions=api-v2=10` ; tags pour tester une révision (`--tag`).
 - **GKE** : `RollingUpdate` (`maxSurge`, `maxUnavailable`), Cloud Deploy canary, Gateway API / service mesh (Cloud Service Mesh) pour le fractionnement de trafic.
 - **MIG (Compute Engine)** : *rolling update* avec `maxSurge`/`maxUnavailable`, **canary** via deux templates (`--canary-version`).
-- **App Engine** : repartition de trafic entre versions (`gcloud app services set-traffic --splits`).
+- **App Engine** : répartition de trafic entre versions (`gcloud app services set-traffic --splits`).
 
-### 3.6 Securite de la chaine d'approvisionnement
+### 3.6 Sécurité de la chaîne d'approvisionnement
 
-| Outil | Role |
+| Outil | Rôle |
 |-------|------|
-| **Artifact Analysis** | Detecte les vulnerabilites (CVE) des images |
-| **Binary Authorization** | **Politique de deploiement** : seules les images **attestees** (signees) par des *attestors* peuvent tourner sur GKE/Cloud Run |
-| **Attestations** | Signature cryptographique (cle KMS) emise par le pipeline apres tests/scan |
-| **SLSA / provenance** | Cloud Build produit une provenance verifiable (niveau SLSA 3) |
-| **Mode dry-run** | Journalise les violations sans bloquer (pour deployer progressivement) |
-| **Break-glass** | Annotation permettant un deploiement d'urgence, journalise |
-| **Continuous validation** | Verifie en continu que les pods en cours respectent encore la politique |
+| **Artifact Analysis** | Détecte les vulnérabilités (CVE) des images |
+| **Binary Authorization** | **Politique de déploiement** : seules les images **attestées** (signées) par des *attestors* peuvent tourner sur GKE/Cloud Run |
+| **Attestations** | Signature cryptographique (clé KMS) émise par le pipeline après tests/scan |
+| **SLSA / provenance** | Cloud Build produit une provenance vérifiable (niveau SLSA 3) |
+| **Mode dry-run** | Journalise les violations sans bloquer (pour déployer progressivement) |
+| **Break-glass** | Annotation permettant un déploiement d'urgence, journalisé |
+| **Continuous validation** | Vérifie en continu que les pods en cours respectent encore la politique |
 | **Secret Manager** | Stockage des secrets (versions, rotation, IAM, audit) |
-| **Cloud KMS** | Cles de signature et de chiffrement |
+| **Cloud KMS** | Clés de signature et de chiffrement |
 
-Flux type : build -> scan -> tests OK -> **attestation signee** -> Binary Authorization verifie a l'admission dans GKE -> deploiement.
+Flux type : build -> scan -> tests OK -> **attestation signée** -> Binary Authorization vérifie à l'admission dans GKE -> déploiement.
 
 ### 3.7 GitOps et configuration
 
-- **Config Sync** (GKE Enterprise) / **Argo CD / Flux** : l'etat desire est dans Git, un agent dans le cluster **reconcilie** en continu (corrige la derive de configuration).
+- **Config Sync** (GKE Enterprise) / **Argo CD / Flux** : l'état désiré est dans Git, un agent dans le cluster **réconcilie** en continu (corrige la dérive de configuration).
 - **Policy Controller** (OPA Gatekeeper) : refuse les manifestes non conformes.
 - Pull Request = revue + historique + rollback via `git revert`.
-- Separer **depot applicatif** (code) et **depot de configuration** (manifestes / environnements).
+- Séparer **dépôt applicatif** (code) et **dépôt de configuration** (manifestes / environnements).
 
 ### 3.8 Tests dans le pipeline
 
-Pyramide : tests unitaires (rapides, nombreux) > integration > bout-en-bout (lents, peu nombreux).
-Ajouter : analyse statique / SAST, scan de dependances, scan d'images, tests de charge en pre-prod, **tests de fumee** apres deploiement, validation des politiques (OPA/conftest), `terraform validate/plan`.
+Pyramide : tests unitaires (rapides, nombreux) > intégration > bout-en-bout (lents, peu nombreux).
+Ajouter : analyse statique / SAST, scan de dépendances, scan d'images, tests de charge en pré-prod, **tests de fumée** après déploiement, validation des politiques (OPA/conftest), `terraform validate/plan`.
 
 ---
 
@@ -308,35 +308,35 @@ Ajouter : analyse statique / SAST, scan de dependances, scan d'images, tests de 
 
 ### 4.1 Vocabulaire fondamental
 
-| Terme | Definition | Exemple |
+| Terme | Définition | Exemple |
 |-------|------------|---------|
-| **SLI** (Service Level Indicator) | **Mesure** quantitative de la qualite du service | % de requetes reussies, latence p95 |
-| **SLO** (Service Level Objective) | **Objectif** cible pour un SLI sur une fenetre | 99,9 % de requetes reussies sur 30 jours |
-| **SLA** (Service Level Agreement) | **Contrat** avec penalites si non respecte | Remboursement si < 99,5 % |
-| **Error budget** | `100 % - SLO` : fiabilite que l'on peut "depenser" | 0,1 % = ~43 min / 30 jours |
-| **Toil** | Travail manuel, repetitif, automatisable, tactique, sans valeur durable, qui croit avec le service | Redemarrer a la main un service |
+| **SLI** (Service Level Indicator) | **Mesure** quantitative de la qualité du service | % de requêtes réussies, latence p95 |
+| **SLO** (Service Level Objective) | **Objectif** cible pour un SLI sur une fenêtre | 99,9 % de requêtes réussies sur 30 jours |
+| **SLA** (Service Level Agreement) | **Contrat** avec pénalités si non respecté | Remboursement si < 99,5 % |
+| **Error budget** | `100 % - SLO` : fiabilité que l'on peut "dépenser" | 0,1 % = ~43 min / 30 jours |
+| **Toil** | Travail manuel, répétitif, automatisable, tactique, sans valeur durable, qui croît avec le service | Redémarrer à la main un service |
 
-Regle : **SLO plus strict que le SLA** (marge de securite). SLA = affaire commerciale, SLO = affaire d'ingenierie.
+Règle : **SLO plus strict que le SLA** (marge de sécurité). SLA = affaire commerciale, SLO = affaire d'ingénierie.
 
 ### 4.2 Choisir de bons SLI
 
-Forme generique : `SLI = evenements bons / evenements valides x 100`
+Forme générique : `SLI = evenements bons / evenements valides x 100`
 
 | Type de service | SLI typiques |
 |-----------------|--------------|
-| **Service requete/reponse** | Disponibilite (reponses non 5xx), latence (% < seuil) |
-| **Pipeline de donnees** | Fraicheur, exactitude, couverture, debit |
-| **Stockage** | Durabilite, disponibilite, latence |
+| **Service requête/réponse** | Disponibilité (réponses non 5xx), latence (% < seuil) |
+| **Pipeline de données** | Fraîcheur, exactitude, couverture, débit |
+| **Stockage** | Durabilité, disponibilité, latence |
 
 Conseils :
-- Mesurer **du point de vue de l'utilisateur** (au load balancer plutot que sur le serveur).
-- Preferer les **percentiles** (p95, p99) aux moyennes.
-- Peu de SLI, relies a l'experience utilisateur (parcours critiques / CUJ).
-- Exclure les erreurs client (4xx) du calcul de disponibilite.
+- Mesurer **du point de vue de l'utilisateur** (au load balancer plutôt que sur le serveur).
+- Préférer les **percentiles** (p95, p99) aux moyennes.
+- Peu de SLI, reliés à l'expérience utilisateur (parcours critiques / CUJ).
+- Exclure les erreurs client (4xx) du calcul de disponibilité.
 
-### 4.3 Tableau de disponibilite
+### 4.3 Tableau de disponibilité
 
-| SLO | Indisponibilite / 30 jours | / an |
+| SLO | Indisponibilité / 30 jours | / an |
 |-----|----------------------------|------|
 | 99 % | 7,2 h | 3,65 j |
 | 99,5 % | 3,6 h | 1,8 j |
@@ -346,127 +346,127 @@ Conseils :
 
 ### 4.4 Error budget et politique
 
-L'**error budget policy** definit ce qu'on fait selon la consommation :
+L'**error budget policy** définit ce qu'on fait selon la consommation :
 
-| Etat du budget | Action |
+| État du budget | Action |
 |----------------|--------|
-| Budget **restant** | On livre des fonctionnalites, on prend des risques, on experimente |
-| Budget **epuise** | **Gel des releases** non liees a la fiabilite ; priorite aux correctifs, a l'automatisation, aux postmortems |
-| Budget epuise a cause d'une dependance externe | Escalade, ajustement de l'architecture, revoir le SLO |
+| Budget **restant** | On livre des fonctionnalités, on prend des risques, on expérimente |
+| Budget **épuisé** | **Gel des releases** non liées à la fiabilité ; priorité aux correctifs, à l'automatisation, aux postmortems |
+| Budget épuisé à cause d'une dépendance externe | Escalade, ajustement de l'architecture, revoir le SLO |
 
-L'error budget **aligne developpeurs et SRE** : fin du conflit "livrer vite / etre stable".
+L'error budget **aligne développeurs et SRE** : fin du conflit "livrer vite / être stable".
 
 ### 4.5 Gestion des incidents
 
-Priorite n°1 : **attenuer l'impact (mitigation)**, ensuite trouver la cause racine.
-> *Rollback d'abord, enquete ensuite.*
+Priorité n°1 : **atténuer l'impact (mitigation)**, ensuite trouver la cause racine.
+> *Rollback d'abord, enquête ensuite.*
 
-Roles (modele inspire de l'ICS) :
+Rôles (modèle inspiré de l'ICS) :
 
-| Role | Responsabilite |
+| Rôle | Responsabilité |
 |------|----------------|
-| **Incident Commander (IC)** | Coordonne, decide, delegue. **Ne depanne pas lui-meme.** Maintient la vue d'ensemble |
-| **Operations Lead** | Seul(e) a modifier le systeme en production (evite les actions concurrentes) |
-| **Communications Lead** | Communique aux parties prenantes / clients, met a jour la page de statut |
-| **Planning Lead** | Suit les taches, prepare la passation, notes |
+| **Incident Commander (IC)** | Coordonne, décide, délégué. **Ne dépanne pas lui-même.** Maintient la vue d'ensemble |
+| **Operations Lead** | Seul(e) à modifier le système en production (évite les actions concurrentes) |
+| **Communications Lead** | Communique aux parties prenantes / clients, met à jour la page de statut |
+| **Planning Lead** | Suit les tâches, prépare la passation, notes |
 
 Bonnes pratiques :
-- Declarer l'incident tot, avec une **severite** claire, un canal dedie, un document partage d'incident.
-- **Passation explicite** du role d'IC lors d'un changement d'equipe.
+- Déclarer l'incident tôt, avec une **sévérité** claire, un canal dédié, un document partagé d'incident.
+- **Passation explicite** du rôle d'IC lors d'un changement d'équipe.
 - Runbooks / playbooks, alertes **actionnables** (qui contiennent le lien du runbook).
 - Escalade rapide en cas de doute.
 
 ### 4.6 Postmortem
 
-- **Sans blame** (*blameless*) : on cherche les failles du **systeme et des processus**, pas un coupable.
-- Contenu : resume, impact, chronologie, cause(s) racine(s) et facteurs contributifs, ce qui a bien marche, ce qui a mal marche, **actions correctives avec responsable et echeance**, lecons.
-- Rediger apres tout incident significatif (impact utilisateur, consommation importante du budget, intervention manuelle).
+- **Sans blâme** (*blameless*) : on cherche les failles du **système et des processus**, pas un coupable.
+- Contenu : résumé, impact, chronologie, cause(s) racine(s) et facteurs contributifs, ce qui a bien marché, ce qui a mal marché, **actions correctives avec responsable et échéance**, leçons.
+- Rédiger après tout incident significatif (impact utilisateur, consommation importante du budget, intervention manuelle).
 - Partager largement, suivre l'avancement des actions.
-- **Wheel of Misfortune** : jeux de role pour s'entrainer ; **Game days / chaos engineering** : injection de pannes controlees.
+- **Wheel of Misfortune** : jeux de rôle pour s'entraîner ; **Game days / chaos engineering** : injection de pannes contrôlées.
 
-### 4.7 Reduction du toil
+### 4.7 Réduction du toil
 
-- Cible Google : le toil **ne doit pas depasser 50 %** du temps d'un SRE ; le reste = ingenierie.
-- Methode : mesurer -> automatiser (scripts, Cloud Functions, Cloud Scheduler, Workflows, IaC) -> supprimer la cause (ameliorer le service).
-- Auto-reparation (health checks + autohealing des MIG, probes Kubernetes).
+- Cible Google : le toil **ne doit pas dépasser 50 %** du temps d'un SRE ; le reste = ingénierie.
+- Méthode : mesurer -> automatiser (scripts, Cloud Functions, Cloud Scheduler, Workflows, IaC) -> supprimer la cause (améliorer le service).
+- Auto-réparation (health checks + autohealing des MIG, probes Kubernetes).
 
-### 4.8 Conception pour la fiabilite
+### 4.8 Conception pour la fiabilité
 
 | Pattern | But |
 |---------|-----|
-| **Retries avec backoff exponentiel + jitter** | Eviter les "retry storms" qui aggravent une panne |
-| **Circuit breaker** | Arreter d'appeler une dependance defaillante |
-| **Timeouts et deadlines** | Ne jamais attendre indefiniment |
-| **Load shedding** | Rejeter une partie de la charge pour proteger le service (429/503) |
-| **Degradation gracieuse** | Fournir un service reduit plutot qu'une panne totale |
+| **Retries avec backoff exponentiel + jitter** | Éviter les "retry storms" qui aggravent une panne |
+| **Circuit breaker** | Arrêter d'appeler une dépendance défaillante |
+| **Timeouts et deadlines** | Ne jamais attendre indéfiniment |
+| **Load shedding** | Rejeter une partie de la charge pour protéger le service (429/503) |
+| **Dégradation gracieuse** | Fournir un service réduit plutôt qu'une panne totale |
 | **Idempotence** | Rejouer sans effet de bord |
-| **Redondance multi-zone / multi-region** | Resister aux pannes de zone/region |
-| **Health checks** (liveness / readiness) | Retirer ou redemarrer les instances malades |
+| **Redondance multi-zone / multi-région** | Résister aux pannes de zone/région |
+| **Health checks** (liveness / readiness) | Retirer ou redémarrer les instances malades |
 | **Limitation du rayon d'impact** | Cellules, releases progressives, feature flags |
 
-### 4.9 Livraison et fiabilite
+### 4.9 Livraison et fiabilité
 
-- Petits changements frequents = moins de risque que de gros changements rares.
-- **Feature flags** : decoupler deploiement et activation.
-- Releases progressives (canary) avec **analyse automatique** des metriques (SLI) et rollback automatique.
-- **Capacity planning** : previsions organique + inorganique, tests de charge, quotas verifies avant les pics.
-- **Quotas** : surveiller et demander des augmentations a l'avance ; alerter a 80 %.
+- Petits changements fréquents = moins de risque que de gros changements rares.
+- **Feature flags** : découpler déploiement et activation.
+- Releases progressives (canary) avec **analyse automatique** des métriques (SLI) et rollback automatique.
+- **Capacity planning** : prévisions organique + inorganique, tests de charge, quotas vérifiés avant les pics.
+- **Quotas** : surveiller et demander des augmentations à l'avance ; alerter à 80 %.
 
-### 4.10 Reprise apres sinistre
+### 4.10 Reprise après sinistre
 
-| Strategie | RTO/RPO | Cout |
+| Stratégie | RTO/RPO | Coût |
 |-----------|---------|------|
 | Sauvegarde / restauration | Heures | $ |
 | Pilot light | Dizaines de minutes | $$ |
 | Warm standby | Minutes | $$$ |
-| Actif-actif multi-region | Proche de zero | $$$$ |
+| Actif-actif multi-région | Proche de zéro | $$$$ |
 
-Outils : snapshots planifies, Backup and DR Service, replication Cloud Storage dual/multi-region, Cloud SQL HA + replicas cross-region, GKE multi-cluster, Cloud Load Balancing global avec bascule automatique.
+Outils : snapshots planifiés, Backup and DR Service, réplication Cloud Storage dual/multi-région, Cloud SQL HA + replicas cross-region, GKE multi-cluster, Cloud Load Balancing global avec bascule automatique.
 
 ---
 
 ## 5. Domaine 4 - Supervision (~21 %)
 
-### 5.1 Les piliers de l'observabilite
+### 5.1 Les piliers de l'observabilité
 
 | Pilier | Outil Google Cloud |
 |--------|--------------------|
-| **Metriques** | Cloud Monitoring, Managed Service for Prometheus |
+| **Métriques** | Cloud Monitoring, Managed Service for Prometheus |
 | **Logs** | Cloud Logging |
 | **Traces** | Cloud Trace (OpenTelemetry) |
 | **Profils** | Cloud Profiler |
 | **Erreurs** | Error Reporting |
-| **Disponibilite externe** | Uptime checks |
+| **Disponibilité externe** | Uptime checks |
 
-L'**Ops Agent** (collecte metriques et logs sur Compute Engine) remplace les anciens agents Monitoring/Logging. GKE a la collecte integree (logs systeme/workloads, metriques systeme, Managed Prometheus).
+L'**Ops Agent** (collecte métriques et logs sur Compute Engine) remplace les anciens agents Monitoring/Logging. GKE a la collecte intégrée (logs système/workloads, métriques système, Managed Prometheus).
 
 ### 5.2 Cloud Monitoring
 
-- **Metrics scope** : un projet "scoping" peut afficher les metriques de **plusieurs projets** (vue unique multi-projets, ex. tous les environnements).
-- **Types de metriques** : systeme (GCP), agent, **personnalisees** (API / OpenTelemetry), **basees sur les journaux** (log-based).
-- **Requetes** : MQL (en transition) et **PromQL** (recommande).
-- **Alert policies** : condition (seuil, absence de donnees, taux de croissance, SLO burn rate), canaux de notification (email, SMS, Slack, PagerDuty, Pub/Sub, webhook), documentation (runbook) incluse, regroupement des alertes.
-- **Uptime checks** : HTTP/HTTPS/TCP depuis plusieurs regions ; **private uptime checks** pour des ressources internes.
-- **Dashboards** : personnalises ou pre-construits, partageables.
+- **Metrics scope** : un projet "scoping" peut afficher les métriques de **plusieurs projets** (vue unique multi-projets, ex. tous les environnements).
+- **Types de métriques** : système (GCP), agent, **personnalisées** (API / OpenTelemetry), **basées sur les journaux** (log-based).
+- **Requêtes** : MQL (en transition) et **PromQL** (recommandé).
+- **Alert policies** : condition (seuil, absence de données, taux de croissance, SLO burn rate), canaux de notification (email, SMS, Slack, PagerDuty, Pub/Sub, webhook), documentation (runbook) incluse, regroupement des alertes.
+- **Uptime checks** : HTTP/HTTPS/TCP depuis plusieurs régions ; **private uptime checks** pour des ressources internes.
+- **Dashboards** : personnalisés ou pré-construits, partageables.
 - **Snooze** : mettre en sourdine pendant les maintenances.
 
 ### 5.3 SLO monitoring et burn rate
 
-Cloud Monitoring permet de definir un **SLO** (service + SLI + objectif + fenetre) et d'alerter sur le **burn rate** (vitesse de consommation du budget).
+Cloud Monitoring permet de définir un **SLO** (service + SLI + objectif + fenêtre) et d'alerter sur le **burn rate** (vitesse de consommation du budget).
 
-> **Burn rate** = (taux d'erreur observe) / (taux d'erreur autorise). Burn rate 1 = on consomme exactement le budget sur la fenetre.
+> **Burn rate** = (taux d'erreur observé) / (taux d'erreur autorisé). Burn rate 1 = on consomme exactement le budget sur la fenêtre.
 
-Alerting multi-fenetres recommande (SLO 30 jours) :
+Alerting multi-fenêtres recommandé (SLO 30 jours) :
 
-| Fenetre longue | Fenetre courte | Burn rate | Budget consomme | Action |
+| Fenêtre longue | Fenêtre courte | Burn rate | Budget consommé | Action |
 |----------------|----------------|-----------|-----------------|--------|
 | 1 h | 5 min | 14,4 | 2 % | **Page** (urgence) |
 | 6 h | 30 min | 6 | 5 % | **Page** |
 | 3 jours | 6 h | 1 | 10 % | **Ticket** (non urgent) |
 
-Pourquoi deux fenetres ? La longue evite les faux positifs, la courte permet de **se resoudre vite** quand le probleme est termine.
+Pourquoi deux fenêtres ? La longue évite les faux positifs, la courte permet de **se résoudre vite** quand le problème est terminé.
 
-Alerter sur les **symptomes** (impact utilisateur, SLO) plutot que sur les **causes** (CPU a 90 %).
+Alerter sur les **symptômes** (impact utilisateur, SLO) plutôt que sur les **causes** (CPU à 90 %).
 
 ### 5.4 Cloud Logging
 
@@ -482,16 +482,16 @@ Alerter sur les **symptomes** (impact utilisateur, SLO) plutot que sur les **cau
    Log buckets : _Required (400 j, gratuit), _Default (30 j), personnalises
 ```
 
-| Notion | Detail |
+| Notion | Détail |
 |--------|--------|
-| **Log Router** | Evalue chaque entree contre les **sinks** ; l'entree est stockee dans `_Default` sauf **exclusion** |
-| **Sink agrege** | Au niveau organisation/dossier (`--include-children`) pour centraliser |
-| **Exclusion filters** | Ne pas stocker (ex. logs de debug, health checks) pour **reduire les couts** |
-| **Retention** | Configurable par bucket ; `_Required` fixe a 400 jours |
-| **Log Analytics** | Requetes **SQL** sur les buckets mis a niveau, sans export BigQuery |
-| **Log-based metrics** | **Compteur** ou **distribution** a partir d'un filtre (ex. nombre d'erreurs "payment failed") -> alerte |
-| **Droit d'acces** | `logging.viewer`, `logging.privateLogViewer` (Data Access), vues de logs par equipe |
-| **Champs sensibles** | Eviter de journaliser PII/secrets ; masquage via Sensitive Data Protection |
+| **Log Router** | Évalue chaque entrée contre les **sinks** ; l'entrée est stockée dans `_Default` sauf **exclusion** |
+| **Sink agrégé** | Au niveau organisation/dossier (`--include-children`) pour centraliser |
+| **Exclusion filters** | Ne pas stocker (ex. logs de debug, health checks) pour **réduire les coûts** |
+| **Rétention** | Configurable par bucket ; `_Required` fixé à 400 jours |
+| **Log Analytics** | Requêtes **SQL** sur les buckets mis à niveau, sans export BigQuery |
+| **Log-based metrics** | **Compteur** ou **distribution** à partir d'un filtre (ex. nombre d'erreurs "payment failed") -> alerte |
+| **Droit d'accès** | `logging.viewer`, `logging.privateLogViewer` (Data Access), vues de logs par équipe |
+| **Champs sensibles** | Éviter de journaliser PII/secrets ; masquage via Sensitive Data Protection |
 
 Filtre exemple :
 ```
@@ -503,89 +503,89 @@ jsonPayload.message:"timeout"
 
 ### 5.5 Trace, Profiler, Error Reporting
 
-- **Cloud Trace** : latence de bout en bout d'une requete a travers les microservices (spans). Instrumenter via **OpenTelemetry**. Trouve **quel service/appel** ralentit.
-- **Cloud Profiler** : profilage **continu**, a faible surcout (~quelques %), en production : montre **quelles fonctions** consomment CPU/memoire/temps. Trouve **quelle ligne de code**.
+- **Cloud Trace** : latence de bout en bout d'une requête à travers les microservices (spans). Instrumenter via **OpenTelemetry**. Trouve **quel service/appel** ralentit.
+- **Cloud Profiler** : profilage **continu**, à faible surcoût (~quelques %), en production : montre **quelles fonctions** consomment CPU/mémoire/temps. Trouve **quelle ligne de code**.
 - **Error Reporting** : regroupe et compte les exceptions, alerte sur les nouvelles erreurs.
-- **Cloud Debugger** est deprecie ; utiliser logs, snapshots via autres outils.
+- **Cloud Debugger** est déprécié ; utiliser logs, snapshots via autres outils.
 
-Regle d'or : metriques (*qu'est-ce qui ne va pas ?*) -> traces (*ou ?*) -> logs/profils (*pourquoi ?*).
+Règle d'or : métriques (*qu'est-ce qui ne va pas ?*) -> traces (*ou ?*) -> logs/profils (*pourquoi ?*).
 
 ### 5.6 Supervision de GKE
 
-- **Managed Service for Prometheus** (PodMonitoring / ClusterPodMonitoring) : collecte compatible Prometheus, stockage Monarch, requetes PromQL, sans gerer de serveur Prometheus.
-- Metriques cles : CPU/memoire (requests vs usage), `restart count`, pods `Pending` / `CrashLoopBackOff`, saturation des noeuds, latence et erreurs de l'Ingress.
+- **Managed Service for Prometheus** (PodMonitoring / ClusterPodMonitoring) : collecte compatible Prometheus, stockage Monarch, requêtes PromQL, sans gérer de serveur Prometheus.
+- Métriques clés : CPU/mémoire (requests vs usage), `restart count`, pods `Pending` / `CrashLoopBackOff`, saturation des nœuds, latence et erreurs de l'Ingress.
 - **GKE dashboards** et **Cloud Service Mesh** (SLO automatiques par service).
-- Alertes sur : OOMKilled, noeuds NotReady, quota, volumes presque pleins.
+- Alertes sur : OOMKilled, nœuds NotReady, quota, volumes presque pleins.
 
-### 5.7 Les 4 signaux dorees (SRE)
+### 5.7 Les 4 signaux dorées (SRE)
 
-**Latence**, **Trafic**, **Erreurs**, **Saturation**. Methodes : **RED** (Rate, Errors, Duration) pour les services, **USE** (Utilization, Saturation, Errors) pour les ressources.
+**Latence**, **Trafic**, **Erreurs**, **Saturation**. Méthodes : **RED** (Rate, Errors, Duration) pour les services, **USE** (Utilization, Saturation, Errors) pour les ressources.
 
 ---
 
 ## 6. Domaine 5 - Optimisation des performances (~16 %)
 
-### 6.1 Demarche
+### 6.1 Démarche
 
-1. **Mesurer** (metriques, traces, profils) avant d'optimiser.
-2. Identifier le **goulot d'etranglement**.
+1. **Mesurer** (métriques, traces, profils) avant d'optimiser.
+2. Identifier le **goulot d'étranglement**.
 3. Corriger, **remesurer**.
-4. Equilibrer **performance / cout / fiabilite**.
+4. Équilibrer **performance / coût / fiabilité**.
 
 ### 6.2 Autoscaling
 
-| Cible | Mecanisme | Detail |
+| Cible | Mécanisme | Détail |
 |-------|-----------|--------|
-| **MIG** (Compute Engine) | Autoscaler | Selon CPU, metrique Cloud Monitoring, utilisation du LB, **planning**, mode predictif. **Cool-down / initialization period** pour les VM lentes a demarrer |
-| **GKE pods** | **HPA** (Horizontal Pod Autoscaler) | Nombre de replicas selon CPU/memoire/metriques custom |
-| **GKE pods** | **VPA** (Vertical) | Ajuste requests/limits (ne pas combiner HPA et VPA sur la meme metrique) |
-| **GKE noeuds** | **Cluster Autoscaler** / auto-provisioning | Ajoute des noeuds quand des pods sont **Pending** faute de ressources |
-| **GKE** | **Autopilot** | Google gere les noeuds ; facturation par ressources de pod |
-| **Cloud Run** | Autoscaling natif | Concurrence par instance, `min-instances` (evite cold start), `max-instances` (protege les backends) |
+| **MIG** (Compute Engine) | Autoscaler | Selon CPU, métrique Cloud Monitoring, utilisation du LB, **planning**, mode prédictif. **Cool-down / initialization period** pour les VM lentes à démarrer |
+| **GKE pods** | **HPA** (Horizontal Pod Autoscaler) | Nombre de replicas selon CPU/mémoire/métriques custom |
+| **GKE pods** | **VPA** (Vertical) | Ajuste requests/limits (ne pas combiner HPA et VPA sur la même métrique) |
+| **GKE nœuds** | **Cluster Autoscaler** / auto-provisioning | Ajoute des nœuds quand des pods sont **Pending** faute de ressources |
+| **GKE** | **Autopilot** | Google gère les nœuds ; facturation par ressources de pod |
+| **Cloud Run** | Autoscaling natif | Concurrence par instance, `min-instances` (évite cold start), `max-instances` (protège les backends) |
 
-Piege : un cluster autoscaler ne s'active que si les pods ont des **requests** definis.
+Piège : un cluster autoscaler ne s'active que si les pods ont des **requests** définis.
 
-### 6.3 Reseau et distribution
+### 6.3 Réseau et distribution
 
-- **Load Balancer global** (Application LB externe) : anycast, un seul IP, routage vers la region la plus proche.
-- **Cloud CDN** : cache en peripherie pour le contenu statique (reduit latence et charge).
-- Choisir le LB selon : externe/interne, L7/L4, global/regional, proxy/passthrough.
-- **Niveau de service reseau** : Premium (reseau Google) vs Standard (Internet public, moins cher).
-- **Connection draining**, **health checks** bien calibres, **timeout** de backend adaptes.
-- Placer les ressources **pres des utilisateurs** et **pres des donnees** (reduire la latence inter-regions et les couts de sortie).
+- **Load Balancer global** (Application LB externe) : anycast, un seul IP, routage vers la région la plus proche.
+- **Cloud CDN** : cache en périphérie pour le contenu statique (réduit latence et charge).
+- Choisir le LB selon : externe/interne, L7/L4, global/régional, proxy/passthrough.
+- **Niveau de service réseau** : Premium (réseau Google) vs Standard (Internet public, moins cher).
+- **Connection draining**, **health checks** bien calibrés, **timeout** de backend adaptés.
+- Placer les ressources **près des utilisateurs** et **près des données** (réduire la latence inter-régions et les coûts de sortie).
 
 ### 6.4 Compute et stockage
 
-- **Right-sizing** : suivre les recommandations (**Recommender / Active Assist**) ; machines **personnalisees** possibles.
-- Familles : E2 (rentable), N2/N4 (general), C3 (compute), M (memoire), A/G (GPU).
-- Disques : pd-balanced (defaut), pd-ssd (IOPS), Hyperdisk (perf configurable) ; **Local SSD** pour le tres faible latence (volatile).
+- **Right-sizing** : suivre les recommandations (**Recommender / Active Assist**) ; machines **personnalisées** possibles.
+- Familles : E2 (rentable), N2/N4 (général), C3 (compute), M (mémoire), A/G (GPU).
+- Disques : pd-balanced (défaut), pd-ssd (IOPS), Hyperdisk (perf configurable) ; **Local SSD** pour le très faible latence (volatile).
 - **Cloud Storage** : classes Standard / Nearline / Coldline / Archive + **lifecycle rules** automatiques.
-- Bases de donnees : read replicas, cache (Memorystore), index, pooling de connexions (**Cloud SQL Auth Proxy**, PgBouncer).
+- Bases de données : read replicas, cache (Memorystore), index, pooling de connexions (**Cloud SQL Auth Proxy**, PgBouncer).
 
-### 6.5 Optimisation des couts
+### 6.5 Optimisation des coûts
 
-| Levier | Detail |
+| Levier | Détail |
 |--------|--------|
-| **Remises automatiques d'utilisation continue** (SUD) | Appliquees automatiquement a certaines familles |
-| **Committed Use Discounts** (CUD) | Engagement 1 ou 3 ans (ressources ou depense), jusqu'a ~55-70 % |
-| **Spot VMs** | Jusqu'a ~60-91 % moins cher, interruptibles (pas de duree max) : batch, CI, workloads tolerants |
-| **Arret programme** | Instance schedules pour dev/test |
+| **Remises automatiques d'utilisation continue** (SUD) | Appliquées automatiquement à certaines familles |
+| **Committed Use Discounts** (CUD) | Engagement 1 ou 3 ans (ressources ou dépense), jusqu'à ~55-70 % |
+| **Spot VMs** | Jusqu'à ~60-91 % moins cher, interruptibles (pas de durée max) : batch, CI, workloads tolérants |
+| **Arrêt programmé** | Instance schedules pour dev/test |
 | **Right-sizing** | Recommendations de taille |
-| **Labels + export facturation BigQuery** | Allocation des couts par equipe |
-| **Budgets et alertes** | Notification a 50/90/100 % |
-| **Journaux** | Exclusion des logs a faible valeur |
-| **Artifact Registry cleanup**, **lifecycle Cloud Storage** | Reduire le stockage inutile |
+| **Labels + export facturation BigQuery** | Allocation des coûts par équipe |
+| **Budgets et alertes** | Notification à 50/90/100 % |
+| **Journaux** | Exclusion des logs à faible valeur |
+| **Artifact Registry cleanup**, **lifecycle Cloud Storage** | Réduire le stockage inutile |
 
 ### 6.6 Performance du pipeline CI/CD
 
-- Cache des dependances et des couches Docker (Kaniko cache).
-- Etapes en **parallele** (`waitFor`).
-- Machines plus grosses (`E2_HIGHCPU_32`) ou **private pools** dimensionnes.
-- Images de build legeres et pre-construites ; builds incrementaux ; tests selectifs.
+- Cache des dépendances et des couches Docker (Kaniko cache).
+- Étapes en **parallèle** (`waitFor`).
+- Machines plus grosses (`E2_HIGHCPU_32`) ou **private pools** dimensionnés.
+- Images de build légères et pré-construites ; builds incrémentaux ; tests sélectifs.
 
 ---
 
-## 7. Aide-memoire
+## 7. Aide-mémoire
 
 ### gcloud
 
@@ -669,46 +669,46 @@ Condition 2 : burn_rate(6h)  > 6     ET  burn_rate(30m) > 6      -> PAGE
 Condition 3 : burn_rate(3d)  > 1     ET  burn_rate(6h)  > 1      -> TICKET
 ```
 
-### Arbre de decision rapide
+### Arbre de décision rapide
 
-| Besoin | Reponse |
+| Besoin | Réponse |
 |--------|---------|
-| Pas de cle SA depuis GitHub Actions | Workload Identity Federation |
-| Empecher les images non signees | Binary Authorization |
+| Pas de clé SA depuis GitHub Actions | Workload Identity Federation |
+| Empêcher les images non signées | Binary Authorization |
 | Pipeline multi-environnements avec approbation | Cloud Deploy |
-| Acceder a une ressource VPC depuis le build | Cloud Build private pool |
+| Accéder à une ressource VPC depuis le build | Cloud Build private pool |
 | Interdire les IP publiques sur toute l'org | Org Policy `vmExternalIpAccess` |
-| Centraliser les logs de toute l'org | Sink agrege (include-children) |
-| Reduire le cout des logs | Exclusion filters |
-| Compteur a partir de logs | Log-based metric |
+| Centraliser les logs de toute l'org | Sink agrégé (include-children) |
+| Réduire le coût des logs | Exclusion filters |
+| Compteur à partir de logs | Log-based metric |
 | Vue de plusieurs projets dans Monitoring | Metrics scope |
 | Quelle fonction consomme le CPU en prod | Cloud Profiler |
 | Quel microservice ralentit | Cloud Trace |
-| Budget d'erreur epuise | Gel des releases, priorite a la fiabilite |
-| Alerter sur la consommation du budget | Alerte de burn rate multi-fenetres |
-| Rollback instantane | Blue/green (ou revision precedente Cloud Run) |
-| Validation sur trafic reel limite | Canary |
-| Batch tolerant aux interruptions | Spot VMs |
+| Budget d'erreur épuisé | Gel des releases, priorité à la fiabilité |
+| Alerter sur la consommation du budget | Alerte de burn rate multi-fenêtres |
+| Rollback instantané | Blue/green (ou révision précédente Cloud Run) |
+| Validation sur trafic réel limité | Canary |
+| Batch tolérant aux interruptions | Spot VMs |
 | Pods en Pending | Cluster Autoscaler |
 
 ---
 
-## 8. Pieges classiques et conseils
+## 8. Pièges classiques et conseils
 
-1. **IAM** : "le plus restrictif possible", groupes, pas de role primitif, pas de cles SA.
+1. **IAM** : "le plus restrictif possible", groupes, pas de rôle primitif, pas de clés SA.
 2. **Mitigation avant cause racine** pendant un incident (rollback, bascule de trafic).
-3. **Postmortem toujours sans blame**, avec actions suivies.
-4. **L'IC coordonne, il ne depanne pas.** Un seul Operations Lead modifie la production.
-5. **Alertes sur symptomes (SLO)**, pas sur causes ; peu d'alertes, toutes actionnables.
-6. **Error budget epuise = gel des releases** (sauf correctifs de fiabilite).
-7. **Services manages** (Cloud Build, Cloud Deploy, Cloud Run, Managed Prometheus) > solutions auto-hebergees quand les deux repondent au besoin.
+3. **Postmortem toujours sans blâme**, avec actions suivies.
+4. **L'IC coordonne, il ne dépanne pas.** Un seul Operations Lead modifie la production.
+5. **Alertes sur symptômes (SLO)**, pas sur causes ; peu d'alertes, toutes actionnables.
+6. **Error budget épuisé = gel des releases** (sauf correctifs de fiabilité).
+7. **Services managés** (Cloud Build, Cloud Deploy, Cloud Run, Managed Prometheus) > solutions auto-hébergées quand les deux répondent au besoin.
 8. **Pas de secret en clair** : Secret Manager.
-9. **Data Access logs** : desactives par defaut (sauf BigQuery) : a activer pour l'audit des lectures.
-10. **Audit Admin Activity** : toujours actif, non desactivable, 400 jours.
-11. **Container Registry est deprecie** : reponse = Artifact Registry.
-12. **Cloud Debugger est deprecie** ; Stackdriver = ancien nom de Cloud Operations (Monitoring/Logging).
-13. Lisez les mots-cles : *"minimiser l'effort operationnel"*, *"sans interruption"*, *"le moins cher"*, *"conformite"*, *"sans cles"*. Ils designent la bonne reponse.
-14. Pour les QCM multiples, lisez combien de reponses sont demandees (*Choose 2*).
-15. Gerez votre temps : ~2 min par question, marquez et revenez.
+9. **Data Access logs** : désactivés par défaut (sauf BigQuery) : à activer pour l'audit des lectures.
+10. **Audit Admin Activity** : toujours actif, non désactivable, 400 jours.
+11. **Container Registry est déprécié** : réponse = Artifact Registry.
+12. **Cloud Debugger est déprécié** ; Stackdriver = ancien nom de Cloud Operations (Monitoring/Logging).
+13. Lisez les mots-clés : *"minimiser l'effort opérationnel"*, *"sans interruption"*, *"le moins cher"*, *"conformité"*, *"sans clés"*. Ils désignent la bonne réponse.
+14. Pour les QCM multiples, lisez combien de réponses sont demandées (*Choose 2*).
+15. Gérez votre temps : ~2 min par question, marquez et revenez.
 
 > Le livre **Site Reliability Engineering** et **The SRE Workbook** (sre.google) sont les meilleures sources pour le domaine 3 : lisez au moins les chapitres sur les SLO, l'alerting sur les SLO, la gestion des incidents et les postmortems.
