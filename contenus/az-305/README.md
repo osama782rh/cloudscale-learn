@@ -3,100 +3,100 @@
 > Parcours : ce cours -> [questions.md](questions.md) -> [approfondissement.md](approfondissement.md) -> [questions-avancees.md](questions-avancees.md).
 > Terraform sur Azure : [../terraform/README.md](../terraform/README.md), lab 5.
 
-## Table des matieres
+## Table des matières
 
-1. [Presentation de l'examen](#1-presentation-de-lexamen)
-2. [Domaine 1 - Identite, gouvernance et supervision](#2-domaine-1---identite-gouvernance-et-supervision-25-30-)
-3. [Domaine 2 - Stockage de donnees](#3-domaine-2---stockage-de-donnees-20-25-)
-4. [Domaine 3 - Continuite d'activite](#4-domaine-3---continuite-dactivite-15-20-)
+1. [Présentation de l'examen](#1-présentation-de-lexamen)
+2. [Domaine 1 - Identité, gouvernance et supervision](#2-domaine-1---identité-gouvernance-et-supervision-25-30-)
+3. [Domaine 2 - Stockage de données](#3-domaine-2---stockage-de-données-20-25-)
+4. [Domaine 3 - Continuité d'activité](#4-domaine-3---continuité-dactivité-15-20-)
 5. [Domaine 4 - Infrastructure](#5-domaine-4---infrastructure-30-35-)
-6. [Well-Architected Framework et cout](#6-well-architected-framework-et-optimisation-des-couts)
-7. [Tableaux de decision](#7-tableaux-de-decision-aide-memoire)
+6. [Well-Architected Framework et coût](#6-well-architected-framework-et-optimisation-des-coûts)
+7. [Tableaux de décision](#7-tableaux-de-décision-aide-mémoire)
 8. [Conseils pour l'examen](#8-conseils-pour-lexamen)
 
 ---
 
-## 1. Presentation de l'examen
+## 1. Présentation de l'examen
 
-AZ-305 est l'examen de **conception** (architecte), pas d'administration. On ne vous demande pas "quelle commande ?" mais **"quelle solution repond a ces exigences ?"**.
+AZ-305 est l'examen de **conception** (architecte), pas d'administration. On ne vous demande pas "quelle commande ?" mais **"quelle solution répond à ces exigences ?"**.
 
-- Questions a choix, **etudes de cas** (plusieurs questions sur un meme scenario, sans retour en arriere entre sections), glisser-deposer, ordonnancement, "oui/non".
-- Les exigences contiennent des **contraintes** : cout minimal, effort d'administration minimal, haute disponibilite, conformite, latence, hybride.
-- Regle d'or : **choisir le service manage (PaaS) le plus simple qui satisfait toutes les exigences**.
+- Questions à choix, **études de cas** (plusieurs questions sur un même scénario, sans retour en arrière entre sections), glisser-déposer, ordonnancement, "oui/non".
+- Les exigences contiennent des **contraintes** : coût minimal, effort d'administration minimal, haute disponibilité, conformité, latence, hybride.
+- Règle d'or : **choisir le service managé (PaaS) le plus simple qui satisfait toutes les exigences**.
 
 Pour obtenir la certification **Azure Solutions Architect Expert**, il faut AZ-305 **et** la certification Azure Administrator Associate (AZ-104).
 
 ---
 
-## 2. Domaine 1 - Identite, gouvernance et supervision (25-30 %)
+## 2. Domaine 1 - Identité, gouvernance et supervision (25-30 %)
 
 ### 2.1 Microsoft Entra ID (ex-Azure AD)
 
-Service d'identite cloud : authentification (SSO, MFA, sans mot de passe), autorisation d'applications, gestion des identites externes.
+Service d'identité cloud : authentification (SSO, MFA, sans mot de passe), autorisation d'applications, gestion des identités externes.
 
 | Fonction | Usage |
 |----------|-------|
-| **Tenant** | Instance d'Entra ID d'une organisation (frontiere d'identite) |
-| **Entra ID B2B** | Inviter des **partenaires/invites** avec leur propre identite a acceder a vos ressources |
-| **Entra External ID (ex-Azure AD B2C)** | Identites **clients** (consommateurs) : inscription, connexion sociale, flux personnalises |
+| **Tenant** | Instance d'Entra ID d'une organisation (frontière d'identité) |
+| **Entra ID B2B** | Inviter des **partenaires/invités** avec leur propre identité à accéder à vos ressources |
+| **Entra External ID (ex-Azure AD B2C)** | Identités **clients** (consommateurs) : inscription, connexion sociale, flux personnalisés |
 | **Conditional Access** | Politiques "si... alors..." : exiger MFA, appareil conforme, bloquer par pays/risque/application |
-| **MFA** | Second facteur, active via Conditional Access ou Security Defaults |
-| **Identity Protection** | Detection des **risques** (utilisateur, connexion), reponse automatique |
-| **PIM (Privileged Identity Management)** | Acces **juste-a-temps** et **eligible** aux roles privilegies, approbation, journalisation, expiration |
-| **Access reviews** | Revue periodique des acces (groupes, applications, roles) |
-| **Entitlement management** | Catalogues et packages d'acces, cycle de vie des acces |
+| **MFA** | Second facteur, activé via Conditional Access ou Security Defaults |
+| **Identity Protection** | Détection des **risques** (utilisateur, connexion), réponse automatique |
+| **PIM (Privileged Identity Management)** | Accès **juste-à-temps** et **éligible** aux rôles privilégiés, approbation, journalisation, expiration |
+| **Access reviews** | Revue périodique des accès (groupes, applications, rôles) |
+| **Entitlement management** | Catalogues et packages d'accès, cycle de vie des accès |
 | **Application Proxy / Private Access** | Publier des applications web internes sans VPN |
-| **Domain Services (Entra DS)** | Domaine manage (LDAP, Kerberos, GPO) pour applications legacy sans controleurs de domaine |
+| **Domain Services (Entra DS)** | Domaine managé (LDAP, Kerberos, GPO) pour applications legacy sans contrôleurs de domaine |
 
-> Licences : Conditional Access, PIM et Identity Protection necessitent **Entra ID P1/P2** (P2 pour PIM et Identity Protection).
+> Licences : Conditional Access, PIM et Identity Protection nécessitent **Entra ID P1/P2** (P2 pour PIM et Identity Protection).
 
-### 2.2 Identite hybride
+### 2.2 Identité hybride
 
-| Option | Fonctionnement | A choisir quand |
+| Option | Fonctionnement | À choisir quand |
 |--------|----------------|-----------------|
-| **Password Hash Sync (PHS)** | Hash du hash du mot de passe synchronise vers le cloud | **Simple, recommande par defaut**, haute disponibilite (pas de dependance on-prem), detection de fuite |
-| **Pass-through Authentication (PTA)** | Validation du mot de passe **en temps reel** par des agents on-prem | Politique interdisant de stocker les hash dans le cloud, mais sans federation |
-| **Federation (AD FS)** | Redirection vers l'AD FS on-prem | **Cartes a puce**, MFA tiers existant, exigences specifiques. Plus complexe |
-| **Seamless SSO** | Connexion automatique depuis les appareils du domaine | Complement de PHS/PTA |
+| **Password Hash Sync (PHS)** | Hash du hash du mot de passe synchronisé vers le cloud | **Simple, recommandé par défaut**, haute disponibilité (pas de dépendance on-prem), détection de fuite |
+| **Pass-through Authentication (PTA)** | Validation du mot de passe **en temps réel** par des agents on-prem | Politique interdisant de stocker les hash dans le cloud, mais sans fédération |
+| **Fédération (AD FS)** | Redirection vers l'AD FS on-prem | **Cartes à puce**, MFA tiers existant, exigences spécifiques. Plus complexe |
+| **Seamless SSO** | Connexion automatique depuis les appareils du domaine | Complément de PHS/PTA |
 
-Outils de synchronisation : **Entra Connect Sync** (complet) et **Entra Cloud Sync** (leger, agent, **multi-forets deconnectees**, haute disponibilite).
+Outils de synchronisation : **Entra Connect Sync** (complet) et **Entra Cloud Sync** (léger, agent, **multi-forêts déconnectées**, haute disponibilité).
 
-### 2.3 Autorisation : Azure RBAC vs roles Entra
+### 2.3 Autorisation : Azure RBAC vs rôles Entra
 
-| | Azure RBAC | Roles Entra ID |
+| | Azure RBAC | Rôles Entra ID |
 |---|------------|----------------|
-| **Controle** | Ressources Azure (VM, stockage...) | Ressources d'identite/tenant (utilisateurs, applications, licences) |
-| **Portee** | Management group > abonnement > groupe de ressources > ressource | Tenant, unite administrative |
+| **Contrôle** | Ressources Azure (VM, stockage...) | Ressources d'identité/tenant (utilisateurs, applications, licences) |
+| **Portée** | Management group > abonnement > groupe de ressources > ressource | Tenant, unité administrative |
 | **Exemples** | Owner, Contributor, Reader, User Access Administrator | Global Administrator, User Administrator |
-| **Heritage** | Oui, descendant | Selon la portee |
+| **Héritage** | Oui, descendant | Selon la portée |
 
-- **Moindre privilege**, a la portee la plus basse, accorde a des **groupes**.
+- **Moindre privilège**, à la portée la plus basse, accordé à des **groupes**.
 - **Deny assignments** (via Blueprints/Managed Apps) : rares.
-- **PIM** pour les roles Azure aussi (acces eligible).
+- **PIM** pour les rôles Azure aussi (accès éligible).
 
-### 2.4 Identites des applications
+### 2.4 Identités des applications
 
 | Type | Description | Quand l'utiliser |
 |------|-------------|------------------|
-| **Managed identity system-assigned** | Liee au cycle de vie d'**une** ressource | Une ressource, un acces |
-| **Managed identity user-assigned** | Ressource independante, **partageable** entre plusieurs ressources | Plusieurs ressources avec les memes droits, pre-provisionnement |
-| **Service principal** | Identite d'application avec secret/certificat | Quand les managed identities ne sont pas possibles (hors Azure) ; preferer **federated credentials** (OIDC) pour CI/CD |
+| **Managed identity system-assigned** | Liée au cycle de vie d'**une** ressource | Une ressource, un accès |
+| **Managed identity user-assigned** | Ressource indépendante, **partageable** entre plusieurs ressources | Plusieurs ressources avec les mêmes droits, pré-provisionnement |
+| **Service principal** | Identité d'application avec secret/certificat | Quand les managed identities ne sont pas possibles (hors Azure) ; préférer **federated credentials** (OIDC) pour CI/CD |
 
-**Toujours preferer une managed identity** : aucun secret a gerer. Elle s'authentifie aupres de Key Vault, Storage, SQL, etc.
+**Toujours préférer une managed identity** : aucun secret à gérer. Elle s'authentifie auprès de Key Vault, Storage, SQL, etc.
 
 ### 2.5 Azure Key Vault
 
 | Option | Description |
 |--------|-------------|
-| **Vault Standard** | Cles protegees par logiciel, secrets, certificats |
-| **Vault Premium** | Cles protegees par **HSM** (multi-tenant) |
-| **Managed HSM** | **HSM dedie, mono-locataire**, FIPS 140-3 Level 3, controle total du domaine de securite |
-| **Permissions** | Preferer **RBAC** aux access policies (modele historique) |
-| **Protection** | **Soft delete** (actif par defaut) et **purge protection** (anti-suppression definitive) |
-| **Reseau** | Private Endpoint / pare-feu |
-| **Rotation** | Rotation automatique des cles, expiration des secrets, evenements via Event Grid |
+| **Vault Standard** | Clés protégées par logiciel, secrets, certificats |
+| **Vault Premium** | Clés protégées par **HSM** (multi-tenant) |
+| **Managed HSM** | **HSM dédié, mono-locataire**, FIPS 140-3 Level 3, contrôle total du domaine de sécurité |
+| **Permissions** | Préférer **RBAC** aux access policies (modèle historique) |
+| **Protection** | **Soft delete** (actif par défaut) et **purge protection** (anti-suppression définitive) |
+| **Réseau** | Private Endpoint / pare-feu |
+| **Rotation** | Rotation automatique des clés, expiration des secrets, événements via Event Grid |
 
-Chiffrement : **cles gerees par Microsoft** (defaut) vs **cles gerees par le client (CMK)** dans Key Vault vs **BYOK/HYOK**. Chiffrement hote (*encryption at host*) pour les VM, Azure Disk Encryption (BitLocker/dm-crypt).
+Chiffrement : **clés gérées par Microsoft** (défaut) vs **clés gérées par le client (CMK)** dans Key Vault vs **BYOK/HYOK**. Chiffrement hôte (*encryption at host*) pour les VM, Azure Disk Encryption (BitLocker/dm-crypt).
 
 ### 2.6 Gouvernance
 
@@ -115,21 +115,21 @@ Tenant Root Management Group
 
 C'est l'architecture **Azure Landing Zone** du Cloud Adoption Framework (CAF).
 
-| Outil | Role |
+| Outil | Rôle |
 |-------|------|
-| **Management groups** | Hierarchie au-dessus des abonnements ; politiques et RBAC heritees (jusqu'a 6 niveaux) |
-| **Abonnements** | Frontiere de facturation, de quotas et d'administration |
-| **Azure Policy** | **Regles** et conformite : effets `Deny`, `Audit`, `Append`, `Modify`, `DeployIfNotExists`, `AuditIfNotExists`, `Disabled` |
-| **Initiatives** | Regroupement de politiques (ex. ISO 27001, benchmark securite) |
+| **Management groups** | Hiérarchie au-dessus des abonnements ; politiques et RBAC héritées (jusqu'à 6 niveaux) |
+| **Abonnements** | Frontière de facturation, de quotas et d'administration |
+| **Azure Policy** | **Règles** et conformité : effets `Deny`, `Audit`, `Append`, `Modify`, `DeployIfNotExists`, `AuditIfNotExists`, `Disabled` |
+| **Initiatives** | Regroupement de politiques (ex. ISO 27001, benchmark sécurité) |
 | **Remediation tasks** | Corriger les ressources existantes non conformes (Modify/DeployIfNotExists) |
 | **Resource locks** | `CanNotDelete` / `ReadOnly` contre les suppressions/modifications accidentelles |
-| **Tags** | Metadonnees : cout, proprietaire, environnement (imposables via Policy) |
-| **Blueprints** | **Deprecie** : preferer Template Specs + Deployment Stacks + Policy + IaC |
-| **Azure Resource Graph** | Requetes (KQL) a grande echelle sur l'inventaire des ressources |
-| **Microsoft Defender for Cloud** | Posture de securite (CSPM), recommandations, protection des workloads (CWPP), conformite reglementaire |
-| **Cost Management + Budgets** | Analyse des couts, budgets, alertes, export |
+| **Tags** | Métadonnées : coût, propriétaire, environnement (imposables via Policy) |
+| **Blueprints** | **Déprécié** : préférer Template Specs + Deployment Stacks + Policy + IaC |
+| **Azure Resource Graph** | Requêtes (KQL) à grande échelle sur l'inventaire des ressources |
+| **Microsoft Defender for Cloud** | Posture de sécurité (CSPM), recommandations, protection des workloads (CWPP), conformité réglementaire |
+| **Cost Management + Budgets** | Analyse des coûts, budgets, alertes, export |
 
-**Policy vs RBAC** : RBAC dit **qui** peut faire quoi ; Policy dit **ce qui est autorise** (ex. regions autorisees, SKU interdits, tags obligatoires), quelle que soit la personne.
+**Policy vs RBAC** : RBAC dit **qui** peut faire quoi ; Policy dit **ce qui est autorisé** (ex. régions autorisées, SKU interdits, tags obligatoires), quelle que soit la personne.
 
 ### 2.7 Supervision
 
@@ -148,57 +148,57 @@ C'est l'architecture **Azure Landing Zone** du Cloud Adoption Framework (CAF).
 
 | Service | Usage |
 |---------|-------|
-| **Azure Monitor** | Plateforme commune : metriques, logs, alertes, autoscale |
-| **Log Analytics workspace** | Stockage de logs + requetes **KQL** |
-| **Application Insights** | **APM** applicatif : requetes, dependances, exceptions, cartes d'application, tests de disponibilite |
-| **VM Insights / Container Insights** | Performance et dependances des VM / AKS |
+| **Azure Monitor** | Plateforme commune : métriques, logs, alertes, autoscale |
+| **Log Analytics workspace** | Stockage de logs + requêtes **KQL** |
+| **Application Insights** | **APM** applicatif : requêtes, dépendances, exceptions, cartes d'application, tests de disponibilité |
+| **VM Insights / Container Insights** | Performance et dépendances des VM / AKS |
 | **Azure Monitor Agent (AMA)** + **Data Collection Rules** | Collecte moderne (remplace Log Analytics agent/MMA) |
 | **Diagnostic settings** | Envoi des logs de ressources vers Log Analytics, Storage (archive), Event Hubs (SIEM tiers) |
-| **Activity Log** | Operations du plan de controle de l'abonnement (qui a fait quoi) |
-| **Network Watcher** | Diagnostic reseau : IP flow verify, next hop, NSG flow logs, connection monitor |
+| **Activity Log** | Opérations du plan de contrôle de l'abonnement (qui a fait quoi) |
+| **Network Watcher** | Diagnostic réseau : IP flow verify, next hop, NSG flow logs, connection monitor |
 | **Microsoft Sentinel** | **SIEM/SOAR** cloud, construit sur Log Analytics |
 | **Service Health / Resource Health** | Incidents Azure affectant vos ressources |
-| **Alertes** | Metrique, log (KQL), activity log, smart detection ; **Action groups** reutilisables |
+| **Alertes** | Métrique, log (KQL), activity log, smart détection ; **Action groups** réutilisables |
 
 **Conception des workspaces Log Analytics** :
-- **Un workspace centralise** : simplicite, correlation, cout (commitment tiers).
-- **Plusieurs workspaces** : exigences de **residence des donnees**, separation de droits stricte, filiales independantes, facturation separee.
-- Controle d'acces : RBAC au niveau workspace, ressource ou table.
-- Retention : 30 j par defaut (interactive), extensible jusqu'a 12 ans (archive) ; niveaux **Basic/Auxiliary logs** pour reduire le cout.
+- **Un workspace centralisé** : simplicité, corrélation, coût (commitment tiers).
+- **Plusieurs workspaces** : exigences de **résidence des données**, séparation de droits stricte, filiales indépendantes, facturation séparée.
+- Contrôle d'accès : RBAC au niveau workspace, ressource ou table.
+- Rétention : 30 j par défaut (interactive), extensible jusqu'à 12 ans (archive) ; niveaux **Basic/Auxiliary logs** pour réduire le coût.
 
 ---
 
-## 3. Domaine 2 - Stockage de donnees (20-25 %)
+## 3. Domaine 2 - Stockage de données (20-25 %)
 
 ### 3.1 Azure Storage
 
-Types de comptes : **Standard general-purpose v2** (par defaut), **Premium** (block blobs, file shares, page blobs).
+Types de comptes : **Standard general-purpose v2** (par défaut), **Premium** (block blobs, file shares, page blobs).
 
 | Service | Usage |
 |---------|-------|
-| **Blob** (Block/Append/Page) | Stockage objet : fichiers, medias, backups, data lake |
-| **Files** | Partages **SMB/NFS** manages, lift-and-shift de serveurs de fichiers |
-| **Queue** | File de messages simple (jusqu'a 64 Ko par message) |
-| **Table** | NoSQL cle-valeur simple (ou Cosmos DB Table) |
+| **Blob** (Block/Append/Page) | Stockage objet : fichiers, médias, backups, data lake |
+| **Files** | Partages **SMB/NFS** managés, lift-and-shift de serveurs de fichiers |
+| **Queue** | File de messages simple (jusqu'à 64 Ko par message) |
+| **Table** | NoSQL clé-valeur simple (ou Cosmos DB Table) |
 | **Disks** | Disques de VM (voir ci-dessous) |
-| **ADLS Gen2** | Blob + **espace de noms hierarchique** : data lake analytique |
+| **ADLS Gen2** | Blob + **espace de noms hiérarchique** : data lake analytique |
 
-**Niveaux d'acces (Blob)** : Hot, Cool (30 j min), Cold (90 j min), Archive (180 j min, **hors ligne**, reactivation en heures). Gestion automatique avec les **lifecycle management policies**.
+**Niveaux d'accès (Blob)** : Hot, Cool (30 j min), Cold (90 j min), Archive (180 j min, **hors ligne**, réactivation en heures). Gestion automatique avec les **lifecycle management policies**.
 
 **Redondance** :
 
-| Option | Copies | Protege contre | Lecture secondaire |
+| Option | Copies | Protège contre | Lecture secondaire |
 |--------|--------|----------------|--------------------|
 | **LRS** | 3 dans un datacenter | Panne de disque/rack | - |
-| **ZRS** | 3 dans 3 zones de disponibilite | Panne d'une **zone** | - |
-| **GRS** | LRS + 3 dans la region jumelee | Panne **regionale** | Non (RA-GRS : oui) |
-| **GZRS** | ZRS + LRS dans la region jumelee | Panne de zone **et** de region | Non (RA-GZRS : oui) |
+| **ZRS** | 3 dans 3 zones de disponibilité | Panne d'une **zone** | - |
+| **GRS** | LRS + 3 dans la région jumelée | Panne **régionale** | Non (RA-GRS : oui) |
+| **GZRS** | ZRS + LRS dans la région jumelée | Panne de zone **et** de région | Non (RA-GZRS : oui) |
 
-> Le failover vers la region secondaire peut entrainer une perte de donnees (replication **asynchrone**, RPO ~15 min, non garanti par SLA).
+> Le failover vers la région secondaire peut entraîner une perte de données (réplication **asynchrone**, RPO ~15 min, non garanti par SLA).
 
-**Fonctions de protection des donnees (Blob)** : soft delete, versioning, **change feed**, **point-in-time restore**, **immutable storage** (WORM : time-based retention / legal hold) pour la conformite (SEC 17a-4), **object replication**, **SFTP**.
+**Fonctions de protection des données (Blob)** : soft delete, versioning, **change feed**, **point-in-time restore**, **immutable storage** (WORM : time-based rétention / légal hold) pour la conformité (SEC 17a-4), **object réplication**, **SFTP**.
 
-**Securite** : chiffrement au repos (SSE, cles Microsoft ou CMK), TLS en transit, **Entra ID RBAC** (a preferer aux cles de compte), **SAS** (acces delegue limite, preferer *user delegation SAS*), pare-feu, **Private Endpoint**, desactivation de l'acces anonyme.
+**Sécurité** : chiffrement au repos (SSE, clés Microsoft ou CMK), TLS en transit, **Entra ID RBAC** (à préférer aux clés de compte), **SAS** (accès délégué limité, préférer *user délégation SAS*), pare-feu, **Private Endpoint**, désactivation de l'accès anonyme.
 
 ### 3.2 Options de fichiers
 
@@ -206,172 +206,172 @@ Types de comptes : **Standard general-purpose v2** (par defaut), **Premium** (bl
 |--------|---------|
 | Partage SMB standard, lift-and-shift | **Azure Files** (Standard ou Premium) |
 | Synchroniser un serveur de fichiers on-prem avec cache local | **Azure File Sync** |
-| Performance extreme, faible latence, NFS/SMB, SAP HANA, HPC, Oracle | **Azure NetApp Files** |
+| Performance extrême, faible latence, NFS/SMB, SAP HANA, HPC, Oracle | **Azure NetApp Files** |
 | Calcul haute performance, fichiers massifs | Azure Managed Lustre |
 | Profils utilisateur AVD (FSLogix) | Azure Files Premium ou NetApp Files |
 
-### 3.3 Disques manages
+### 3.3 Disques managés
 
 | Type | Usage |
 |------|-------|
-| **Standard HDD** | Sauvegardes, acces rare |
+| **Standard HDD** | Sauvegardes, accès rare |
 | **Standard SSD** | Serveurs web, dev/test |
-| **Premium SSD** | Production, bases de donnees |
-| **Premium SSD v2** | Performances (IOPS/debit) ajustables independamment de la capacite |
+| **Premium SSD** | Production, bases de données |
+| **Premium SSD v2** | Performances (IOPS/débit) ajustables indépendamment de la capacité |
 | **Ultra Disk** | Latence sous la milliseconde, charges les plus exigeantes |
 
-Haute disponibilite : disques **ZRS** pour les VM multi-zones.
+Haute disponibilité : disques **ZRS** pour les VM multi-zones.
 
-### 3.4 Bases de donnees relationnelles
+### 3.4 Bases de données relationnelles
 
-| Option | Modele | Choisir quand |
+| Option | Modèle | Choisir quand |
 |--------|--------|---------------|
-| **Azure SQL Database** | PaaS, base unique / pool elastique | Nouvelles applications, effort d'admin minimal |
-| **Azure SQL Managed Instance** | PaaS, compatibilite **quasi totale** SQL Server | **Migration avec changements minimaux** : SQL Agent, requetes inter-bases, CLR, Service Broker, liens |
-| **SQL Server sur VM (IaaS)** | Controle total de l'OS | Acces OS necessaire, version/fonctions non supportees (SSRS, SSIS en natif...) |
+| **Azure SQL Database** | PaaS, base unique / pool élastique | Nouvelles applications, effort d'admin minimal |
+| **Azure SQL Managed Instance** | PaaS, compatibilité **quasi totale** SQL Server | **Migration avec changements minimaux** : SQL Agent, requêtes inter-bases, CLR, Service Broker, liens |
+| **SQL Server sur VM (IaaS)** | Contrôle total de l'OS | Accès OS nécessaire, version/fonctions non supportées (SSRS, SSIS en natif...) |
 | **Azure Database for PostgreSQL / MySQL (Flexible Server)** | PaaS open source | Applications PostgreSQL/MySQL |
 
 **Azure SQL Database - options de conception** :
 
-| Option | Detail |
+| Option | Détail |
 |--------|--------|
-| **Modeles d'achat** | **vCore** (flexible, Hybrid Benefit, reservations) ou DTU (bundle simple) |
-| **Niveaux** | General Purpose, **Business Critical** (replicas locaux, faible latence, lecture secondaire), **Hyperscale** (jusqu'a ~100 To, scale rapide, replicas nommes) |
-| **Serverless** | Autoscaling et **pause automatique** : charges **intermittentes/imprevisibles** |
-| **Pool elastique** | Partage de ressources entre **plusieurs bases** a pics decales (SaaS multi-tenant) |
-| **Haute disponibilite** | Redondance de zone, SLA jusqu'a 99,995 % |
-| **Reprise apres sinistre** | **Active geo-replication** (par base) ou **Auto-failover groups** (groupe de bases, endpoint stable) |
-| **Sauvegardes** | Automatiques, PITR 1-35 j, LTR jusqu'a 10 ans |
-| **Securite** | Entra auth, TDE (par defaut), **Always Encrypted**, masquage dynamique, Row-level security, Defender for SQL, Private Endpoint |
+| **Modèles d'achat** | **vCore** (flexible, Hybrid Benefit, réservations) ou DTU (bundle simple) |
+| **Niveaux** | General Purpose, **Business Critical** (replicas locaux, faible latence, lecture secondaire), **Hyperscale** (jusqu'à ~100 To, scale rapide, replicas nommés) |
+| **Serverless** | Autoscaling et **pause automatique** : charges **intermittentes/imprévisibles** |
+| **Pool élastique** | Partage de ressources entre **plusieurs bases** à pics décalés (SaaS multi-tenant) |
+| **Haute disponibilité** | Redondance de zone, SLA jusqu'à 99,995 % |
+| **Reprise après sinistre** | **Active geo-replication** (par base) ou **Auto-failover groups** (groupe de bases, endpoint stable) |
+| **Sauvegardes** | Automatiques, PITR 1-35 j, LTR jusqu'à 10 ans |
+| **Sécurité** | Entra auth, TDE (par défaut), **Always Encrypted**, masquage dynamique, Row-level security, Defender for SQL, Private Endpoint |
 
 ### 3.5 Bases NoSQL : Azure Cosmos DB
 
-Base **multi-modele distribuee globalement**, latence < 10 ms en lecture/ecriture a 99 %, SLA 99,999 % (multi-region).
+Base **multi-modèle distribuée globalement**, latence < 10 ms en lecture/écriture à 99 %, SLA 99,999 % (multi-région).
 
 | APIs | NoSQL (natif), MongoDB, Cassandra, Gremlin (graphe), Table, PostgreSQL |
 |------|---|
 
-**Les 5 niveaux de coherence** (du plus fort au plus faible) :
+**Les 5 niveaux de cohérence** (du plus fort au plus faible) :
 
-| Niveau | Garantie | Latence/Disponibilite |
+| Niveau | Garantie | Latence/Disponibilité |
 |--------|----------|-----------------------|
-| **Strong** | Lecture du dernier ecrit (lineaire) | Latence la plus haute |
-| **Bounded staleness** | Retard borne (K versions ou T secondes) | |
-| **Session** (**defaut**) | Coherence pour un client/session ("lis ce que tu as ecrit") | **Le meilleur compromis** |
+| **Strong** | Lecture du dernier écrit (linéaire) | Latence la plus haute |
+| **Bounded staleness** | Retard borné (K versions ou T secondes) | |
+| **Session** (**défaut**) | Cohérence pour un client/session ("lis ce que tu as écrit") | **Le meilleur compromis** |
 | **Consistent prefix** | Ordre garanti, pas de trou | |
 | **Eventual** | Aucune garantie d'ordre | Latence la plus basse |
 
-Capacite : **provisionnee** (RU/s, autoscale) ou **serverless**. **Multi-region writes** pour ecritures locales partout. **Partition key** bien choisie (forte cardinalite, repartition uniforme) = cle de la performance.
+Capacité : **provisionnée** (RU/s, autoscale) ou **serverless**. **Multi-region writes** pour écritures locales partout. **Partition key** bien choisie (forte cardinalité, répartition uniforme) = clé de la performance.
 
-### 3.6 Choisir le bon stockage de donnees
+### 3.6 Choisir le bon stockage de données
 
-| Donnees / Besoin | Service |
+| Données / Besoin | Service |
 |------------------|---------|
 | Relationnel, transactionnel, nouvelle app | Azure SQL Database |
 | Migration SQL Server avec peu de changements | SQL Managed Instance |
 | Documents JSON, global, faible latence | Cosmos DB (API NoSQL) |
-| Cle-valeur simple et bon marche | Table Storage |
+| Clé-valeur simple et bon marche | Table Storage |
 | Cache, sessions, faible latence | Azure Cache for Redis |
-| Fichiers/images/videos/backups | Blob Storage |
-| Lac de donnees pour analytique | ADLS Gen2 |
-| Entrepot de donnees, analytique massive SQL | Synapse Analytics / Microsoft Fabric |
-| Series temporelles IoT/telemetrie | Azure Data Explorer |
+| Fichiers/images/vidéos/backups | Blob Storage |
+| Lac de données pour analytique | ADLS Gen2 |
+| Entrepôt de données, analytique massive SQL | Synapse Analytics / Microsoft Fabric |
+| Séries temporelles IoT/télémétrie | Azure Data Explorer |
 | Recherche plein texte | Azure AI Search |
 | Graphe | Cosmos DB (Gremlin) |
 
-### 3.7 Integration de donnees et analytique
+### 3.7 Intégration de données et analytique
 
-| Service | Role |
+| Service | Rôle |
 |---------|------|
-| **Azure Data Factory** | Orchestration ETL/ELT (pipelines, copy, data flows), runtime d'integration auto-heberge pour le on-prem |
-| **Synapse Analytics / Microsoft Fabric** | Plateforme analytique unifiee (SQL, Spark, pipelines) |
+| **Azure Data Factory** | Orchestration ETL/ELT (pipelines, copy, data flows), runtime d'intégration auto-hébergé pour le on-prem |
+| **Synapse Analytics / Microsoft Fabric** | Plateforme analytique unifiée (SQL, Spark, pipelines) |
 | **Azure Databricks** | Spark / ML / lakehouse |
-| **Event Hubs** | **Ingestion** de flux d'evenements a tres grande echelle (millions/s), compatible Kafka |
-| **Stream Analytics** | Requetes SQL en temps reel sur des flux |
-| **Azure Purview / Microsoft Purview** | Catalogue, classification, gouvernance des donnees |
+| **Event Hubs** | **Ingestion** de flux d'événements à très grande échelle (millions/s), compatible Kafka |
+| **Stream Analytics** | Requêtes SQL en temps réel sur des flux |
+| **Azure Purview / Microsoft Purview** | Catalogue, classification, gouvernance des données |
 
-### 3.8 Migration de donnees
+### 3.8 Migration de données
 
 | Volume / Contexte | Solution |
 |-------------------|----------|
-| Quelques Go a To, bande passante correcte | **AzCopy**, Azure Storage Explorer, Data Factory |
-| **Dizaines a centaines de To**, reseau lent | **Azure Data Box** (disque 80 To, Heavy 1 Po) |
-| Bases de donnees | **Azure Database Migration Service**, Azure Migrate (assessment) |
+| Quelques Go à To, bande passante correcte | **AzCopy**, Azure Storage Explorer, Data Factory |
+| **Dizaines à centaines de To**, réseau lent | **Azure Data Box** (disque 80 To, Heavy 1 Po) |
+| Bases de données | **Azure Database Migration Service**, Azure Migrate (assessment) |
 | Synchronisation continue de fichiers | Azure File Sync |
 | Serveurs complets | Azure Migrate (VM), Azure Site Recovery |
 
 ---
 
-## 4. Domaine 3 - Continuite d'activite (15-20 %)
+## 4. Domaine 3 - Continuité d'activité (15-20 %)
 
 ### 4.1 Concepts
 
 | Terme | Signification |
 |-------|---------------|
-| **RTO** | Duree maximale acceptable de l'interruption |
-| **RPO** | Quantite maximale de donnees perdue acceptable (dans le temps) |
-| **SLA** | Engagement de disponibilite de Microsoft pour un service |
-| **HA** | Resiste aux pannes **locales** (zone, serveur) |
-| **DR** | Reprise apres sinistre **regional** |
+| **RTO** | Durée maximale acceptable de l'interruption |
+| **RPO** | Quantité maximale de données perdue acceptable (dans le temps) |
+| **SLA** | Engagement de disponibilité de Microsoft pour un service |
+| **HA** | Résiste aux pannes **locales** (zone, serveur) |
+| **DR** | Reprise après sinistre **régional** |
 
 ### 4.2 SLA composites
 
-- **Composants en serie** (tous necessaires) : on **multiplie**.
+- **Composants en série** (tous nécessaires) : on **multiplie**.
   Exemple : App Service 99,95 % x SQL 99,99 % = 0,9995 x 0,9999 = **99,94 %**.
-- **Composants en parallele** (redondants) : `1 - (1 - A) x (1 - B)`.
-  Exemple : deux regions a 99,95 % -> 1 - 0,0005 x 0,0005 = **99,999975 %** (avant prise en compte du routeur global).
-- Ajouter un composant en serie **diminue** la disponibilite ; ajouter de la redondance l'**augmente**.
+- **Composants en parallèle** (redondants) : `1 - (1 - A) x (1 - B)`.
+  Exemple : deux régions à 99,95 % -> 1 - 0,0005 x 0,0005 = **99,999975 %** (avant prise en compte du routeur global).
+- Ajouter un composant en série **diminue** la disponibilité ; ajouter de la redondance l'**augmente**.
 - Un **service de bascule** (Traffic Manager/Front Door) fait aussi partie du calcul.
 
-### 4.3 Disponibilite des VM
+### 4.3 Disponibilité des VM
 
-| Option | Protege contre | SLA VM |
+| Option | Protège contre | SLA VM |
 |--------|----------------|--------|
-| **VM unique** (Premium SSD/Ultra) | Aucune panne au-dela de l'hote (SLA 99,9 %) | 99,9 % |
-| **Availability Set** | Pannes de rack/maintenance (domaines de panne et de mise a jour) dans **un datacenter** | 99,95 % |
-| **Availability Zones** | Panne d'un **datacenter entier** (zone) dans la region | **99,99 %** |
-| **VM Scale Sets (VMSS)** | Autoscaling + repartition sur zones/domaines | 99,95 % - 99,99 % |
-| **Regions jumelees / multi-region** | Panne **regionale** | Selon l'architecture |
+| **VM unique** (Premium SSD/Ultra) | Aucune panne au-delà de l'hôte (SLA 99,9 %) | 99,9 % |
+| **Availability Set** | Pannes de rack/maintenance (domaines de panne et de mise à jour) dans **un datacenter** | 99,95 % |
+| **Availability Zones** | Panne d'un **datacenter entier** (zone) dans la région | **99,99 %** |
+| **VM Scale Sets (VMSS)** | Autoscaling + répartition sur zones/domaines | 99,95 % - 99,99 % |
+| **Régions jumelées / multi-région** | Panne **régionale** | Selon l'architecture |
 
-Modes de deploiement : **zonal** (VM epinglee a une zone) vs **zone-redundant** (service qui repartit automatiquement). Beaucoup de services PaaS offrent la **redondance de zone** (App Service, SQL, Storage ZRS, AKS, Load Balancer Standard, Application Gateway v2...).
+Modes de déploiement : **zonal** (VM épinglée à une zone) vs **zone-redundant** (service qui répartit automatiquement). Beaucoup de services PaaS offrent la **redondance de zone** (App Service, SQL, Storage ZRS, AKS, Load Balancer Standard, Application Gateway v2...).
 
 ### 4.4 Sauvegarde : Azure Backup
 
-| Element | Detail |
+| Élément | Détail |
 |---------|--------|
 | **Recovery Services vault** | VM Azure, SQL/SAP HANA dans des VM, Azure Files, serveurs on-prem (MARS, MABS, DPM) |
 | **Backup vault** | Blobs, disques, PostgreSQL, AKS |
-| **Stockage du coffre** | LRS / ZRS / **GRS** (par defaut) + **Cross-Region Restore** |
-| **Politiques** | Frequence, retention (jours, semaines, mois, annees) |
-| **Securite anti-ransomware** | **Soft delete**, **immutable vault**, **Multi-User Authorization (Resource Guard)**, chiffrement CMK |
-| **Instantanes** | Restauration instantanee de VM (retention 1-5 j) |
+| **Stockage du coffre** | LRS / ZRS / **GRS** (par défaut) + **Cross-Region Restore** |
+| **Politiques** | Fréquence, rétention (jours, semaines, mois, années) |
+| **Sécurité anti-ransomware** | **Soft delete**, **immutable vault**, **Multi-User Authorization (Resource Guard)**, chiffrement CMK |
+| **Instantanés** | Restauration instantanée de VM (rétention 1-5 j) |
 
 Blob Storage a ses propres protections (versioning, PITR, soft delete). Azure SQL a ses sauvegardes automatiques.
 
-### 4.5 Reprise apres sinistre
+### 4.5 Reprise après sinistre
 
 | Charge | Solution DR |
 |--------|-------------|
-| **VM Azure -> autre region** | **Azure Site Recovery (ASR)** : replication continue, RPO de l'ordre de secondes/minutes, plans de reprise, tests sans impact |
+| **VM Azure -> autre région** | **Azure Site Recovery (ASR)** : réplication continue, RPO de l'ordre de secondes/minutes, plans de reprise, tests sans impact |
 | **VM on-prem (VMware/Hyper-V/physique) -> Azure** | ASR |
-| **Azure SQL Database** | Auto-failover groups / geo-replication |
+| **Azure SQL Database** | Auto-failover groups / géo-réplication |
 | **SQL Managed Instance** | Auto-failover groups |
 | **SQL sur VM** | Always On (dispo + DR), log shipping |
-| **Cosmos DB** | Multi-region, failover automatique |
+| **Cosmos DB** | Multi-région, failover automatique |
 | **Storage** | GRS/GZRS, failover de compte |
-| **App Service** | Deploiement dans 2 regions + Front Door / Traffic Manager |
-| **Cle des architectures** | **Actif-actif** (RTO ~0, cout eleve) / **Actif-passif chaud** / **Pilot light** / **Sauvegarde-restauration** (cheap, lent) |
+| **App Service** | Déploiement dans 2 régions + Front Door / Traffic Manager |
+| **Clé des architectures** | **Actif-actif** (RTO ~0, coût élevé) / **Actif-passif chaud** / **Pilot light** / **Sauvegarde-restauration** (cheap, lent) |
 
-### 4.6 Repartition de charge et bascule
+### 4.6 Répartition de charge et bascule
 
-| Service | Couche | Portee | Usage |
+| Service | Couche | Portée | Usage |
 |---------|--------|--------|-------|
-| **Azure Load Balancer** | L4 (TCP/UDP) | Regional (ou **global** : cross-region) | Trafic non HTTP, haute performance |
-| **Application Gateway** | **L7** HTTP(S) | Regional | Routage URL/host, TLS, **WAF**, affinite de session |
-| **Azure Front Door** | **L7** HTTP(S) | **Global** | Acceleration, WAF, cache, bascule multi-regions, anycast |
-| **Traffic Manager** | **DNS** | Global | Routage DNS (priorite, pondere, performance, geographique, multivaleur) pour **tout protocole** |
+| **Azure Load Balancer** | L4 (TCP/UDP) | Régional (ou **global** : cross-region) | Trafic non HTTP, haute performance |
+| **Application Gateway** | **L7** HTTP(S) | Régional | Routage URL/host, TLS, **WAF**, affinité de session |
+| **Azure Front Door** | **L7** HTTP(S) | **Global** | Accélération, WAF, cache, bascule multi-régions, anycast |
+| **Traffic Manager** | **DNS** | Global | Routage DNS (priorité, pondéré, performance, géographique, multivaleur) pour **tout protocole** |
 
-Arbre de decision rapide :
+Arbre de décision rapide :
 ```
 HTTP(S) ?
  |- Oui -> Global ? -> Front Door     | Regional ? -> Application Gateway
@@ -387,25 +387,25 @@ HTTP(S) ?
 
 | Service | Type | Choisir quand |
 |---------|------|---------------|
-| **Virtual Machines** | IaaS | Controle total, logiciel legacy, lift-and-shift |
+| **Virtual Machines** | IaaS | Contrôle total, logiciel legacy, lift-and-shift |
 | **VM Scale Sets** | IaaS | Flotte de VM identiques avec autoscaling |
-| **App Service** | PaaS | **Applications web/API** : deploiement simple, slots, autoscale |
-| **Azure Functions** | FaaS | Code **evenementiel** court, facturation a l'execution (Consumption), **Premium** : pas de cold start + VNet, **Dedicated** |
-| **Container Apps** | Conteneurs serverless | Microservices, **sans gerer Kubernetes**, **scale to zero**, KEDA, Dapr |
-| **AKS** | Kubernetes manage | Besoin complet de Kubernetes, ecosysteme, controle fin |
-| **Container Instances (ACI)** | Conteneurs a la demande | Taches courtes, burst, tests simples |
+| **App Service** | PaaS | **Applications web/API** : déploiement simple, slots, autoscale |
+| **Azure Functions** | FaaS | Code **événementiel** court, facturation à l'exécution (Consumption), **Premium** : pas de cold start + VNet, **Dedicated** |
+| **Container Apps** | Conteneurs serverless | Microservices, **sans gérer Kubernetes**, **scale to zero**, KEDA, Dapr |
+| **AKS** | Kubernetes managé | Besoin complet de Kubernetes, écosystème, contrôle fin |
+| **Container Instances (ACI)** | Conteneurs à la demande | Tâches courtes, burst, tests simples |
 | **Azure Batch** | Calcul par lots | HPC, rendu, simulations |
 | **Azure Virtual Desktop** | VDI | Postes de travail/applications distants (multi-session) |
 | **Azure VMware Solution** | VMware natif | Migration VMware sans changement |
-| **Logic Apps** | Workflows low-code | Integration SaaS/B2B, connecteurs |
+| **Logic Apps** | Workflows low-code | Intégration SaaS/B2B, connecteurs |
 
-Regle : **PaaS/serverless d'abord** (moins d'exploitation) ; descendre vers IaaS seulement si une contrainte l'impose.
+Règle : **PaaS/serverless d'abord** (moins d'exploitation) ; descendre vers IaaS seulement si une contrainte l'impose.
 
-**App Service** : plans (Free -> Premium v3/Isolated v2), **deployment slots** (staging, swap sans interruption), autoscale, VNet integration, Private Endpoint, **ASE** (Environnement dedie isole).
+**App Service** : plans (Free -> Premium v3/Isolated v2), **deployment slots** (staging, swap sans interruption), autoscale, VNet integration, Private Endpoint, **ASE** (Environnement dédié isolé).
 
-**AKS** : node pools (systeme / utilisateur), autoscaler, Entra ID + RBAC, **Azure CNI** (IP de VNet pour les pods) vs **kubenet**, CNI Overlay, ingress (App Gateway for Containers / NGINX), Workload Identity, Azure Policy pour K8s, ACR pour les images.
+**AKS** : node pools (système / utilisateur), autoscaler, Entra ID + RBAC, **Azure CNI** (IP de VNet pour les pods) vs **kubenet**, CNI Overlay, ingress (App Gateway for Containers / NGINX), Workload Identity, Azure Policy pour K8s, ACR pour les images.
 
-### 5.2 Reseau Azure
+### 5.2 Réseau Azure
 
 **Conception d'adressage** : plages RFC 1918 **sans chevauchement** entre VNets et avec le on-prem.
 
@@ -425,70 +425,70 @@ Regle : **PaaS/serverless d'abord** (moins d'exploitation) ; descendre vers IaaS
    Trafic spoke-a-spoke et Internet force via Azure Firewall grace aux UDR (routes personnalisees)
 ```
 
-**Azure Virtual WAN** : hub manage Microsoft, **connectivite a grande echelle** (nombreux sites/branches, SD-WAN, VPN, ExpressRoute, transit automatique). Choisir quand il y a **beaucoup de branches** et que l'on veut moins d'administration.
+**Azure Virtual WAN** : hub managé Microsoft, **connectivité à grande échelle** (nombreux sites/branches, SD-WAN, VPN, ExpressRoute, transit automatique). Choisir quand il y a **beaucoup de branches** et que l'on veut moins d'administration.
 
-**Connectivite hybride** :
+**Connectivité hybride** :
 
 | Option | Description | Choisir quand |
 |--------|-------------|---------------|
-| **VPN Gateway site-a-site** | Tunnel IPsec sur Internet | Rapide, peu couteux, debit modere (jusqu'a ~10 Gb/s) |
-| **VPN point-a-site** | Utilisateurs distants | Teletravail |
-| **ExpressRoute** | **Connexion privee** via un fournisseur, hors Internet | Debit eleve, latence faible/previsible, conformite ; **peering prive** (VNet) et **Microsoft peering** (M365, PaaS public) |
-| **ExpressRoute + VPN** | VPN en secours de l'ER | **Resilience** |
+| **VPN Gateway site-à-site** | Tunnel IPsec sur Internet | Rapide, peu coûteux, débit modéré (jusqu'à ~10 Gb/s) |
+| **VPN point-à-site** | Utilisateurs distants | Télétravail |
+| **ExpressRoute** | **Connexion privée** via un fournisseur, hors Internet | Débit élevé, latence faible/prévisible, conformité ; **peering privé** (VNet) et **Microsoft peering** (M365, PaaS public) |
+| **ExpressRoute + VPN** | VPN en secours de l'ER | **Résilience** |
 | **ExpressRoute Global Reach** | Relier deux sites on-prem via le backbone Microsoft | |
-| **ExpressRoute Direct** | Port 10/100 Gb/s directement | Tres gros debits |
+| **ExpressRoute Direct** | Port 10/100 Gb/s directement | Très gros débits |
 
-**Connexions entre VNets** : **VNet peering** (faible latence, non transitif, global possible) ; **VNet-to-VNet via VPN** (si chiffrement necessaire) ; **hub + NVA/Firewall** pour le transit.
+**Connexions entre VNets** : **VNet peering** (faible latence, non transitif, global possible) ; **VNet-to-VNet via VPN** (si chiffrement nécessaire) ; **hub + NVA/Firewall** pour le transit.
 
-**Acces prive aux services PaaS** :
+**Accès privé aux services PaaS** :
 
 | | Service Endpoint | **Private Endpoint (Private Link)** |
 |---|------------------|-------------------------------------|
-| **Mecanisme** | Route optimisee vers le service via le backbone ; IP de destination = IP **publique** du service | Carte reseau avec une **IP privee** dans votre VNet |
-| **Acces depuis le on-prem** | Non | **Oui** (ER/VPN) |
-| **Desactiver l'acces public** | Pas completement | **Oui** |
-| **Protection exfiltration** | Limitee (niveau service) | Forte (ressource specifique) |
-| **DNS** | Pas de changement | **Zone DNS privee** requise (`privatelink.*`) |
-| **Cout** | Gratuit | Payant |
+| **Mécanisme** | Route optimisée vers le service via le backbone ; IP de destination = IP **publique** du service | Carte réseau avec une **IP privée** dans votre VNet |
+| **Accès depuis le on-prem** | Non | **Oui** (ER/VPN) |
+| **Désactiver l'accès public** | Pas complètement | **Oui** |
+| **Protection exfiltration** | Limitée (niveau service) | Forte (ressource spécifique) |
+| **DNS** | Pas de changement | **Zone DNS privée** requise (`privatelink.*`) |
+| **Coût** | Gratuit | Payant |
 
-Le plus securise = **Private Endpoint**.
+Le plus sécurisé = **Private Endpoint**.
 
-**Securite reseau** :
+**Sécurité réseau** :
 
-| Service | Role |
+| Service | Rôle |
 |---------|------|
-| **NSG** | Filtrage L3/L4 par sous-reseau ou NIC (stateful), **ASG** pour grouper les VM |
+| **NSG** | Filtrage L3/L4 par sous-réseau ou NIC (stateful), **ASG** pour grouper les VM |
 | **Azure Firewall** | Pare-feu manage L3-L7, FQDN/URL filtering, TLS inspection (Premium), threat intel, IDPS |
 | **WAF** | Protection web (OWASP) sur Application Gateway ou Front Door |
-| **DDoS Protection** | Protection DDoS **reseau** (IP publiques), SKU Network ou IP |
-| **Azure Bastion** | **RDP/SSH securises via TLS**, sans IP publique sur les VM |
+| **DDoS Protection** | Protection DDoS **réseau** (IP publiques), SKU Network ou IP |
+| **Azure Bastion** | **RDP/SSH sécurisés via TLS**, sans IP publique sur les VM |
 | **Just-in-Time VM access** | Ouverture temporaire des ports (Defender for Cloud) |
 | **Network Virtual Appliance** | Pare-feu tiers (Palo Alto, Fortinet...) |
-| **DNS Private Resolver** | Resolution DNS hybride (on-prem <-> Azure) |
-| **Azure DNS (public/prive)** | Zones DNS manages |
+| **DNS Private Resolver** | Résolution DNS hybride (on-prem <-> Azure) |
+| **Azure DNS (public/privé)** | Zones DNS managés |
 
 ### 5.3 Architecture d'applications
 
-**Messagerie et evenements** :
+**Messagerie et événements** :
 
-| Service | Modele | Choisir quand |
+| Service | Modèle | Choisir quand |
 |---------|--------|---------------|
-| **Service Bus** | Messages d'entreprise : files, **topics/abonnements**, **sessions (FIFO)**, **dead-letter**, transactions, doublons, TTL | **Messages critiques/ordonnees**, integration d'entreprise |
-| **Storage Queue** | File simple, tres economique, tres gros volumes | Decoupling basique, > 80 Go, sans fonctions avancees |
-| **Event Grid** | **Evenements reactifs** (publication-abonnement, push) | Notification "il s'est passe quelque chose" (ex. blob cree) |
-| **Event Hubs** | **Flux de telemetrie** a haut debit, rejouable, partitions | Ingestion massive de logs/IoT/analytique |
+| **Service Bus** | Messages d'entreprise : files, **topics/abonnements**, **sessions (FIFO)**, **dead-letter**, transactions, doublons, TTL | **Messages critiques/ordonnées**, intégration d'entreprise |
+| **Storage Queue** | File simple, très économique, très gros volumes | Decoupling basique, > 80 Go, sans fonctions avancées |
+| **Event Grid** | **Événements réactifs** (publication-abonnement, push) | Notification "il s'est passé quelque chose" (ex. blob créé) |
+| **Event Hubs** | **Flux de télémétrie** à haut débit, rejouable, partitions | Ingestion massive de logs/IoT/analytique |
 
-Mnemonique : **Service Bus** = commandes (ne pas perdre un message) ; **Event Grid** = reaction aux evenements ; **Event Hubs** = streaming/big data.
+Mnémonique : **Service Bus** = commandes (ne pas perdre un message) ; **Event Grid** = réaction aux événements ; **Event Hubs** = streaming/big data.
 
-| Service | Role |
+| Service | Rôle |
 |---------|------|
-| **API Management** | Passerelle d'API : auth (OAuth/JWT), **throttling**, cache, transformation, versioning, portail developpeur |
+| **API Management** | Passerelle d'API : auth (OAuth/JWT), **throttling**, cache, transformation, versioning, portail développeur |
 | **Logic Apps / Durable Functions** | Orchestration de workflows |
-| **Azure Cache for Redis** | Cache, sessions : reduit la charge de la base |
-| **Azure CDN / Front Door** | Contenu statique en peripherie |
-| **Azure SignalR / Web PubSub** | Temps reel |
+| **Azure Cache for Redis** | Cache, sessions : réduit la charge de la base |
+| **Azure CDN / Front Door** | Contenu statique en périphérie |
+| **Azure SignalR / Web PubSub** | Temps réel |
 
-**Patterns** : decouplage asynchrone, CQRS, event sourcing, **Cache-aside**, **Circuit breaker**, **Retry**, **Bulkhead**, **Queue-based load leveling**, **Strangler fig** (migration progressive), **Competing consumers**, Sidecar.
+**Patterns** : découplage asynchrone, CQRS, event sourcing, **Cache-aside**, **Circuit breaker**, **Retry**, **Bulkhead**, **Queue-based load leveling**, **Strangler fig** (migration progressive), **Competing consumers**, Sidecar.
 
 **Architectures** : N-tier, microservices, event-driven, Web-Queue-Worker, Big data, ML.
 
@@ -498,146 +498,146 @@ Cadre : **Cloud Adoption Framework** -> *Strategy -> Plan -> Ready -> Migrate/In
 
 **Les 5 R de la migration** :
 
-| Strategie | Description |
+| Stratégie | Description |
 |-----------|-------------|
-| **Rehost** (lift-and-shift) | Meme application sur des VM Azure : rapide, peu de changement |
+| **Rehost** (lift-and-shift) | Même application sur des VM Azure : rapide, peu de changement |
 | **Refactor / Repackage** | Modifications mineures vers du PaaS (ex. SQL Server -> SQL MI, app -> App Service) |
 | **Rearchitect** | Reconcevoir (monolithe -> microservices) |
-| **Rebuild** | Reecrire cloud-native |
+| **Rebuild** | Réécrire cloud-native |
 | **Replace** | Remplacer par du SaaS |
 
 Outils :
 
 | Besoin | Outil |
 |--------|-------|
-| Decouverte, evaluation, migration de serveurs/VM/bases/webapps | **Azure Migrate** |
-| Replication de VM | Azure Migrate : Server Migration (ou ASR) |
+| Découverte, évaluation, migration de serveurs/VM/bases/webapps | **Azure Migrate** |
+| Réplication de VM | Azure Migrate : Server Migration (ou ASR) |
 | Migration de bases (online/offline) | **Azure Database Migration Service** |
 | Migration d'applications web .NET/Java | **App Service Migration Assistant** |
 | Grands volumes hors ligne | **Azure Data Box** |
-| Estimation des couts | **Azure Pricing Calculator / TCO Calculator** |
-| Gerer on-prem/multi-cloud depuis Azure | **Azure Arc** |
+| Estimation des coûts | **Azure Pricing Calculator / TCO Calculator** |
+| Gérer on-prem/multi-cloud depuis Azure | **Azure Arc** |
 
 ### 5.5 Hybride et multi-cloud
 
 - **Azure Arc** : projette serveurs, clusters Kubernetes, bases (SQL MI, PostgreSQL) hors Azure dans Azure Resource Manager ; Policy, RBAC, Defender, Monitor applicables.
-- **Azure Stack HCI / Azure Local** : infrastructure hyperconvergee on-prem geree avec Azure.
-- **Azure Stack Hub** : cloud Azure complet on-prem (deconnecte).
-- **Azure Stack Edge** : materiel edge avec calcul/IA.
+- **Azure Stack HCI / Azure Local** : infrastructure hyperconvergée on-prem gérée avec Azure.
+- **Azure Stack Hub** : cloud Azure complet on-prem (déconnecté).
+- **Azure Stack Edge** : matériel edge avec calcul/IA.
 
 ### 5.6 Automatisation et DevOps
 
-- **IaC** : **Bicep** (recommande), ARM templates, Terraform ; **Template Specs**, **Deployment Stacks**.
+- **IaC** : **Bicep** (recommandé), ARM templates, Terraform ; **Template Specs**, **Deployment Stacks**.
 - **Azure DevOps / GitHub Actions** : CI/CD ; **Azure Automation** (runbooks, Update Manager), **Azure Policy Guest Configuration**.
 - **Deployment slots** et **Traffic Manager/Front Door** pour livraisons progressives.
 
 ---
 
-## 6. Well-Architected Framework et optimisation des couts
+## 6. Well-Architected Framework et optimisation des coûts
 
 ### Les 5 piliers Azure WAF
 
-| Pilier | Idee cle |
+| Pilier | Idée clé |
 |--------|----------|
-| **Fiabilite** | Resilience, HA, DR, tests de panne |
-| **Securite** | Confidentialite, integrite, disponibilite ; Zero Trust |
-| **Optimisation des couts** | Valeur maximale, supprimer le gaspillage |
-| **Excellence operationnelle** | Automatisation, observabilite, DevOps |
-| **Efficacite des performances** | Scalabilite, charge, optimisation |
+| **Fiabilité** | Résilience, HA, DR, tests de panne |
+| **Sécurité** | Confidentialité, intégrité, disponibilité ; Zero Trust |
+| **Optimisation des coûts** | Valeur maximale, supprimer le gaspillage |
+| **Excellence opérationnelle** | Automatisation, observabilité, DevOps |
+| **Efficacité des performances** | Scalabilité, charge, optimisation |
 
 Outils : **Azure Advisor** (recommandations sur les 5 piliers), **WAF Assessment**, **Azure Architecture Center**, **Defender for Cloud**.
 
-### Optimisation des couts
+### Optimisation des coûts
 
-| Levier | Detail |
+| Levier | Détail |
 |--------|--------|
-| **Reservations** (1 ou 3 ans) | Engagement sur une ressource precise, jusqu'a ~72 % d'economie |
-| **Savings Plan for Compute** | Engagement de depense horaire flexible (VM, App Service premium, Functions premium, conteneurs) |
-| **Spot VMs** | Capacite excedentaire, tres bon marche, eviction possible (batch, tolerant) |
-| **Azure Hybrid Benefit** | Reutiliser les licences Windows Server / SQL Server avec Software Assurance (jusqu'a ~40-85 %) |
-| **Dev/Test pricing** | Tarifs reduits pour les abonnements dev/test |
-| **Autoscale + arret programme** | Eteindre hors horaires (Automation, DevTest Labs) |
+| **Réservations** (1 ou 3 ans) | Engagement sur une ressource précise, jusqu'à ~72 % d'économie |
+| **Savings Plan for Compute** | Engagement de dépense horaire flexible (VM, App Service premium, Functions premium, conteneurs) |
+| **Spot VMs** | Capacité excédentaire, très bon marche, éviction possible (batch, tolérant) |
+| **Azure Hybrid Benefit** | Réutiliser les licences Windows Server / SQL Server avec Software Assurance (jusqu'à ~40-85 %) |
+| **Dev/Test pricing** | Tarifs réduits pour les abonnements dev/test |
+| **Autoscale + arrêt programmé** | Éteindre hors horaires (Automation, DevTest Labs) |
 | **Right-sizing** | Recommandations d'Advisor |
-| **Stockage** | Tiering (Cool/Cold/Archive), lifecycle, reservations de capacite |
+| **Stockage** | Tiering (Cool/Cold/Archive), lifecycle, réservations de capacité |
 | **Serverless** | Functions, Container Apps, SQL serverless, Cosmos serverless |
 | **Tags + budgets + alertes** | Responsabilisation (FinOps) |
 
 ---
 
-## 7. Tableaux de decision (aide-memoire)
+## 7. Tableaux de décision (aide-mémoire)
 
-### Identite et securite
+### Identité et sécurité
 | Exigence | Solution |
 |----------|----------|
-| Partenaires externes accedent a une app | Entra B2B |
+| Partenaires externes accèdent à une app | Entra B2B |
 | Clients grand public s'inscrivent (social login) | Entra External ID (B2C) |
-| Admins en acces juste-a-temps | PIM |
-| MFA hors reseau d'entreprise | Conditional Access |
-| App sur VM accede a Key Vault sans secret | Managed identity |
-| Cles HSM dedie mono-locataire | Managed HSM |
-| Revue periodique des acces | Access reviews |
-| Imposer regions et tags | Azure Policy (Deny / Modify) |
-| Empecher la suppression accidentelle | Resource lock |
-| Acces RDP/SSH sans IP publique | Azure Bastion |
-| Meme politique sur serveurs on-prem | Azure Arc + Policy |
+| Admins en accès juste-à-temps | PIM |
+| MFA hors réseau d'entreprise | Conditional Access |
+| App sur VM accède à Key Vault sans secret | Managed identity |
+| Clés HSM dédié mono-locataire | Managed HSM |
+| Revue périodique des accès | Access reviews |
+| Imposer régions et tags | Azure Policy (Deny / Modify) |
+| Empêcher la suppression accidentelle | Resource lock |
+| Accès RDP/SSH sans IP publique | Azure Bastion |
+| Même politique sur serveurs on-prem | Azure Arc + Policy |
 
-### Donnees
+### Données
 | Exigence | Solution |
 |----------|----------|
-| Migration SQL Server a changements minimaux | SQL Managed Instance |
+| Migration SQL Server à changements minimaux | SQL Managed Instance |
 | Charge SQL intermittente, pause auto | SQL Database serverless |
-| Beaucoup de petites bases, pics decales | Pool elastique |
+| Beaucoup de petites bases, pics décalés | Pool élastique |
 | BD > 4 To, croissance rapide, scaling | Hyperscale |
-| Ecritures locales dans plusieurs regions, < 10 ms | Cosmos DB multi-region writes |
-| Coherence "lire ce que j'ai ecrit" | Cosmos DB Session |
+| Écritures locales dans plusieurs régions, < 10 ms | Cosmos DB multi-region writes |
+| Cohérence "lire ce que j'ai écrit" | Cosmos DB Session |
 | Archiver 7 ans, non modifiable | Blob immutable (WORM) + Archive tier |
-| Survivre a une panne de zone ET lire la region secondaire | RA-GZRS |
-| 200 To a transferer, reseau lent | Azure Data Box |
-| Ingerer des millions d'evenements/s | Event Hubs |
+| Survivre à une panne de zone ET lire la région secondaire | RA-GZRS |
+| 200 To à transférer, réseau lent | Azure Data Box |
+| Ingérer des millions d'événements/s | Event Hubs |
 
-### Continuite
+### Continuité
 | Exigence | Solution |
 |----------|----------|
-| DR de VM d'une region a l'autre | Azure Site Recovery |
-| Survivre a la panne d'un datacenter | Availability Zones |
+| DR de VM d'une région à l'autre | Azure Site Recovery |
+| Survivre à la panne d'un datacenter | Availability Zones |
 | Ransomware sur les sauvegardes | Immutable vault + soft delete + Resource Guard |
 | Bascule HTTP globale avec WAF | Front Door |
 | Bascule DNS tout protocole | Traffic Manager |
-| LB L7 regional avec WAF | Application Gateway |
-| LB L4 regional | Load Balancer |
+| LB L7 régional avec WAF | Application Gateway |
+| LB L4 régional | Load Balancer |
 | Bascule BD en groupe | Auto-failover group |
 
 ### Infrastructure
 | Exigence | Solution |
 |----------|----------|
-| Microservices conteneurises sans Kubernetes, scale-to-zero | Container Apps |
+| Microservices conteneurisés sans Kubernetes, scale-to-zero | Container Apps |
 | Kubernetes complet | AKS |
 | App web simple, slots | App Service |
-| Code evenementiel court | Functions |
-| Messages ordonnes, fiables, topics | Service Bus |
-| Reaction a "blob cree" | Event Grid |
+| Code événementiel court | Functions |
+| Messages ordonnés, fiables, topics | Service Bus |
+| Réaction à "blob créé" | Event Grid |
 | Exposer des API avec quotas/throttling | API Management |
-| Acces prive depuis le on-prem a un PaaS | Private Endpoint |
-| Beaucoup de branches, transit manage | Virtual WAN |
-| Lien prive dedie vers Azure | ExpressRoute (+ VPN de secours) |
-| Hub centralise, filtrage spoke-a-spoke | Hub-and-spoke + Azure Firewall + UDR |
-| Evaluer/migrer des VM | Azure Migrate |
-| Reduire le cout d'une charge stable | Reservation / Savings Plan + Hybrid Benefit |
+| Accès privé depuis le on-prem à un PaaS | Private Endpoint |
+| Beaucoup de branches, transit managé | Virtual WAN |
+| Lien privé dédié vers Azure | ExpressRoute (+ VPN de secours) |
+| Hub centralisé, filtrage spoke-à-spoke | Hub-and-spoke + Azure Firewall + UDR |
+| Évaluer/migrer des VM | Azure Migrate |
+| Réduire le coût d'une charge stable | Réservation / Savings Plan + Hybrid Benefit |
 
 ---
 
 ## 8. Conseils pour l'examen
 
-1. **Lisez toutes les exigences** : une seule contrainte (ex. "sans modifier le code", "dans le meme pays", "cout minimal") elimine souvent 3 options.
-2. **PaaS > IaaS** a exigences egales (moins d'exploitation). IaaS seulement si acces OS/logiciel specifique.
-3. **Managed identity** quand il faut eviter les secrets.
-4. **Private Endpoint** est plus securise que Service Endpoint.
-5. **Front Door** = HTTP global ; **Traffic Manager** = DNS ; **App Gateway** = L7 regional ; **Load Balancer** = L4.
-6. **Zones = HA dans une region** ; **region jumelee/ASR = DR**.
+1. **Lisez toutes les exigences** : une seule contrainte (ex. "sans modifier le code", "dans le même pays", "coût minimal") élimine souvent 3 options.
+2. **PaaS > IaaS** à exigences égales (moins d'exploitation). IaaS seulement si accès OS/logiciel spécifique.
+3. **Managed identity** quand il faut éviter les secrets.
+4. **Private Endpoint** est plus sécurisé que Service Endpoint.
+5. **Front Door** = HTTP global ; **Traffic Manager** = DNS ; **App Gateway** = L7 régional ; **Load Balancer** = L4.
+6. **Zones = HA dans une région** ; **région jumelée/ASR = DR**.
 7. **SQL MI** = migration quasi sans changement ; **SQL DB** = nouvelle app ; **SQL sur VM** = besoin d'OS.
-8. **Service Bus / Event Grid / Event Hubs / Storage Queue** : memorisez la difference.
-9. **Policy** (ce qui est autorise) **vs RBAC** (qui peut agir).
-10. Etudes de cas : lisez d'abord **les questions**, puis parcourez le scenario pour retrouver les infos.
-11. Pour les calculs de SLA : serie = multiplication ; parallele = `1 - (1-A)(1-B)`.
+8. **Service Bus / Event Grid / Event Hubs / Storage Queue** : mémorisez la différence.
+9. **Policy** (ce qui est autorisé) **vs RBAC** (qui peut agir).
+10. Études de cas : lisez d'abord **les questions**, puis parcourez le scénario pour retrouver les infos.
+11. Pour les calculs de SLA : série = multiplication ; parallèle = `1 - (1-A)(1-B)`.
 12. Pratiquez avec le **Practice Assessment** gratuit de Microsoft Learn et l'**Exam Sandbox**.
-13. Les noms de produits evoluent (Azure AD -> Entra ID, B2C -> External ID, Blueprints -> Template Specs/Deployment Stacks) : revoyez les notes de mise a jour de l'examen.
+13. Les noms de produits évoluent (Azure AD -> Entra ID, B2C -> External ID, Blueprints -> Template Specs/Deployment Stacks) : revoyez les notes de mise à jour de l'examen.
