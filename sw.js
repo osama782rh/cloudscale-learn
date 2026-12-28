@@ -18,7 +18,7 @@
  *    barre latérale qui change est ainsi visible au rechargement suivant, et
  *    non deux visites plus tard.
  */
-const VERSION = "cloudscale-c742e62c";
+const VERSION = "cloudscale-e4acfffd";
 
 const FICHIERS = [
   "./",
