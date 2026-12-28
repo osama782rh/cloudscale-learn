@@ -1,12 +1,12 @@
 {
-  "name": "CloudScale Learn — plateforme cloud & DevOps",
+  "name": "CloudScale Learn",
   "short_name": "CloudScale",
-  "description": "Quiz, certifications Azure/AWS/Google Cloud/HashiCorp/Kubernetes, documentation et cours. Fonctionne hors ligne.",
+  "description": "Certifications cloud, quiz corrigés, cours, plans d'architecture et documentation. Fonctionne hors ligne.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0f17",
-  "theme_color": "#0b0f17",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
   "lang": "fr",
   "categories": ["education", "productivity"],
   "icons": [

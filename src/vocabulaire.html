@@ -5,12 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vocabulaire anglais — CloudScale Learn</title>
 <meta name="description" content="Glossaire anglais du cloud engineering et quiz français vers anglais à réponse tapée.">
-<meta name="theme-color" content="#0b0f17">
 <link rel="stylesheet" href="assets/page.css">
 <style>
-  .btn{border:1px solid var(--border);background:var(--surface2);color:var(--ink);font:inherit;font-weight:650;
-    font-size:14px;padding:.55rem 1.1rem;border-radius:10px;cursor:pointer}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .barre{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   .enonce{font-size:27px;font-weight:700;margin:14px 0 4px}
   .saisie{width:100%;margin-top:14px;background:var(--bg);color:var(--ink);border:1px solid var(--border);
@@ -19,7 +15,6 @@
   .meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--faint);
     font-variant-numeric:tabular-nums}
   #retour{margin:16px 0 0}
-  .note.ok{background:var(--ok-soft);border-color:var(--ok)}
   table.t td:first-child{font-weight:650}
   s{color:var(--faint)}
 </style>
@@ -28,13 +23,12 @@
 <main class="page" id="csl-main">
 
   <header class="ph">
-    <div class="eyebrow">Anglais technique</div>
-    <h1>Vocabulaire <span>cloud</span></h1>
-    <p>Le glossaire anglais / français, et un quiz à réponse tapée : l'énoncé est en français,
-       à toi de retrouver le terme anglais.</p>
+    <h1>Vocabulaire anglais</h1>
+    <p>Un quiz à réponse tapée, où l'énoncé est en français et le terme à retrouver en anglais,
+       et le glossaire complet.</p>
   </header>
 
-  <div class="chips" id="vues">
+  <div class="duo" id="vues">
     <button type="button" data-vue="quiz">Quiz français → anglais</button>
     <button type="button" data-vue="liste">Glossaire</button>
   </div>
@@ -46,8 +40,8 @@
       <p class="shd">L'article (a, an, the) et « to » sont facultatifs, les majuscules aussi.
          Entrée valide, puis Entrée passe à la question suivante.</p>
       <div class="barre">
-        <button type="button" class="btn primary" id="demarrer">Commencer</button>
-        <button type="button" class="btn" id="revoir">Revoir mes erreurs</button>
+        <button type="button" class="btn" id="demarrer">Commencer</button>
+        <button type="button" class="btn sec" id="revoir">Revoir mes erreurs</button>
       </div>
     </div>
 
@@ -60,9 +54,9 @@
                autocorrect="off" placeholder="Terme anglais" aria-label="Terme anglais">
         <div id="retour" aria-live="polite"></div>
         <div class="barre">
-          <button type="submit" class="btn primary" id="valider">Valider</button>
-          <button type="button" class="btn" id="passer">Je ne sais pas</button>
-          <button type="button" class="btn" id="quitter">Arrêter</button>
+          <button type="submit" class="btn" id="valider">Valider</button>
+          <button type="button" class="btn sec" id="passer">Je ne sais pas</button>
+          <button type="button" class="btn sec" id="quitter">Arrêter</button>
         </div>
       </form>
     </div>
@@ -78,7 +72,6 @@
     <div id="liste"></div>
   </section>
 
-  <footer class="pf"><a href="index.html">← Tableau de bord</a></footer>
 </main>
 
 <script>
@@ -194,8 +187,8 @@ function bilan() {
     ${rates.length ? `<div class="wrapx"><table class="t">${rates.map(x =>
       `<tr><td>${esc(enonce(x))}</td><td>${esc(x.rep.join(" / "))}</td></tr>`).join("")}</table></div>` : ""}
     <div class="barre">
-      ${rates.length ? `<button type="button" class="btn primary" id="refaire">Refaire ces ${rates.length}</button>` : ""}
-      <button type="button" class="btn" id="retourner">Nouveau quiz</button>
+      ${rates.length ? `<button type="button" class="btn" id="refaire">Refaire ces ${rates.length}</button>` : ""}
+      <button type="button" class="btn sec" id="retourner">Nouveau quiz</button>
     </div>`;
   montrer("bilan");
   if (rates.length) { const liste = rates; $("#refaire").onclick = () => lancer(liste); }
@@ -236,7 +229,7 @@ function dessiner() {
     tableau(titreCat("pieges"), ["Tu veux dire", "Faux", "Juste", "Note"],
       de("pieges").map(x => [esc(x.fr), x.faux ? `<s>${esc(x.faux)}</s>` : "—", esc(x.t), esc(x.ex || "")])) +
     tableau("Prononciation", ["Word", "How to say it"], sons.map(p => [esc(p[0]), esc(p[1])])) +
-    (q ? "" : `<div class="note info" style="margin-top:16px">${CONSEILS.map(esc).join("<br>")}</div>`);
+    (q ? "" : `<div class="note" style="margin-top:22px">${CONSEILS.map(esc).join("<br>")}</div>`);
   $("#nb").textContent = `${termes.length + sons.length} entrées`;
 }
 $("#filtre").oninput = dessiner;
@@ -247,11 +240,14 @@ function vue(nom) {
   $("#vue-liste").classList.toggle("hidden", nom !== "liste");
   document.querySelectorAll("#vues button").forEach(b => b.classList.toggle("on", b.dataset.vue === nom));
 }
-$("#vues").onclick = e => { const b = e.target.closest("button"); if (b) vue(b.dataset.vue); };
+/* Le glossaire a son adresse : vocabulaire.html#glossaire. */
+$("#vues").onclick = e => { const b = e.target.closest("button"); if (b) location.hash = b.dataset.vue === "liste" ? "glossaire" : "quiz"; };
+const vueDemandee = () => vue(location.hash === "#glossaire" ? "liste" : "quiz");
+addEventListener("hashchange", vueDemandee);
 
 reglages();
 dessiner();
-vue("quiz");
+vueDemandee();
 </script>
 </body>
 </html>

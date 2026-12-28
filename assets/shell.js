@@ -1,297 +1,319 @@
 /* ============================================================
-   CloudScale Learn — barre latérale de navigation partagée.
+   CloudScale Learn — la coquille partagée : barre latérale, fil
+   d'Ariane, liens « Voir aussi » et recherche.
    Injectée sur chaque page par build.js (voir tools/shell.js).
-   Le préfixe du site est lu dans data-csl-root sur la balise script.
-   Les compteurs viennent de assets/data.js (window.CSL_COUNTS).
+
+   Le contenu du menu vient de tools/navigation.js, écrit par le build
+   dans assets/data.js (CSL_NAV, CSL_LIENS, CSL_FAMILLE_DE).
+
+   Une page peut préciser le sujet affiché en fin de fil d'Ariane :
+     document.body.dataset.cslTitre = "Linux & Bash"
    ============================================================ */
 (function () {
   "use strict";
 
-  var S = document.currentScript || document.querySelector("script[data-csl-root]");
-  var ROOT = (S && S.getAttribute("data-csl-root")) || "./";
-  var N = window.CSL_COUNTS || {};
-  var n = function (k) { return N[k] != null ? N[k] : ""; };
+  var script = document.currentScript || document.querySelector("script[data-csl-root]");
+  var RACINE = new URL((script && script.getAttribute("data-csl-root")) || "./", location.href);
+  var INDEX_URL = script && script.getAttribute("data-csl-index");
+  var NAV = window.CSL_NAV || [], LIENS = window.CSL_LIENS || {}, FAMILLE_DE = window.CSL_FAMILLE_DE || {};
+  var RECENTS = "csl_recents_v1";
 
-  /* ---------- icônes ---------- */
-  var I = {
-    home: '<path d="M3 9.5 10 3l7 6.5V17a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/>',
-    list: '<path d="M3 5h14M3 10h14M3 15h9"/>',
-    pen:  '<path d="M3 15.5V17h1.5l9-9L12 6.5zM14.6 5.4l1-1a1 1 0 0 1 1.4 0l.6.6a1 1 0 0 1 0 1.4l-1 1z"/>',
-    grid: '<path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z"/>',
-    badge:'<path d="M10 2l2.2 1.6 2.7-.2.8 2.6 2.1 1.7-1.2 2.4.4 2.7-2.6.9L12.6 16 10 15l-2.6 1-1.8-2.3-2.6-.9.4-2.7L2.2 7.7 4.3 6l.8-2.6 2.7.2z"/>',
-    book: '<path d="M4 3h5a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM16 3h-5a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h5z"/>',
-    doc:  '<path d="M5 2h6l4 4v12H5zM11 2v4h4"/>',
-    link: '<path d="M8 11a3 3 0 0 0 4 0l3-3a3 3 0 0 0-4-4l-1 1M12 9a3 3 0 0 0-4 0l-3 3a3 3 0 0 0 4 4l1-1"/>',
-    cap:  '<path d="M10 3l8 4-8 4-8-4zM5 9.5V14c0 1.5 2.2 3 5 3s5-1.5 5-3V9.5"/>',
-    map:  '<path d="M3 5l5-2 4 2 5-2v12l-5 2-4-2-5 2z"/>',
-    note: '<path d="M4 3h9l3 3v11H4zM7 8h6M7 11h6M7 14h4"/>',
-    flask:'<path d="M8 3h4v4l4 8a1 1 0 0 1-1 1.5H5A1 1 0 0 1 4 15l4-8z"/>'
+  var ICONES = {
+    home: '<path d="M3 9.2 10 3.5l7 5.7V16a1 1 0 0 1-1 1h-3.8v-4.6H7.8V17H4a1 1 0 0 1-1-1z"/>',
+    badge: '<circle cx="10" cy="7.8" r="4.8"/><path d="m7.2 12-1.1 5 3.9-2 3.9 2-1.1-5"/>',
+    quiz: '<path d="M3.2 5.2 4.5 6.5 7 4M3.2 11l1.3 1.3L7 9.8M10 5.5h7M10 11.2h7M10 16.5h7M4 16.5h2"/>',
+    cap: '<path d="m10 4 8 3.8-8 3.8-8-3.8zM5.2 9.6V14c0 1.2 2.1 2.4 4.8 2.4s4.8-1.2 4.8-2.4V9.6"/>',
+    plan: '<rect x="7.2" y="3" width="5.6" height="4.2" rx="1"/><rect x="2.5" y="12.8" width="5.6" height="4.2" rx="1"/><rect x="11.9" y="12.8" width="5.6" height="4.2" rx="1"/><path d="M10 7.2V10M5.3 12.8V10h9.4v2.8"/>',
+    doc: '<path d="M5 3h6.2L15 6.8V17H5zM11 3v4h4M7.6 10.5h4.8M7.6 13.5h4.8"/>',
+    loupe: '<circle cx="8.8" cy="8.8" r="5.3"/><path d="m12.8 12.8 4 4"/>',
+    menu: '<path d="M3 5.5h14M3 10h14M3 14.5h14"/>',
+    croix: '<path d="m5 5 10 10M15 5 5 15"/>',
+    chevron: '<path d="m7.5 4.5 5.5 5.5-5.5 5.5"/>'
   };
   function ico(k) {
-    if (!I[k]) return "";
-    return '<span class="csl-ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" ' +
-           'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-           I[k] + "</svg></span>";
+    return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true">' + ICONES[k] + "</svg>";
   }
-
-  /* ---------- modèle de navigation ---------- */
-  var NAV = [
-    { items: [
-      { label: "Tableau de bord", href: "index.html", icon: "home" },
-      { label: "Plan de travail",  href: "cours.html#parcours", icon: "map" }
-    ]},
-
-    { title: "Quiz", items: [
-      { label: "Choix multiples",       href: "qcm.html",        icon: "list", count: "qcm" },
-      { label: "Réponses libres",       href: "quiz.html",       icon: "pen",  count: "libre" },
-      { label: "Révision par domaine",  href: "formations.html", icon: "grid", count: "domaines" },
-      { label: "Vocabulaire anglais", href: "vocabulaire.html", icon: "cap", count: "vocab" },
-      { label: "Carnet d'erreurs",      href: "trainer.html#/notebook", icon: "note" }
-    ]},
-
-    { title: "Quiz par fournisseur", groups: [
-      { label: "Microsoft Azure", color: "azure", items: [
-        { label: "AZ-900 · Fundamentals",        href: "certifs/az900/index.html", count: "az900" },
-        { label: "AZ-104 · Administrator",       href: "certifs/az104/index.html", count: "az104" },
-        { label: "AZ-204 · Developer",           href: "certifs/az204/index.html", count: "az204" },
-        { label: "AZ-305 · Solutions Architect", href: "certifs/az305/index.html", count: "az305" },
-        { label: "AZ-400 · DevOps Expert",       href: "certifs/az400/index.html", count: "az400" }
-      ]},
-      { label: "Amazon Web Services", color: "aws", items: [
-        { label: "CLF-C02 · Cloud Practitioner", href: "certifs/clf/index.html",        count: "clf" },
-        { label: "DOP-C02 · DevOps Pro",         href: "certifs/aws-devops/index.html", count: "aws-devops" }
-      ]},
-      { label: "Google Cloud", color: "gcp", items: [
-        { label: "PCDE · Cloud DevOps Engineer", href: "certifs/gcp-devops/index.html", count: "gcp-devops" }
-      ]},
-      { label: "HashiCorp", color: "hashi", items: [
-        { label: "Terraform Associate", href: "certifs/terraform/index.html", count: "terraform" },
-        { label: "Terraform avancé",    href: "trainer.html#/quiz/tf",        count: "tf" }
-      ]},
-      { label: "Microsoft Fabric & Power BI", color: "fabric", items: [
-        { label: "PL-300 · Power BI Data Analyst",     href: "certifs/pl300/index.html", count: "pl300" },
-        { label: "DP-600 · Fabric Analytics Engineer", href: "certifs/dp600/index.html", count: "dp600" }
-      ]},
-      { label: "Kubernetes / CNCF", color: "k8s", items: [
-        { label: "CKA · Administrator", href: "certifs/cka/index.html", count: "cka" }
-      ]},
-    ], after: { label: "Toutes les certifications", href: "certifications.html", icon: "badge" } },
-
-    { title: "Architecture", items: [
-      { label: "Landing zones",              href: "landing-zone.html", icon: "map" },
-      { label: "Plan Azure (hub-and-spoke)", href: "landing-zone.html#azure" },
-      { label: "Plan Google Cloud",          href: "landing-zone.html#gcp" },
-      { label: "Comparatif Azure ↔ GCP",     href: "landing-zone.html#comparaison" }
-    ]},
-
-    { title: "Documentation", items: [
-      { label: "Portail documentation", href: "documentation.html", icon: "link", count: "docs" },
-      { label: "Azure",                 href: "documentation.html#azure" },
-      { label: "AWS",                   href: "documentation.html#aws" },
-      { label: "Google Cloud",          href: "documentation.html#gcp" },
-      { label: "Terraform & IaC",       href: "documentation.html#iac" },
-      { label: "Kubernetes & conteneurs", href: "documentation.html#k8s" },
-      { label: "CI/CD & GitOps",        href: "documentation.html#cicd" },
-      { label: "Observabilité & SRE",   href: "documentation.html#sre" },
-      { label: "Linux, réseau, Git",    href: "documentation.html#socle" },
-      { label: "Sécurité & FinOps",     href: "documentation.html#securite" }
-    ]},
-
-    { title: "Cours", items: [
-      { label: "Bibliothèque de cours",   href: "cours.html", icon: "cap", count: "cours" },
-      { label: "Fiches d'étude",          href: "etude.html", icon: "book", count: "fiches" },
-      { label: "Cours de certification",  href: "cours.html#certification", icon: "doc" },
-      { label: "Labs pratiques",          href: "cours.html#labs", icon: "flask", count: "labs" },
-      { label: "Ressources externes",     href: "cours.html#externe", icon: "link" }
-    ]}
-  ];
-
-  /* ---------- résolution d'URL et page courante ---------- */
-  var BASE = new URL(ROOT, location.href);
-  function abs(h) { try { return new URL(h, BASE); } catch (e) { return null; } }
-
-  var here = { path: location.pathname.replace(/\/index\.html?$/, "/").replace(/-en\.html$/, ".html"), hash: location.hash };
-  function norm(p) { return p.replace(/\/index\.html?$/, "/"); }
-
-  /* Score d'un item : 3 = page + ancre, 2 = page sans ancre, 1 = même page, ancre autre */
-  function score(href) {
-    var u = abs(href);
-    if (!u) return 0;
-    if (norm(u.pathname) !== here.path) return 0;
-    if (!u.hash) return here.hash ? 1.5 : 2;
-    return u.hash === here.hash ? 3 : 1;
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
+  function lien(h) { return new URL(h, RACINE).href; }
 
-  /* ---------- rendu ---------- */
-  function lien(it, best) {
-    var a = document.createElement("a");
-    a.href = abs(it.href) ? abs(it.href).href : it.href;
-    a.innerHTML =
-      (it.icon ? ico(it.icon) : (it.dot ? '<span class="csl-dot"></span>' : "")) +
-      '<span class="csl-lbl">' + it.label + "</span>" +
-      (it.count && n(it.count) !== "" ? '<span class="csl-n">' + n(it.count) + "</span>" : "");
-    a.dataset.q = it.label.toLowerCase();
-    if (it.href === best) a.className = "on";
-    if (it.href === best) a.setAttribute("aria-current", "page");
-    return a;
+  /* ---------- où sommes-nous ? ---------- */
+  function page(p) { return p.replace(/\/index\.html?$/, "/").replace(/-en\.html$/, ".html"); }
+  function ancre(h) { try { return decodeURIComponent(h); } catch (e) { return h; } }
+
+  /* 0 : autre page. Plus le score est haut, plus l'adresse est précise. */
+  function score(motif) {
+    var u = new URL(motif, RACINE), ici = ancre(location.hash);
+    if (page(u.pathname) !== page(location.pathname)) return 0;
+    var h = ancre(u.hash);
+    if (h.indexOf("*") === -1) return h === ici ? 1000 : 0;
+    var bouts = h.split("*");
+    return ici.length > h.length - 1 && ici.startsWith(bouts[0]) && ici.endsWith(bouts[1]) ? 10 + h.length : 0;
   }
-
-  function build(root) {
-    /* meilleure correspondance globale */
-    var best = null, bestScore = 1;
-    function test(it) { var s = score(it.href); if (s > bestScore) { bestScore = s; best = it.href; } }
-    NAV.forEach(function (sec) {
-      (sec.items || []).forEach(test);
-      (sec.groups || []).forEach(function (g) { g.items.forEach(test); });
-      if (sec.after) test(sec.after);
-    });
-
-    NAV.forEach(function (sec) {
-      if (sec.title) {
-        var h = document.createElement("div");
-        h.className = "csl-sec";
-        h.textContent = sec.title;
-        root.appendChild(h);
-      }
-      (sec.items || []).forEach(function (it) { root.appendChild(lien(it, best)); });
-
-      (sec.groups || []).forEach(function (g) {
-        var actif = g.items.some(function (it) { return it.href === best; });
-        var d = document.createElement("details");
-        d.className = "csl-grp";
-        if (g.color) d.style.setProperty("--csl-c", "var(--csl-" + g.color + ")");
-        var ouvert = actif || memo("grp:" + g.label) !== "0";
-        if (ouvert) d.open = true;
-        var sum = document.createElement("summary");
-        sum.innerHTML = '<span class="csl-dot"></span><span class="csl-lbl">' + g.label + "</span>" +
-                        '<span class="csl-n">' + g.items.length + "</span>" +
-                        '<span class="csl-caret">▶</span>';
-        d.appendChild(sum);
-        var box = document.createElement("div");
-        box.className = "csl-grp-in";
-        g.items.forEach(function (it) { box.appendChild(lien(it, best)); });
-        d.appendChild(box);
-        d.addEventListener("toggle", function () { memo("grp:" + g.label, d.open ? "1" : "0"); });
-        root.appendChild(d);
+  function situer() {
+    var m = { score: 0 };
+    function essai(e, it, g) {
+      [it.href].concat(it.aussi || []).forEach(function (h) {
+        var s = score(h);
+        if (s > m.score) m = { score: s, espace: e, item: it === e ? null : it, groupe: g };
       });
-
-      if (sec.after) root.appendChild(lien(sec.after, best));
+    }
+    NAV.forEach(function (e) {
+      (e.items || []).forEach(function (it) { essai(e, it); });
+      (e.groupes || []).forEach(function (g) { g.items.forEach(function (it) { essai(e, it, g); }); });
+      essai(e, e);
     });
-
-    return best;
+    /* Ancre inconnue du menu : on retient l'espace, sinon l'entrée, dont c'est la page. */
+    function memePage(h) { return h.indexOf("#") === -1 && page(new URL(h, RACINE).pathname) === page(location.pathname); }
+    if (!m.espace) NAV.forEach(function (e) {
+      if (memePage(e.href)) m = { score: 1, espace: e };
+      (e.items || []).forEach(function (it) { if (!m.espace && memePage(it.href)) m = { score: 1, espace: e, item: it }; });
+    });
+    m.famille = m.item && m.item.famille;
+    Object.keys(FAMILLE_DE).forEach(function (h) { if (score(h)) m.famille = FAMILLE_DE[h]; });
+    m.sujet = document.body.dataset.cslTitre || "";
+    return m;
   }
 
-  function memo(k, v) {
-    try {
-      if (v === undefined) return localStorage.getItem("csl_nav_" + k);
-      localStorage.setItem("csl_nav_" + k, v);
-    } catch (e) {}
-    return null;
+  /* ---------- menu ---------- */
+  function entree(it, ici) {
+    return '<li><a href="' + esc(lien(it.href)) + '"' + (ici.item === it ? ' aria-current="page"' : "") + ">" +
+      (it.code ? "<b>" + esc(it.code) + "</b>" : "") + "<span>" + esc(it.label) + "</span></a></li>";
+  }
+  function menu(ici) {
+    return NAV.map(function (e) {
+      var sous = (e.items || []).map(function (it) { return entree(it, ici); }).join("") +
+        (e.groupes || []).map(function (g) {
+          return '<li data-fam="' + g.famille + '"><a class="csl-fam" href="' + esc(lien(g.href)) + '"><span class="csl-pt"></span>' +
+            esc(g.label) + "</a><ul>" + g.items.map(function (it) { return entree(it, ici); }).join("") + "</ul></li>";
+        }).join("");
+      var actif = ici.espace === e;
+      return "<li" + (actif ? ' class="csl-ici"' : "") + '><div class="csl-ligne"><a href="' + esc(lien(e.href)) + '"' +
+        (actif && !ici.item ? ' aria-current="page"' : "") + ">" + ico(e.icon) + "<span>" + esc(e.label) + "</span></a>" +
+        (sous ? '<button type="button" aria-expanded="' + actif + '" aria-controls="csl-' + e.id + '" aria-label="Contenu de ' +
+          esc(e.label) + '">' + ico("chevron") + "</button>" : "") + "</div>" +
+        (sous ? '<ul class="csl-sous" id="csl-' + e.id + '"' + (actif ? "" : " hidden") + ">" + sous + "</ul>" : "") + "</li>";
+    }).join("");
+  }
+
+  /* ---------- fil d'Ariane ---------- */
+  function fil(ici) {
+    if (!ici.espace || ici.espace.id === "accueil") return "";
+    var etapes = [NAV[0], ici.espace];
+    if (ici.groupe) etapes.push(ici.groupe);
+    if (ici.item) etapes.push({ label: ici.item.code || ici.item.label, href: ici.item.href });
+    if (ici.sujet && ici.item) etapes.push({ label: ici.sujet });
+    var adresse = location.href;
+    var lies = (LIENS[ici.famille] || []).filter(function (l) {
+      if (lien(l.href) === adresse || (ici.item && l.href === ici.item.href)) return false;
+      return !(ici.groupe && l.href === ici.groupe.href);        /* déjà dans le fil */
+    });
+    return '<nav aria-label="Fil d\'Ariane"><ol>' + etapes.map(function (x, i) {
+      var pt = x.famille ? '<span class="csl-pt" data-fam="' + x.famille + '"></span>' : "";
+      return "<li>" + pt + (i === etapes.length - 1
+        ? '<span aria-current="page">' + esc(x.label) + "</span>"
+        : '<a href="' + esc(lien(x.href)) + '">' + esc(x.label) + "</a>") + "</li>";
+    }).join("") + "</ol></nav>" +
+      (lies.length ? '<nav class="csl-lies" aria-label="Voir aussi"><span>Voir aussi</span><ul>' + lies.map(function (l) {
+        return '<li><a href="' + esc(lien(l.href)) + '">' + esc(l.label) + "</a></li>";
+      }).join("") + "</ul></nav>" : "");
+  }
+
+  /* ---------- pages récentes, reprises par l'accueil et la recherche ---------- */
+  function lireRecents() {
+    try { return JSON.parse(localStorage.getItem(RECENTS)) || []; } catch (e) { return []; }
+  }
+  function noter(ici) {
+    if (!ici.item) return;
+    var u = location.pathname.slice(RACINE.pathname.length) + location.hash;
+    var t = ici.item.code ? ici.item.code + " " + ici.item.label : ici.sujet || ici.item.label;
+    var liste = lireRecents().filter(function (r) { return r.u !== u && r.t !== t; });
+    liste.unshift({ u: u, t: t, e: ici.sujet && !ici.item.code ? ici.item.label : ici.espace.label });
+    try { localStorage.setItem(RECENTS, JSON.stringify(liste.slice(0, 6))); } catch (e) { /* stockage indisponible */ }
+  }
+
+  /* ---------- recherche ---------- */
+  function normaliser(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’']/g, " "); }
+  /* Poids par type : à pertinence égale, une page du site passe avant une définition. */
+  var POIDS = { "Page": 9, "Certification": 9, "Cours": 7, "Fiche": 7, "Plan": 6, "Lab": 5, "Quiz": 5,
+                "L'essentiel": 4, "Comparatif": 3, "Glossaire": 2, "Référence": 1 };
+  var donnees = null;
+  function charger(suite) {
+    if (donnees) return suite();
+    var s = document.createElement("script");
+    s.src = INDEX_URL;
+    s.onload = function () {
+      donnees = (window.CSL_RECHERCHE || []).map(function (e) {
+        return { type: e[0], t: e[1], d: e[2], u: e[3], nt: normaliser(e[1]), nd: normaliser(e[1] + " " + e[2] + " " + (e[4] || "") + " " + e[0]) };
+      });
+      suite();
+    };
+    s.onerror = function () { donnees = []; suite(); };
+    document.head.appendChild(s);
+  }
+  function chercher(q) {
+    var mots = normaliser(q).split(/\s+/).filter(Boolean), tout = mots.join(" ");
+    return donnees.map(function (e) {
+      var s = POIDS[e.type] || 0;
+      for (var i = 0; i < mots.length; i++) {
+        if (e.nd.indexOf(mots[i]) === -1) return null;
+        var p = e.nt.indexOf(mots[i]);
+        if (p === 0 || (p > 0 && /[^a-z0-9]/.test(e.nt[p - 1]))) s += 20; else if (p > 0) s += 8;
+      }
+      if (e.nt === tout) s += 40; else if (e.nt.indexOf(tout) === 0) s += 15;
+      return { e: e, s: s - e.nt.length / 40 };
+    }).filter(Boolean).sort(function (a, b) { return b.s - a.s; });
+  }
+
+  function creerRecherche() {
+    var d = document.createElement("dialog");
+    d.className = "csl-pal";
+    d.setAttribute("aria-label", "Rechercher dans le site");
+    d.innerHTML = '<div class="csl-pal-tete">' + ico("loupe") +
+      '<input type="search" role="combobox" aria-expanded="true" aria-controls="csl-res" aria-autocomplete="list" ' +
+      'aria-label="Rechercher" placeholder="Service, sujet, certification…" autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="csl-pal-x" aria-label="Fermer la recherche"><kbd>Échap</kbd></button></div>' +
+      '<ul id="csl-res" role="listbox" aria-label="Résultats"></ul><p role="status"></p>';
+    document.body.appendChild(d);
+    var champ = d.querySelector("input"), liste = d.querySelector("ul"), etat = d.querySelector("p"), choisi = 0;
+
+    function viser(i) {
+      var lis = liste.children;
+      if (!lis.length) return champ.removeAttribute("aria-activedescendant");
+      choisi = (i + lis.length) % lis.length;
+      [].forEach.call(lis, function (li, k) { li.setAttribute("aria-selected", k === choisi ? "true" : "false"); });
+      champ.setAttribute("aria-activedescendant", lis[choisi].id);
+      lis[choisi].scrollIntoView({ block: "nearest" });
+    }
+    function afficher() {
+      var q = champ.value.trim(), res;
+      if (q) {
+        var trouves = chercher(q);
+        res = trouves.slice(0, 40).map(function (r) { return r.e; });
+        etat.textContent = !trouves.length ? "Rien pour « " + q + " ». Essaie un nom de service ou un sigle."
+          : trouves.length > 40 ? "40 premiers résultats sur " + trouves.length
+          : trouves.length + (trouves.length > 1 ? " résultats" : " résultat");
+      } else {
+        res = lireRecents().map(function (r) { return { t: r.t, d: "", u: r.u, type: "Récent" }; })
+          .concat(NAV.map(function (e) { return { t: e.label, d: e.desc, u: e.href, type: "Espace" }; }));
+        etat.textContent = "Fiches, certifications, documentation, plans, glossaires et labs.";
+      }
+      liste.innerHTML = res.map(function (r, i) {
+        return '<li role="option" id="csl-r' + i + '"><a tabindex="-1" href="' + esc(/^https?:/.test(r.u) ? r.u : lien(r.u)) + '"' +
+          (/^https?:/.test(r.u) ? ' target="_blank" rel="noopener noreferrer"' : "") + "><b>" + esc(r.t) + "</b><i>" + esc(r.type) + "</i>" +
+          (r.d ? "<span>" + esc(r.d) + "</span>" : "") + "</a></li>";
+      }).join("");
+      liste.scrollTop = 0;
+      viser(0);
+    }
+    champ.addEventListener("input", afficher);
+    /* Les simulateurs écoutent le clavier sur le document : rien ne doit y remonter. */
+    d.addEventListener("keydown", function (e) {
+      e.stopPropagation();
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); viser(choisi + (e.key === "ArrowDown" ? 1 : -1)); }
+      if (e.key === "Enter" && e.target === champ) {
+        e.preventDefault();
+        var a = liste.children[choisi] && liste.children[choisi].querySelector("a");
+        if (a) a.click();
+      }
+    });
+    liste.addEventListener("mousemove", function (e) {
+      var li = e.target.closest("li");
+      if (li && li.getAttribute("aria-selected") !== "true") viser([].indexOf.call(liste.children, li));
+    });
+    d.addEventListener("click", function (e) {
+      if (e.target === d || e.target.closest(".csl-pal-x") || e.target.closest("li a")) d.close();
+    });
+    return function () {
+      if (d.open) return;
+      champ.value = "";
+      charger(function () { d.showModal(); afficher(); champ.focus(); });
+    };
   }
 
   /* ---------- montage ---------- */
-  var marque =
-    '<span class="csl-logo"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.7" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M5.5 15h8a3.2 3.2 0 0 0 .3-6.4A4.3 4.3 0 0 0 5.9 7.4 3.8 3.8 0 0 0 5.5 15z"/>' +
-    '<path d="M7.8 11.2l1.9 1.9 3.1-3.6"/></svg></span>' +
-    "CloudScale <em>Learn</em>";
-
   function monter() {
-    if (document.querySelector(".csl-side")) return;
-    document.documentElement.classList.add("csl-shell");
-    document.body.classList.add("csl-has-shell");
-
-    var frag = document.createElement("div");
-    frag.innerHTML =
+    var mac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+    var marque = '<a class="csl-brand" href="' + lien("index.html") + '"><img src="' + lien("icone.svg") +
+      '" alt="" width="30" height="30"><span>CloudScale <span>Learn</span></span></a>';
+    var f = document.createElement("div");
+    f.innerHTML =
       '<a class="csl-skip" href="#csl-main">Aller au contenu</a>' +
-      '<header class="csl-topbar">' +
-        '<button class="csl-burger" type="button" aria-label="Ouvrir la navigation" aria-expanded="false">' +
-          '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
-          '<path d="M3 5h14M3 10h14M3 15h14"/></svg></button>' +
-        '<a class="csl-brand" href="' + abs("index.html").href + '">' + marque + "</a>" +
-        '<span class="csl-here"></span>' +
-      "</header>" +
-      '<div class="csl-overlay" hidden></div>' +
-      '<nav class="csl-side" aria-label="Navigation du site">' +
-        '<div class="csl-side-head"><a class="csl-brand" href="' + abs("index.html").href + '">' + marque + "</a>" +
-          '<button class="csl-close" type="button" aria-label="Fermer la navigation">&times;</button></div>' +
-        '<div class="csl-search"><input type="search" placeholder="Filtrer le menu…" ' +
-          'aria-label="Filtrer la navigation" autocomplete="off"></div>' +
-        '<div class="csl-nav"></div>' +
-        '<div class="csl-foot"><span>CloudScale Learn</span>' +
-          '<span class="csl-ver">' + (window.CSL_VERSION || "") + "</span></div>" +
-      "</nav>";
+      '<header class="csl-topbar"><button type="button" data-ouvrir aria-label="Ouvrir le menu" aria-expanded="false">' + ico("menu") + "</button>" +
+        marque + '<button type="button" data-csl-chercher aria-label="Rechercher">' + ico("loupe") + "</button></header>" +
+      '<div class="csl-voile" hidden></div>' +
+      '<nav class="csl-side" aria-label="Navigation du site"><div class="csl-side-head">' + marque +
+        '<button type="button" class="csl-close" aria-label="Fermer le menu">' + ico("croix") + "</button></div>" +
+        '<button type="button" class="csl-find" data-csl-chercher>' + ico("loupe") + "Rechercher<kbd>" + (mac ? "⌘ K" : "Ctrl K") + "</kbd></button>" +
+        '<ul class="csl-nav"></ul><div class="csl-foot">Progression enregistrée dans ce navigateur.</div></nav>' +
+      '<div class="csl-fil"></div>';
+    while (f.lastChild) document.body.insertBefore(f.lastChild, document.body.firstChild);
 
-    while (frag.firstChild) document.body.insertBefore(frag.firstChild, document.body.firstChild);
+    var cote = document.querySelector(".csl-side"), voile = document.querySelector(".csl-voile"),
+        burger = document.querySelector("[data-ouvrir]"), nav = cote.querySelector(".csl-nav"),
+        bandeau = document.querySelector(".csl-fil");
 
-    var side    = document.querySelector(".csl-side");
-    var overlay = document.querySelector(".csl-overlay");
-    var navbox  = document.querySelector(".csl-nav");
-    var best    = build(navbox);
-
-    /* titre de la page courante dans la barre mobile */
-    var actif = navbox.querySelector("a.on .csl-lbl");
-    var here2 = document.querySelector(".csl-here");
-    if (here2) here2.textContent = actif ? actif.textContent : (document.title || "").split(/[—·|]/)[0].trim();
-
-    function ouvrir(o) {
-      side.classList.toggle("open", o);
-      overlay.classList.toggle("on", o);
-      overlay.hidden = !o;
-      var b = document.querySelector(".csl-burger");
-      if (b) b.setAttribute("aria-expanded", o ? "true" : "false");
-      if (o) { var inp = side.querySelector("input"); if (inp && window.innerWidth > 560) inp.focus(); }
+    function peindre() {
+      var ici = situer(), h = fil(ici);
+      nav.innerHTML = menu(ici);
+      bandeau.innerHTML = h;
+      bandeau.hidden = !h;
+      noter(ici);
+      document.querySelectorAll("nav.chips .on").forEach(function (c) {
+        c.parentNode.scrollLeft = c.offsetLeft - (c.parentNode.clientWidth - c.offsetWidth) / 2;
+      });
+      var actif = nav.querySelector("[aria-current]");
+      if (actif && actif.offsetTop + 40 > nav.scrollTop + nav.clientHeight) nav.scrollTop = actif.offsetTop - nav.clientHeight / 2;
     }
-    document.querySelector(".csl-burger").addEventListener("click", function () { ouvrir(!side.classList.contains("open")); });
-    document.querySelector(".csl-close").addEventListener("click", function () { ouvrir(false); });
-    overlay.addEventListener("click", function () { ouvrir(false); });
+    peindre();
+    addEventListener("hashchange", peindre);
+
+    nav.addEventListener("click", function (e) {
+      var b = e.target.closest("button[aria-controls]");
+      if (!b) return;
+      var ouvrir = b.getAttribute("aria-expanded") !== "true";
+      nav.querySelectorAll("button[aria-controls]").forEach(function (x) {
+        var o = x === b && ouvrir;
+        x.setAttribute("aria-expanded", o);
+        document.getElementById(x.getAttribute("aria-controls")).hidden = !o;
+      });
+    });
+
+    function tiroir(o) {
+      cote.classList.toggle("open", o);
+      voile.hidden = !o;
+      burger.setAttribute("aria-expanded", o);
+      if (o) cote.querySelector(".csl-close").focus(); else if (cote.contains(document.activeElement)) burger.focus();
+    }
+    burger.addEventListener("click", function () { tiroir(true); });
+    voile.addEventListener("click", function () { tiroir(false); });
+    cote.addEventListener("click", function (e) { if (e.target.closest(".csl-close, a")) tiroir(false); });
+
+    var recherche = null;
+    function ouvrirRecherche() { (recherche = recherche || creerRecherche())(); }
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("[data-csl-chercher]")) { tiroir(false); ouvrirRecherche(); }
+    });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && side.classList.contains("open")) ouvrir(false);
-    });
-    side.addEventListener("click", function (e) {
-      if (e.target.closest("a") && window.innerWidth < 1080) ouvrir(false);
-    });
-
-    /* filtre du menu */
-    var input = side.querySelector(".csl-search input");
-    input.addEventListener("input", function () {
-      var q = input.value.trim().toLowerCase();
-      var vus = 0;
-      navbox.querySelectorAll("a").forEach(function (a) {
-        var ok = !q || (a.dataset.q || "").indexOf(q) !== -1;
-        a.style.display = ok ? "" : "none";
-        if (ok) vus++;
-      });
-      navbox.querySelectorAll(".csl-grp").forEach(function (g) {
-        var reste = [].some.call(g.querySelectorAll("a"), function (a) { return a.style.display !== "none"; });
-        g.style.display = reste || !q ? "" : "none";
-        if (q && reste) g.open = true;
-      });
-      navbox.querySelectorAll(".csl-sec").forEach(function (s) { s.style.display = q ? "none" : ""; });
-      var vide = navbox.querySelector(".csl-empty");
-      if (!vide) { vide = document.createElement("div"); vide.className = "csl-empty"; vide.textContent = "Aucune entrée."; navbox.appendChild(vide); }
-      vide.style.display = vus ? "none" : "";
+      if (e.key === "Escape" && cote.classList.contains("open")) tiroir(false);
+      var saisie = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+      if ((e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !saisie)) {
+        e.preventDefault();
+        ouvrirRecherche();
+      }
     });
 
-    /* recalcul de l'élément actif au changement d'ancre (apps à routes #) */
-    window.addEventListener("hashchange", function () {
-      here.hash = location.hash;
-      navbox.innerHTML = "";
-      build(navbox);
-      var a2 = navbox.querySelector("a.on .csl-lbl");
-      if (here2) here2.textContent = a2 ? a2.textContent : here2.textContent;
-      input.dispatchEvent(new Event("input"));
+    /* Lien d'évitement : on déplace le focus sans toucher à l'ancre, qui sert d'adresse à plusieurs pages. */
+    document.querySelector(".csl-skip").addEventListener("click", function (e) {
+      var zone = document.querySelector("#csl-main, main, .wrap");
+      if (!zone) return;
+      e.preventDefault();
+      zone.tabIndex = -1;
+      zone.focus();
     });
-
-    /* cible du lien d'évitement */
-    if (!document.getElementById("csl-main")) {
-      var m = document.querySelector("main, .wrap, .layout");
-      if (m) m.id = m.id || "csl-main";
-    }
-    return best;
   }
 
-  if (document.body) monter();
-  else document.addEventListener("DOMContentLoaded", monter);
+  monter();
 })();

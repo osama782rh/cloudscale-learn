@@ -1,159 +1,148 @@
 /* ============================================================
-   CloudScale Learn — coquille applicative partagée
-   Variables préfixées --csl-* : la barre latérale garde le même
-   rendu sur toutes les pages, quelle que soit leur palette locale.
+   CloudScale Learn — la coquille partagée : barre latérale,
+   barre mobile, fil d'Ariane et recherche.
+   Les couleurs viennent de theme.css.
+
+   La classe csl-shell est posée sur <html> au build : la place de la
+   barre latérale est réservée avant l'exécution du script, donc le
+   contenu ne saute pas au chargement.
    ============================================================ */
-.csl-shell{
-  --csl-bg:#0b0f17;
-  --csl-surface:#121824;
-  --csl-surface2:#1a2230;
-  --csl-ink:#e4eaf4;
-  --csl-muted:#8996ae;
-  --csl-faint:#5f6c82;
-  --csl-accent:#6c8cff;
-  --csl-accent-ink:#ffffff;
-  --csl-accent-soft:#1a2440;
-  --csl-border:#232c3c;
-  --csl-azure:#4aa8ff;
-  --csl-aws:#f0a340;
-  --csl-gcp:#ff7a6b;
-  --csl-hashi:#b57cff;
-  --csl-k8s:#4ecdc4;
-  --csl-fabric:#4ad991;
-  --csl-ok:#3ecf8e;
-  --csl-shadow:0 18px 40px rgba(0,0,0,.45);
-  --csl-w:268px;
-  --csl-bar:54px;
-}
-@media (prefers-color-scheme: light){
-  .csl-shell:not([data-csl-theme="dark"]){
-    --csl-bg:#eef1f7;
-    --csl-surface:#ffffff;
-    --csl-surface2:#f1f4fa;
-    --csl-ink:#141b28;
-    --csl-muted:#56637a;
-    --csl-faint:#7e8899;
-    --csl-accent:#2b5fd9;
-    --csl-accent-soft:#e6edfc;
-    --csl-border:#dbe1ed;
-    --csl-azure:#0b66c2;
-    --csl-aws:#a86a00;
-    --csl-gcp:#c4382a;
-    --csl-hashi:#6f36bd;
-    --csl-k8s:#0d7c74;
-    --csl-fabric:#0b7a52;
-    --csl-ok:#1e7a46;
-    --csl-shadow:0 18px 40px rgba(20,27,40,.18);
-  }
-}
+.csl-shell{--csl-w:264px;--csl-bar:56px}
 
-/* ---------- Décalage du contenu de la page hôte ---------- */
-body.csl-has-shell{padding-top:var(--csl-bar,54px)}
+.csl-shell body{padding-top:var(--csl-bar)}
 @media (min-width:1080px){
-  body.csl-has-shell{padding-top:0;padding-left:268px}
+  .csl-shell body{padding-top:0;padding-left:var(--csl-w)}
+  .csl-shell body::before{content:"";position:fixed;inset:0 auto 0 0;width:var(--csl-w);
+    background:var(--surface);border-right:1px solid var(--border)}
 }
 
-/* ---------- Lien d'évitement ---------- */
-.csl-skip{position:fixed;top:-60px;left:10px;z-index:1000;background:var(--csl-accent);color:var(--csl-accent-ink);
-  padding:.6rem 1rem;border-radius:0 0 10px 10px;text-decoration:none;font:600 14px/1.2 inherit;transition:top .15s}
-.csl-skip:focus{top:0}
+/* Les pages stylent parfois les balises nues (nav, header, button, ul). On repart
+   d'une base neutre pour que la coquille soit identique partout. */
+.csl-side,.csl-side *,.csl-topbar,.csl-topbar *,.csl-fil,.csl-fil *,.csl-pal,.csl-pal *{box-sizing:border-box}
+.csl-side,.csl-topbar,.csl-fil,.csl-pal{font-family:var(--police);font-size:14px;line-height:1.45;color:var(--ink)}
+.csl-side ul,.csl-pal ul,.csl-fil ol,.csl-fil ul{list-style:none;margin:0;padding:0}
+.csl-side button,.csl-topbar button,.csl-pal button{margin:0;border:0;background:none;color:inherit;font:inherit;
+  cursor:pointer;filter:none}
+.csl-side svg,.csl-topbar svg,.csl-pal svg{display:block;width:18px;height:18px}
 
-/* ---------- Barre supérieure (mobile / tablette) ---------- */
-.csl-topbar{position:fixed;top:0;left:0;right:0;height:var(--csl-bar);z-index:60;display:flex;align-items:center;
-  gap:10px;padding:0 12px;background:color-mix(in srgb,var(--csl-bg) 94%,transparent);
-  backdrop-filter:blur(10px);border-bottom:1px solid var(--csl-border);
-  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--csl-ink)}
-@media (min-width:1080px){.csl-topbar{display:none}}
-.csl-burger{display:grid;place-items:center;width:38px;height:38px;flex:0 0 auto;border:1px solid var(--csl-border);
-  background:var(--csl-surface);color:var(--csl-ink);border-radius:10px;cursor:pointer;padding:0}
-.csl-burger svg{width:18px;height:18px}
-.csl-topbar .csl-here{font-size:14px;font-weight:650;color:var(--csl-muted);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csl-skip{position:fixed;top:-60px;left:12px;z-index:200;background:var(--accent-fill);color:#fff;
+  padding:10px 16px;border-radius:0 0 10px 10px;text-decoration:none;font:600 14px/1.2 var(--police)}
+.csl-skip:focus{top:0}
+main:focus,.wrap:focus{outline:0}
 
 /* ---------- Marque ---------- */
-.csl-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--csl-ink);
-  font-weight:750;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap}
-.csl-brand .csl-logo{flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
-  background:linear-gradient(145deg,#6c8cff,#38bdf8);box-shadow:0 2px 8px rgba(56,189,248,.3)}
-.csl-brand .csl-logo svg{width:17px;height:17px}
-.csl-brand em{font-style:normal;font-weight:500;color:var(--csl-muted)}
+.csl-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);
+  font-weight:700;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap}
+.csl-brand img{display:block;width:30px;height:30px;border-radius:8px;border:1px solid var(--border)}
+.csl-brand span span{font-weight:500;color:var(--muted)}
 
-/* ---------- Isolation ----------
-   Certaines pages hôtes stylent les balises nues `nav`, `header` ou `nav a`. Ces règles
-   atteignaient la barre latérale : un `flex-wrap:wrap` venu de trainer.html suffisait à
-   faire sortir les compteurs du menu par-dessus le contenu. On neutralise ici tout ce que
-   la coquille ne fixe pas elle-même. */
-.csl-side,.csl-side *,.csl-topbar,.csl-topbar *{box-sizing:border-box}
-.csl-side{flex:none;flex-wrap:nowrap;gap:0;order:0;align-self:auto;min-width:0;max-width:none;
-  height:auto;min-height:0;max-height:none;margin:0;padding:0;border:0;overflow:hidden}
-.csl-topbar{margin:0;flex-wrap:nowrap}
+/* ---------- Barre du haut (mobile et tablette) ---------- */
+.csl-topbar{position:fixed;inset:0 0 auto;height:var(--csl-bar);z-index:60;display:flex;align-items:center;
+  gap:12px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--border)}
+.csl-topbar .csl-brand{margin-right:auto}
+.csl-topbar button{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--muted)}
+.csl-topbar button:hover{background:var(--surface2);color:var(--ink)}
+@media (min-width:1080px){.csl-topbar{display:none}}
 
 /* ---------- Barre latérale ---------- */
-.csl-side{position:fixed;top:0;left:0;bottom:0;width:var(--csl-w);z-index:80;display:flex;flex-direction:column;
-  background:var(--csl-surface);border-right:1px solid var(--csl-border);
-  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
-  font-size:14px;line-height:1.5;color:var(--csl-ink);
-  transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--csl-shadow)}
-.csl-side.open{transform:none}
-@media (min-width:1080px){.csl-side{transform:none;box-shadow:none}}
-.csl-overlay{position:fixed;inset:0;z-index:70;background:rgba(5,8,14,.55);opacity:0;pointer-events:none;transition:opacity .22s}
-.csl-overlay.on{opacity:1;pointer-events:auto}
-@media (min-width:1080px){.csl-overlay{display:none}}
+.csl-side{position:fixed;inset:0 auto 0 0;width:min(var(--csl-w),86vw);z-index:80;display:flex;flex-direction:column;
+  background:var(--surface);border-right:1px solid var(--border);
+  transform:translateX(-101%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
+.csl-side.open{transform:none;visibility:visible;box-shadow:var(--ombre);transition:transform .2s ease}
+.csl-voile{position:fixed;inset:0;z-index:70;background:rgba(4,6,10,.65)}
+@media (min-width:1080px){
+  .csl-side{transform:none;visibility:visible;box-shadow:none}
+  .csl-voile,.csl-side .csl-close{display:none!important}
+}
 
-.csl-side-head{display:flex;align-items:center;gap:8px;padding:14px 16px 12px;border-bottom:1px solid var(--csl-border)}
-.csl-side-head .csl-close{margin-left:auto;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;
-  background:none;color:var(--csl-muted);border-radius:8px;cursor:pointer;font-size:19px;line-height:1}
-.csl-side-head .csl-close:hover{background:var(--csl-surface2);color:var(--csl-ink)}
-@media (min-width:1080px){.csl-side-head .csl-close{display:none}}
+.csl-side-head{display:flex;align-items:center;justify-content:space-between;padding:16px 12px 12px 18px}
+.csl-close{display:grid;place-items:center;width:40px;height:40px;border-radius:9px;color:var(--muted)}
+.csl-close:hover{background:var(--surface2);color:var(--ink)}
 
-.csl-search{padding:12px 14px 6px}
-.csl-search input{width:100%;background:var(--csl-bg);color:var(--csl-ink);border:1px solid var(--csl-border);
-  border-radius:9px;padding:.5rem .7rem;font:inherit;font-size:13.5px}
-.csl-search input::placeholder{color:var(--csl-faint)}
-.csl-search input:focus{outline:2px solid var(--csl-accent);outline-offset:1px;border-color:var(--csl-accent)}
+.csl-side .csl-find{display:flex;align-items:center;gap:10px;margin:0 14px 12px;padding:9px 11px;border-radius:9px;
+  background:var(--bg);border:1px solid var(--border);color:var(--faint);text-align:left}
+.csl-side .csl-find:hover{border-color:var(--border2);color:var(--muted)}
+.csl-find svg{width:16px;height:16px}
+.csl-find kbd,.csl-pal kbd{margin-left:auto;font:600 11px/1 var(--police);color:var(--muted);background:var(--surface2);
+  border:1px solid var(--border);border-radius:5px;padding:4px 6px}
 
-.csl-nav{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:6px 10px 14px;scrollbar-width:thin}
-.csl-nav::-webkit-scrollbar{width:8px}
-.csl-nav::-webkit-scrollbar-thumb{background:var(--csl-border);border-radius:4px}
+@media (hover:none){.csl-find kbd{display:none}}
 
-.csl-sec{margin:14px 0 2px;padding:0 8px;font-size:10.5px;font-weight:750;letter-spacing:.11em;
-  text-transform:uppercase;color:var(--csl-faint)}
-.csl-nav a{display:flex;align-items:center;gap:9px;padding:7px 9px;margin:1px 0;border:0;border-radius:9px;
-  color:var(--csl-muted);text-decoration:none;font-weight:550;transition:.12s}
-.csl-nav a:hover{background:var(--csl-surface2);color:var(--csl-ink)}
-.csl-nav a.on{background:var(--csl-accent-soft);color:var(--csl-accent);font-weight:700}
-.csl-nav a .csl-ico{flex:0 0 auto;width:17px;height:17px;display:grid;place-items:center;opacity:.9}
-.csl-nav a .csl-ico svg{width:16px;height:16px}
-.csl-nav a .csl-lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.csl-nav a .csl-n{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--csl-faint);
-  font-variant-numeric:tabular-nums;background:var(--csl-surface2);border-radius:20px;padding:1px 7px}
-.csl-nav a.on .csl-n{background:color-mix(in srgb,var(--csl-accent) 18%,transparent);color:var(--csl-accent)}
-.csl-nav a .csl-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--csl-c,var(--csl-faint))}
+.csl-side .csl-nav{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 10px 16px;scrollbar-width:thin}
+.csl-nav a{color:var(--muted);text-decoration:none;border:0}
 
-/* Groupes dépliables (fournisseurs) */
-.csl-grp{margin:2px 0}
-.csl-grp>summary{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:9px;cursor:pointer;
-  color:var(--csl-ink);font-weight:650;list-style:none;transition:.12s}
-.csl-grp>summary::-webkit-details-marker{display:none}
-.csl-grp>summary:hover{background:var(--csl-surface2)}
-.csl-grp>summary .csl-dot{width:8px;height:8px;border-radius:50%;background:var(--csl-c,var(--csl-accent));flex:0 0 auto}
-.csl-grp>summary .csl-lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.csl-grp>summary .csl-caret{flex:0 0 auto;color:var(--csl-faint);transition:transform .15s;font-size:10px}
-.csl-grp[open]>summary .csl-caret{transform:rotate(90deg)}
-.csl-grp>summary .csl-n{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--csl-faint);
-  font-variant-numeric:tabular-nums}
-.csl-grp .csl-grp-in{margin:1px 0 6px;padding-left:17px;border-left:1px solid var(--csl-border);margin-left:12px}
-.csl-grp .csl-grp-in a{font-size:13.3px;font-weight:550}
+/* Un espace : le lien ouvre la page, le chevron déplie sans quitter la page. */
+.csl-ligne{position:relative;display:flex;align-items:center;border-radius:9px}
+.csl-ligne>a{flex:1;display:flex;align-items:center;gap:11px;min-height:40px;padding:0 44px 0 9px;border-radius:9px;
+  font-weight:600;font-size:14.5px;color:var(--ink)}
+.csl-ligne>a svg{color:var(--faint);flex:none}
+.csl-ligne:hover>a{background:var(--surface2)}
+.csl-ligne>a[aria-current]{background:var(--accent-soft);color:var(--accent)}
+.csl-ici>.csl-ligne>a svg,.csl-ligne>a[aria-current] svg{color:var(--accent)}
+.csl-ligne>button{position:absolute;right:4px;display:grid;place-items:center;width:32px;height:32px;border-radius:7px;
+  color:var(--faint)}
+.csl-ligne>button:hover{background:var(--surface3);color:var(--ink)}
+.csl-ligne>button svg{width:14px;height:14px;transition:transform .15s}
+.csl-ligne>button[aria-expanded=true] svg{transform:rotate(90deg)}
 
-.csl-empty{padding:14px 10px;color:var(--csl-faint);font-size:13px}
+.csl-side ul.csl-sous{margin:2px 0 12px 17px;padding-left:12px;border-left:1px solid var(--border)}
+.csl-sous a{display:flex;align-items:baseline;gap:8px;padding:6px 9px;border-radius:7px;font-size:13.5px;font-weight:500}
+.csl-sous a:hover{background:var(--surface2);color:var(--ink)}
+.csl-sous a[aria-current]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.csl-sous b{flex:none;min-width:50px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+.csl-sous a[aria-current] b{color:inherit}
+.csl-sous .csl-fam{display:flex;align-items:center;gap:8px;margin-top:10px;padding:4px 9px;font-size:12.5px;font-weight:600;
+  color:var(--faint)}
+.csl-sous li:first-child>.csl-fam{margin-top:2px}
+.csl-pt{flex:none;width:8px;height:8px;border-radius:50%;background:var(--fam,var(--border2))}
 
-.csl-foot{border-top:1px solid var(--csl-border);padding:10px 14px;display:flex;align-items:center;gap:8px;
-  font-size:12px;color:var(--csl-faint)}
-.csl-foot button{border:1px solid var(--csl-border);background:var(--csl-bg);color:var(--csl-muted);
-  border-radius:8px;padding:.3rem .6rem;font:inherit;font-size:12px;cursor:pointer}
-.csl-foot button:hover{color:var(--csl-ink);border-color:var(--csl-accent)}
-.csl-foot .csl-ver{margin-left:auto;font-variant-numeric:tabular-nums}
+.csl-foot{padding:12px 18px;border-top:1px solid var(--border);font-size:12.5px;color:var(--faint)}
 
-@media print{.csl-side,.csl-topbar,.csl-overlay,.csl-skip{display:none}body.csl-has-shell{padding:0}}
+/* ---------- Fil d'Ariane et liens vers le même sujet ---------- */
+.csl-fil{display:flex;align-items:center;justify-content:space-between;gap:6px 24px;flex-wrap:wrap;
+  padding:12px 24px;border-bottom:1px solid var(--border);font-size:13.5px}
+.csl-fil[hidden]{display:none}
+.csl-fil ol,.csl-fil ul{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0}
+.csl-fil li{display:flex;align-items:center;color:var(--muted)}
+.csl-fil ol li+li::before{content:"/";margin:0 9px;color:var(--border2)}
+.csl-fil a{color:var(--muted);text-decoration:none}
+.csl-fil a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.csl-fil [aria-current]{color:var(--ink);font-weight:600}
+.csl-fil .csl-pt{margin-right:7px}
+.csl-lies{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
+.csl-lies>span{color:var(--faint)}
+.csl-lies ul{gap:4px 14px}
+.csl-lies a{color:var(--accent);font-weight:550}
+@media (max-width:700px){
+  .csl-fil{padding:10px 16px}
+  .csl-fil ol li:first-child,.csl-lies>span{display:none}
+  .csl-fil ol li:nth-child(2)::before{content:none}
+}
 
-@media (max-width:480px){.csl-topbar .csl-here{display:none}}
+/* ---------- Recherche ---------- */
+.csl-pal{width:min(680px,calc(100vw - 24px));max-width:none;max-height:min(620px,calc(100dvh - 24px));margin:min(11vh,96px) auto auto;
+  padding:0;border:1px solid var(--border2);border-radius:14px;background:var(--surface);box-shadow:var(--ombre);overflow:hidden}
+.csl-pal[open]{display:flex;flex-direction:column}
+.csl-pal::backdrop{background:rgba(4,6,10,.7)}
+.csl-pal-tete{display:flex;align-items:center;gap:12px;padding:0 10px 0 16px;border-bottom:1px solid var(--border);color:var(--faint)}
+.csl-pal-tete svg{flex:none}
+.csl-pal input{flex:1;min-width:0;width:auto;height:56px;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);
+  font:400 17px/1.3 var(--police);outline:0;-webkit-appearance:none;appearance:none}
+.csl-pal input::placeholder{color:var(--faint)}
+.csl-pal input::-webkit-search-cancel-button{display:none}
+.csl-pal .csl-pal-x{padding:8px;border-radius:7px}
+.csl-pal .csl-pal-x:hover kbd{color:var(--ink);border-color:var(--border2)}
+.csl-pal ul{flex:1;min-height:0;overflow-y:auto;padding:8px;scrollbar-width:thin}
+.csl-pal li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 16px;padding:9px 12px;border-radius:9px;
+  color:var(--ink);text-decoration:none}
+.csl-pal li a b{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csl-pal li a i{font-style:normal;font-size:12.5px;color:var(--faint)}
+.csl-pal li a span{grid-column:1/-1;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csl-pal li[aria-selected=true] a{background:var(--accent-soft)}
+.csl-pal li[aria-selected=true] a b{color:var(--accent)}
+.csl-pal p{margin:0;padding:11px 18px;border-top:1px solid var(--border);font-size:13px;color:var(--faint)}
+
+@media print{
+  .csl-side,.csl-topbar,.csl-voile,.csl-skip,.csl-fil,.csl-shell body::before{display:none}
+  .csl-shell body{padding:0}
+}

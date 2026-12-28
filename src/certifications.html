@@ -4,131 +4,89 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Certifications — CloudScale Learn</title>
-<meta name="description" content="Un simulateur d'examen par certification : Azure, AWS, Google Cloud, HashiCorp, Kubernetes.">
-<meta name="theme-color" content="#0b0f17">
+<meta name="description" content="Un simulateur d'examen par certification : Azure, AWS, Google Cloud, Microsoft Fabric, HashiCorp, Kubernetes.">
 <link rel="stylesheet" href="assets/page.css">
+<script src="assets/progression.js"></script>
 <style>
-  a.cert{display:flex;flex-direction:column;gap:9px;background:var(--surface);border:1px solid var(--border);
-    border-radius:var(--radius);padding:18px;text-decoration:none;color:inherit;transition:.15s;
-    border-top:3px solid var(--c,var(--accent))}
-  a.cert:hover{border-color:var(--c,var(--accent));transform:translateY(-2px)}
-  a.cert .haut{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  a.cert .code{font-size:11.5px;font-weight:800;letter-spacing:.05em;padding:.2rem .55rem;border-radius:6px;
-    background:var(--surface2);color:var(--c,var(--accent))}
-  a.cert .titre{font-weight:650;font-size:16px;line-height:1.3}
-  a.cert .desc{font-size:13.5px;color:var(--muted);flex:1}
-  a.cert .examen{font-size:12px;color:var(--faint)}
-  a.cert .aller{font-size:13.5px;font-weight:700;color:var(--c,var(--accent))}
-  .bilan{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0 0;font-size:13.5px;color:var(--muted)}
-  .bilan b{display:block;font-size:23px;color:var(--ink);font-variant-numeric:tabular-nums}
-  .vide{color:var(--faint);font-size:14px;padding:30px 0;text-align:center}
+  .cert{display:flex;flex-direction:column;gap:10px}
+  .cert header{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--faint)}
+  .cert h2{margin:0;font-size:17.5px;font-weight:650;line-height:1.35}
+  .cert h2 a{color:var(--ink);text-decoration:none} .cert h2 a:hover{color:var(--accent)}
+  .cert h2 b{font-weight:inherit;font-variant-numeric:tabular-nums}
+  .cert p{margin:0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+  .cert .etat{margin-top:auto;padding-top:4px;font-size:13.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .cert .actions{gap:8px}
+  .cours-lie{font-size:14px;margin-left:6px}
+  .conseils{margin:16px 0 0;padding-left:22px;max-width:76ch;color:var(--muted)}
+  .conseils li{margin:9px 0;padding-left:4px} .conseils b{color:var(--ink)}
 </style>
 </head>
 <body>
 <main class="page" id="csl-main">
 
   <header class="ph">
-    <div class="eyebrow">Certifications</div>
-    <h1>S'entraîner par <span>certification</span></h1>
-    <p>Un simulateur complet par examen, tous sur le même moteur : trois niveaux de difficulté, réponses à taper,
-       code à compléter, études de cas, examen blanc pondéré sur les vrais pourcentages, et répétition espacée.</p>
+    <h1>Certifications</h1>
+    <p>Un simulateur complet par examen : trois niveaux de difficulté, réponses à taper, examen blanc pondéré
+       sur les pourcentages officiels et répétition espacée. La CKA, toute en pratique, se travaille en commandes.</p>
   </header>
 
-  <div class="chips" id="menu"></div>
+  <nav class="chips" id="menu" aria-label="Filtrer par éditeur"></nav>
   <div class="grid gauto" id="grille"></div>
-  <p class="vide hidden" id="vide">Aucune certification dans cette catégorie.</p>
-  <div class="bilan" id="bilan"></div>
 
-  <h2 class="sh" id="labs">Examens blancs &amp; labs</h2>
-  <p class="shd">Chaque simulateur contient un examen blanc pondéré sur les pourcentages officiels, et la plupart
-     embarquent des labs guidés à faire sur un abonnement de test.</p>
-  <div class="wrapx"><table class="t" id="t-labs"></table></div>
-  <div class="note info" style="margin-top:14px">Les labs se terminent toujours par la suppression de ce qu'ils ont
-     créé (<code>az group delete</code> ou l'équivalent) : rien ne reste facturé. Les six
-     <a href="cours.html#labs">labs Terraform</a> fonctionnent même sans compte cloud.</div>
+  <h2 class="sh">Comparer les examens</h2>
+  <p class="shd">Le format annoncé par chaque éditeur. Vérifie-le sur le site officiel avant de réserver ta date.</p>
+  <div class="wrapx"><table class="t" id="t-examens"></table></div>
 
-  <div class="card" style="margin-top:26px">
-    <h3 style="margin:0 0 10px;font-size:15px;color:var(--accent)">Comment utiliser ces simulateurs</h3>
-    <ul style="margin:0;padding-left:20px;font-size:14.2px;color:var(--muted)">
-      <li style="margin:6px 0"><b style="color:var(--ink)">Au quotidien : Session Maîtrise.</b> Elle sort d'abord les questions déjà ancrées où l'on s'est retrompé — ces oublis coûtent plus cher qu'un simple trou de connaissance.</li>
-      <li style="margin:6px 0"><b style="color:var(--ink)">Niveau 1 → 2 → 3.</b> Vocabulaire, puis chiffres et valeurs par défaut, puis scénarios et diagnostics. Ne pas sauter le niveau 2 : c'est là que se joue la moitié de l'examen.</li>
-      <li style="margin:6px 0"><b style="color:var(--ink)">Examen blanc.</b> Il respecte les pourcentages officiels et groupe les études de cas en fin, comme le jour J.</li>
-      <li style="margin:6px 0">La progression est stockée dans le navigateur, séparément pour chaque certification — rester sur le même appareil.</li>
-    </ul>
-  </div>
-
-  <footer class="pf">
-    <a href="index.html">← Tableau de bord</a>
-    <a href="cours.html">Cours</a>
-    <a href="documentation.html">Documentation</a>
-  </footer>
+  <h2 class="sh" id="labs">Bien utiliser un simulateur</h2>
+  <ul class="conseils">
+    <li><b>Au quotidien, lance la Session Maîtrise.</b> Elle ressort d'abord les questions que tu savais et que tu viens de rater.</li>
+    <li><b>Monte les niveaux dans l'ordre :</b> le vocabulaire, puis les chiffres et valeurs par défaut, puis les scénarios. Ne saute pas le niveau 2.</li>
+    <li><b>Garde l'examen blanc pour la fin.</b> Il respecte les pourcentages officiels et place les études de cas en dernier, comme le jour J.</li>
+    <li><b>Fais les labs jusqu'à la suppression des ressources</b> (<code>az group delete</code> ou l'équivalent), pour ne rien payer.
+        Les trois premiers <a href="cours.html#labs">labs Terraform</a> se font sans compte cloud.</li>
+  </ul>
 </main>
 
 <script>
-const CERTIFS = window.CSL_CERTIFS || [];
+const CERTIFS = window.CSL_CERTIFS, FAMILLES = window.CSL_FAMILLES, P = window.CSL_PROGRES;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-const FAMILLES = [
-  { id: "tous",  label: "Toutes" },
-  { id: "azure", label: "Azure" },
-  { id: "aws",   label: "AWS" },
-  { id: "gcp",   label: "Google Cloud" },
-  { id: "fabric", label: "Fabric & Power BI" },
-  { id: "hashi", label: "HashiCorp" },
-  { id: "k8s",   label: "Kubernetes" }
-];
-let famille = "tous";
+const RANGES = FAMILLES.flatMap(f => CERTIFS.filter(c => c.famille === f.id));
+const nomFamille = id => FAMILLES.find(f => f.id === id).label;
 
 function carte(c) {
-  return `<a class="cert c-${esc(c.famille)}" href="${esc(c.url)}">
-    <div class="haut"><span class="code">${esc(c.code)}</span></div>
-    <div class="titre">${esc(c.titre)}</div>
-    <div class="desc">${esc(c.desc)}</div>
-    <div class="counts">
-      <div><b>${c.questions}</b>questions</div>
-      ${c.labs ? `<div><b>${c.labs}</b>labs</div>` : ""}
-      <div><b>${c.domaines}</b>domaines</div>
-    </div>
-    <div class="examen">${esc(c.examen)}</div>
-    <div class="aller">S'entraîner →</div>
-  </a>`;
+  const p = P.certif(c);
+  const contenu = [c.questions + " questions", c.labs ? c.labs + " labs" : "", c.domaines + " domaines"].filter(Boolean).join(", ");
+  return `<article class="card cert">
+    <header><span class="pt" data-fam="${c.famille}"></span>${esc(nomFamille(c.famille))}</header>
+    <h2><a href="${esc(c.url)}"><b>${esc(c.code)}</b> ${esc(c.titre)}</a></h2>
+    <p>${esc(c.desc)}</p>
+    <div class="etat">${p.vues ? `${p.vues} vue${p.vues > 1 ? "s" : ""} sur ${p.total}, ${p.acquises} ancrée${p.acquises > 1 ? "s" : ""}, ${p.aRevoir} à revoir` : contenu}</div>
+    ${p.vues ? `<div class="bar"><i style="width:${Math.max(Math.round(p.vues / p.total * 100), 2)}%"></i></div>` : ""}
+    <div class="actions"><a class="btn sec petit" href="${esc(c.url)}">${p.vues ? "Reprendre" : "S'entraîner"}</a>
+      ${c.cours ? `<a class="cours-lie" href="${esc(c.cours)}">Lire le cours</a>` : ""}</div>
+  </article>`;
 }
 
+/* L'éditeur choisi vit dans l'adresse : certifications.html#azure. */
 function rendre() {
-  const liste = CERTIFS.filter(c => famille === "tous" || c.famille === famille);
-
-  $("#grille").innerHTML = liste.map(carte).join("");
-  $("#vide").classList.toggle("hidden", liste.length > 0);
-
-  const q = liste.reduce((s, c) => s + (c.questions || 0), 0);
-  const l = liste.reduce((s, c) => s + (c.labs || 0), 0);
-  $("#bilan").innerHTML =
-    `<div><b>${liste.length}</b>certifications</div><div><b>${q}</b>questions</div><div><b>${l}</b>labs guidés</div>`;
+  const f = FAMILLES.some(x => x.id === location.hash.slice(1)) ? location.hash.slice(1) : "";
+  $("#menu").innerHTML = [{ id: "", court: "Toutes" }, ...FAMILLES].map(x => {
+    const n = CERTIFS.filter(c => !x.id || c.famille === x.id).length;
+    return `<a href="#${x.id || "toutes"}"${x.id === f ? ' class="on" aria-current="true"' : ""}>${
+      x.id ? `<span class="pt" data-fam="${x.id}"></span>` : ""}${esc(x.court)}<span class="n">${n}</span></a>`;
+  }).join("");
+  $("#grille").innerHTML = RANGES.filter(c => !f || c.famille === f).map(carte).join("");
 }
-
-$("#menu").innerHTML = FAMILLES.map(f => {
-  const n = f.id === "tous" ? CERTIFS.length : CERTIFS.filter(c => c.famille === f.id).length;
-  return n ? `<button data-f="${f.id}"${f.id === famille ? ' class="on"' : ""}>${f.label}<span class="n">${n}</span></button>` : "";
-}).join("");
-$("#menu").addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  famille = b.dataset.f;
-  [...$("#menu").children].forEach(x => x.classList.toggle("on", x === b));
-  rendre();
-});
-
-$("#t-labs").innerHTML =
-  "<thead><tr><th>Certification</th><th>Examen</th><th>Questions</th><th>Labs</th></tr></thead><tbody>" +
-  CERTIFS.map(c => `<tr>
-    <td><b>${esc(c.code)}</b><br><span style="color:var(--muted);font-size:13px">${esc(c.titre)}</span></td>
-    <td style="color:var(--muted);font-size:13px">${esc(c.examen)}</td>
-    <td style="font-variant-numeric:tabular-nums">${c.questions}</td>
-    <td>${c.labs ? c.labs : '<span style="color:var(--faint)">—</span>'}</td>
-  </tr>`).join("") + "</tbody>";
-
+addEventListener("hashchange", rendre);
 rendre();
+
+$("#t-examens").innerHTML =
+  "<thead><tr><th>Certification</th><th>Format et seuil</th><th>Questions ici</th><th>Labs</th></tr></thead><tbody>" +
+  RANGES.map(c => `<tr>
+    <td><a href="${esc(c.url)}"><b>${esc(c.code)}</b></a> ${esc(c.court)}</td>
+    <td>${esc(c.examen)}</td><td class="num">${c.questions}</td><td class="num">${c.labs || "Aucun"}</td>
+  </tr>`).join("") + "</tbody>";
 </script>
 </body>
 </html>

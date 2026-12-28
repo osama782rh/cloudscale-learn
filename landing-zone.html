@@ -1,62 +1,61 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="csl-shell">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Landing zones Azure et GCP — CloudScale Learn</title>
 <meta name="description" content="Trois plans interactifs de landing zone : Azure (ALZ, hub-and-spoke), Google Cloud (enterprise foundations blueprint, Shared VPC) et un plan comparatif Azure contre Google Cloud qui place chaque brique et son équivalent dans la même architecture. On filtre par couche OSI ou domaine, on suit les flux d'accès avec leurs ports, on bascule les libellés Azure, Google ou les deux. Tableaux de ports, adressage, DNS, policies, glossaires, table de correspondance des services (storage account et bucket, Container Apps et Cloud Run…).">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#0b0f17);--card:light-dark(#fff,#121824);--ink:light-dark(#141b28,#e4eaf4);--mut:light-dark(#56637a,#8996ae);--line:light-dark(#dbe1ed,#2b3548);--acc:#ff4f00;
---gov:light-dark(#2463d6,#6d9cf5);--idn:light-dark(#6f3fd6,#a98af0);--net:light-dark(#08857b,#3cc4b6);--sec:light-dark(#cc2338,#f0687a);--mon:light-dark(#b86b00,#f0a640);--ops:light-dark(#46505e,#9aa5b4);--onp:light-dark(#7d5c3f,#c7a283);--inet:light-dark(#1d2430,#8f9bb0);--sub:light-dark(#b38f00,#e6c440);--paas:light-dark(#137fa6,#4cbbe0);--az:light-dark(#0b63c4,#62aef5);--gc:light-dark(#137333,#5bc27a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Couleurs propres aux plans : une par domaine, et une pour le flux suivi. Le reste vient de theme.css. */
+:root{--flux:#ff7a3d;--gov:#7ea6f7;--idn:#a98af0;--net:#3cc4b6;--sec:#f0687a;--mon:#f0a640;--ops:#9aa5b4;--onp:#c7a283;--inet:#8f9bb0;--sub:#e6c440;--paas:#4cbbe0}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:600;line-height:1.1;margin:0}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:18px}
-code,.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.92em}
-pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:66px}@media(min-width:900px){html{scroll-padding-top:126px}}@media(min-width:1080px){html{scroll-padding-top:72px}}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--police);overflow-x:clip}
+h1,h2,h3{font-weight:650;line-height:1.25;margin:0}h2{font-size:24px;letter-spacing:-.015em}h3{font-size:18px}
+code,.mono{font-family:var(--mono);font-size:.92em}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:68px}@media(min-width:900px){html{scroll-padding-top:128px}}@media(min-width:1080px){html{scroll-padding-top:72px}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}@media(max-width:700px){.wrap{padding:0 16px}}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mut);font-size:13px}
-button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-
 <!--CSL:HEAD-->
-<link rel="stylesheet" href="assets/shell.css">
+<meta name="theme-color" content="#12161f">
+<link rel="stylesheet" href="assets/theme.css?v=fdfe3e5c">
+<link rel="stylesheet" href="assets/shell.css?v=f0c70d25">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg">
-<script src="assets/data.js"></script>
+<script src="assets/data.js?v=0a2db56a"></script>
 <!--/CSL:HEAD-->
 </head>
 <body>
-<style>.embed .top{display:none}.embed .nav a.tab,.embed .nav .sepv{display:none}.lang{margin-left:auto;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;background:var(--bg)}.lang:hover{border-color:var(--acc)}.tabs{align-items:center}</style>
 <style>
-.top{background:var(--card);border-bottom:1px solid var(--line)}
-.top .wrap{padding-block:28px 22px;display:grid;gap:14px}
-.top h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05}
-.top p{margin:0;max-width:72ch;color:var(--mut)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tab{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600}
-.tab i{width:12px;height:12px;border-radius:3px}
-.tab[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;align-items:center}
-.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
-.nav a:hover{border-color:var(--acc)}
+.top .wrap{padding-block:32px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:start}
+.top h1{font-size:32px;line-height:1.15;letter-spacing:-.022em;text-wrap:balance}
+.top p{grid-column:1/-1;margin:0;max-width:74ch;color:var(--mut)}
+.lang{font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 13px;text-decoration:none;background:var(--card)}
+.lang:hover{border-color:var(--border2);color:var(--acc)}
+@media(max-width:700px){.top .wrap{padding-block:22px 18px}.top h1{font-size:26px}}
+/* Une vue ouverte par son ancre s'affiche depuis le titre de la page. */
+.view{scroll-margin-top:1000px}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;align-items:center;margin:0 -11px}
+.nav a{flex:none;color:var(--mut);text-decoration:none;font-size:14px;padding:6px 11px;border-radius:8px}
+.nav a:hover{background:var(--surface2);color:var(--ink)}
 .nav b{flex:none;font-size:14px;padding-right:4px}
-.nav a.tab{min-height:0;padding:7px 12px;border-radius:999px;font-weight:600}.nav a.tab[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav a.tab{font-weight:620;color:var(--ink)}.nav a.tab[aria-current=page]{background:var(--accent-soft);color:var(--acc)}
 .nav .sepv{width:1px;height:26px;background:var(--line);flex:none;margin:0 4px}
-@media(min-width:900px){.nav-bar{position:sticky;top:54px;z-index:20;background:var(--card);border-bottom:1px solid var(--line)}}
+@media(min-width:900px){.nav-bar{position:sticky;top:56px;z-index:20}}
 @media(min-width:1080px){.nav-bar{top:0}}
+.nav-bar{background:var(--bg);border-block:1px solid var(--line)}
 .nav-bar .wrap{padding-block:8px}
 .planS{padding:22px 0 10px}.planS .wrap{max-width:1720px}
-.vt{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+.vt{margin-bottom:6px}
 .vlead{color:var(--mut);max-width:80ch;margin:0 0 14px}
 </style>
 <header class="top"><div class="wrap">
 <h1>Landing zone Azure et Google Cloud : les plans complets</h1>
+<a class="lang" href="landing-zone-en.html" hreflang="en" lang="en" data-keephash>English</a>
 <p>Trois plans : la landing zone <b>Azure</b> (ALZ, hub-and-spoke), la fondation <b>Google Cloud</b> (enterprise foundations blueprint, Shared VPC), et un plan <b>Azure ↔ GCP</b> qui place chaque brique et son équivalent au même endroit de l'architecture. Sur chaque plan : filtres par couche OSI ou domaine, flux d'accès numérotés avec leurs ports, détail au survol ou au toucher.</p>
-<nav class="tabs" aria-label="Plans"><a class="tab" href="#azure"><i style="background:var(--az)"></i>Azure</a><a class="tab" href="#gcp"><i style="background:var(--gc)"></i>Google Cloud</a><a class="tab" href="#comparaison"><i style="background:linear-gradient(90deg,var(--az) 50%,var(--gc) 50%)"></i>Azure ↔ GCP</a><a class="lang" href="landing-zone-en.html" hreflang="en" lang="en" data-keephash>English</a></nav>
 </div></header>
 <main id="csl-main">
 <div class="view" id="azure"><div class="nav-bar"><div class="wrap"><nav class="nav" aria-label="Sections Azure"><a class="tab" href="#azure">Azure</a><a class="tab" href="#gcp">Google Cloud</a><a class="tab" href="#comparaison">Azure ↔ GCP</a><span class="sepv"></span><a href="#plan">Plan</a><a href="#osi">Couches OSI</a><a href="#cloud">Niveaux cloud</a><a href="#flux">Flux pas à pas</a><a href="#ports">Ports</a><a href="#adressage">Adressage &amp; filtrage</a><a href="#dns">DNS &amp; Private Link</a><a href="#gouv">Policies &amp; RBAC</a><a href="#glossaire">Glossaire</a></nav></div></div><style>
@@ -66,7 +65,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .row>span{font-size:13px;color:var(--mut);width:92px;flex:none}
 .chip{min-height:36px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;display:inline-flex;align-items:center;gap:7px}
 .chip i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
-.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:light-dark(#fff3ec,#2a1d16)}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--accent-soft)}
 .chip b{font-weight:600}
 #plan .wrap{max-width:1720px}
 .frame{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding-top:58px;aspect-ratio:1800/1790;touch-action:none}
@@ -76,13 +75,13 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .zoom{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:3}
 .zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
 .zoom button.w{width:auto;padding:0 12px;font-size:14px}
-.card{position:absolute;left:10px;bottom:10px;z-index:4;width:min(430px,calc(100% - 20px));max-height:62%;overflow:auto;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:14px 16px;box-shadow:0 8px 30px light-dark(#0002,#0008);font-size:14px}
+.card{position:absolute;left:10px;bottom:10px;z-index:4;width:min(430px,calc(100% - 20px));max-height:62%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--ombre);font-size:14px}
 .card[hidden]{display:none}
 .card h3{font-size:17px;margin-bottom:6px;padding-right:40px}
 .card .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;font-size:20px}
 .card ol{margin:6px 0 0;padding-left:20px}.card li{margin:4px 0}
 .card .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin:2px 4px 2px 0;color:var(--mut)}
-.port{font-family:"Geist Mono",monospace;font-size:12px;background:light-dark(#fff1e8,#33200f);color:light-dark(#9a3000,#ffb48a);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.port{font-family:var(--mono);font-size:12px;background:var(--surface3);color:var(--ink);padding:1px 6px;border-radius:5px;white-space:nowrap}
 .hint{font-size:13px;color:var(--mut);margin:8px 2px 0}
 </style>
 <section class="planS" id="plan"><div class="wrap"><h2 class="vt">Azure : landing zone ALZ en hub-and-spoke</h2><p class="vlead">En haut, le <b>plan de contrôle</b> (contrat, Entra ID, management groups, IaC) ; en bas, le <b>plan de données</b> : hub Connectivity avec Azure Firewall, spokes Corp et Online peerés, Management, Security, Identity, on-prem, Internet. Région France Central.</p>
@@ -112,7 +111,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .osi{display:grid;gap:8px}
 .ol{display:grid;grid-template-columns:86px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .ol>b{display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:18px;line-height:1.15;padding:8px}
-.ol>b small{display:block;font-weight:500;font-size:12px;opacity:.9}
+.ol>b small{display:block;font-weight:500;font-size:12px}
 .ol .in{padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 18px;font-size:14px}
 .ol .in p{margin:0}.ol .in .lb{display:block;font-style:normal;font-size:12px;color:var(--mut);font-weight:500}
 .who{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
@@ -126,7 +125,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .lvl>div{padding:10px 12px;font-size:14px}
 .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
 .flow h3{display:flex;gap:10px;align-items:center}
-.flow .n{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.flow .n{width:30px;height:30px;border-radius:50%;background:var(--flux);color:#1d0b02;display:grid;place-items:center;font-size:15px;flex:none}
 .flow ol{margin:10px 0 0;padding-left:22px;font-size:15px}.flow li{margin:5px 0}
 .flow button{margin-top:8px}
 .srch{width:100%;max-width:420px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:12px}
@@ -148,7 +147,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 <div><i class="sw" style="border-color:var(--mon)"></i>Supervision : logs, alertes, patchs</div>
 <div><i class="sw" style="border-color:var(--ops)"></i>DevOps : Git, pipelines, état Terraform</div>
 <div><i class="sw" style="border-color:var(--onp)"></i>On-premises · <i class="sw" style="border-color:var(--inet)"></i>Internet</div>
-<div><i class="sw" style="border-color:var(--sub);background:light-dark(#fff6cc,#3a3210)"></i>Souscription (clé jaune)</div>
+<div><i class="sw" style="border-color:var(--sub);background:#3a3210"></i>Souscription (clé jaune)</div>
 <div><i class="sw" style="border-color:var(--paas)"></i>Service PaaS</div>
 </div>
 <div class="lg"><h3>Traits</h3>
@@ -158,12 +157,12 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 <div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="2 3"/></svg>Héritage MG (Policy + RBAC)</div>
 <div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--mon)" stroke-width="2" stroke-dasharray="5 3"/></svg>Logs et télémétrie</div>
 <div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--ink)" stroke-width="2"/></svg>Flux réseau (sens de la flèche)</div>
-<div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="#ff4f00" stroke-width="3.5"/></svg>Flux sélectionné</div>
+<div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" style="stroke:var(--flux)" stroke-width="3.5"/></svg>Flux sélectionné</div>
 </div>
 <div class="lg"><h3>Repères</h3>
 <div><span class="port">TCP 443</span>Protocole et port</div>
 <div><svg width="26" height="20" viewBox="0 0 26 20"><rect x="1" y="1" width="24" height="18" rx="4" fill="none" stroke="var(--net)" stroke-dasharray="4 3"/></svg>Sous-réseau (subnet)</div>
-<div><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#ff4f00"/><text x="11" y="15" text-anchor="middle" font-size="12" fill="#fff" font-family="Geist">2</text></svg>Étape n° d'un flux</div>
+<div><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" style="fill:var(--flux)"/><text x="11" y="15" text-anchor="middle" font-size="12" fill="#1d0b02">2</text></svg>Étape n° d'un flux</div>
 <div><span class="who">L3</span>Couche OSI où agit le service</div>
 <div><b style="color:var(--gov)">A … I</b>&nbsp;Repère de bloc, comme le schéma CAF</div>
 <div><span><b>Aucune VM n'a d'IP publique.</b> Seuls Front Door, App Gateway, Firewall, Bastion et les passerelles VPN en exposent une.</span></div>
@@ -249,7 +248,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 <div><i class="sw" style="border-color:var(--mon)"></i>Supervision : logs, alertes, patchs</div>
 <div><i class="sw" style="border-color:var(--ops)"></i>DevOps : Git, pipelines, état Terraform</div>
 <div><i class="sw" style="border-color:var(--onp)"></i>On-premises · <i class="sw" style="border-color:var(--inet)"></i>Internet</div>
-<div><i class="sw" style="border-color:var(--sub);background:light-dark(#fff6cc,#3a3210)"></i>Projet (clé jaune)</div>
+<div><i class="sw" style="border-color:var(--sub);background:#3a3210"></i>Projet (clé jaune)</div>
 <div><i class="sw" style="border-color:var(--paas)"></i>Service PaaS</div>
 </div>
 <div class="lg"><h3>Traits</h3>
@@ -259,12 +258,12 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 <div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--mut)" stroke-width="1.6" stroke-dasharray="2 3"/></svg>Héritage org → dossiers (IAM + org policies)</div>
 <div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--mon)" stroke-width="2" stroke-dasharray="5 3"/></svg>Logs et télémétrie</div>
 <div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--ink)" stroke-width="2"/></svg>Flux réseau (sens de la flèche)</div>
-<div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="#ff4f00" stroke-width="3.5"/></svg>Flux sélectionné</div>
+<div><svg class="ln" viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" style="stroke:var(--flux)" stroke-width="3.5"/></svg>Flux sélectionné</div>
 </div>
 <div class="lg"><h3>Repères</h3>
 <div><span class="port">TCP 443</span>Protocole et port</div>
 <div><svg width="26" height="20" viewBox="0 0 26 20"><rect x="1" y="1" width="24" height="18" rx="4" fill="none" stroke="var(--net)" stroke-dasharray="4 3"/></svg>Sous-réseau (subnet)</div>
-<div><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#ff4f00"/><text x="11" y="15" text-anchor="middle" font-size="12" fill="#fff" font-family="Geist">2</text></svg>Étape n° d'un flux</div>
+<div><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" style="fill:var(--flux)"/><text x="11" y="15" text-anchor="middle" font-size="12" fill="#1d0b02">2</text></svg>Étape n° d'un flux</div>
 <div><span class="who">L3</span>Couche OSI où agit le service</div>
 <div><b style="color:var(--gov)">A … I</b>&nbsp;Repère de bloc, comme sur le plan Azure</div>
 <div><span><b>Aucune VM n'a d'IP externe</b> (org policy). Seuls le load balancer global, Cloud NAT et le HA VPN en exposent une. Les tirets épais sarcelle = rattachement Shared VPC.</span></div>
@@ -327,9 +326,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 <style>
 .dia .cz>rect.bg{fill:color-mix(in srgb,var(--c) 5%,var(--card));stroke:var(--c);stroke-width:1.6}
 .dia .cz>rect.hd{fill:var(--c)}
-.dia .cz>text.ht{fill:#fff;font-weight:600;font-size:14px}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dia .cz>text.ht{fill:#101114}}
-:root[data-theme=dark] .dia .cz>text.ht{fill:#101114}
+.dia .cz>text.ht{fill:#101114;font-weight:650;font-size:14px}
 .dia .cb{cursor:pointer;transition:opacity .2s}
 .dia .cb>rect{fill:var(--card);stroke:var(--c);stroke-width:1.3}
 .dia .cb:hover>rect{stroke:var(--acc);stroke-width:2.4}
@@ -340,16 +337,16 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .dia.single text.az,.dia.single text.gc{font-size:14px}
 .dia .sep{stroke:var(--line)}
 .dia .fl-net{fill:var(--net)}.dia .fl-mon{fill:var(--mon)}.dia .fl-sec{fill:var(--sec)}
-.dia text.fg{fill:#fff;font-size:13px;font-weight:700}
+.dia text.fg{fill:#101114;font-size:13px;font-weight:700}
 .diffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
 .diff h3{display:flex;gap:10px;align-items:center}
-.diff .n{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.diff .n{width:28px;height:28px;border-radius:50%;background:var(--accent-fill);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
 .diff .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:10px 0}
 .diff .two p{margin:0;font-size:14px}.diff .two b{display:block;font-size:13px;margin-bottom:2px}
 .diff .so{margin:0;font-size:14px;border-top:1px solid var(--line);padding-top:8px}.diff .so b{margin-right:6px}
 .key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:8px}
 .key span{display:inline-flex;align-items:center;gap:6px}
-.key i{width:20px;height:20px;border-radius:50%;color:#fff;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:13px}
+.key i{width:20px;height:20px;border-radius:50%;color:#101114;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:13px}
 </style>
 <div class="nav-bar"><div class="wrap"><nav class="nav" aria-label="Sections du comparatif"><a class="tab" href="#azure">Azure</a><a class="tab" href="#gcp">Google Cloud</a><a class="tab" href="#comparaison">Azure ↔ GCP</a><span class="sepv"></span><a href="#plan-c">Plan comparé</a><a href="#diff-c">10 différences clés</a><a href="#table-c">Table de correspondance</a></nav></div></div>
 <section class="planS" id="plan-c"><div class="wrap">
@@ -624,7 +621,7 @@ l7:['L7 · Application',"HTTP(S), DNS, protocoles métier. Front Door et App Gat
 
 // ---------- Couches OSI ----------
 const OSI=[
-{n:'L7',nm:'Application',c:'#d84300',f:'l7',who:'Toi',role:"Le service lui-même : HTTP, DNS, SQL, authentification.",az:"Front Door, Application Gateway (WAF), règles application du firewall (FQDN, URL), API Management, DNS (zones privées, Private Resolver), Entra ID, App Service et PaaS.",pr:"{HTTPS 443} · {HTTP 80} · {DNS 53} · SQL/TDS {1433} · LDAP {389} · Kerberos {88} · OAuth 2.0 / OIDC / SAML sur 443",sec:"WAF (règles OWASP), filtrage FQDN et URL, IDPS du firewall Premium, authentification Entra ID, Defender for Cloud."},
+{n:'L7',nm:'Application',c:'#c23a00',f:'l7',who:'Toi',role:"Le service lui-même : HTTP, DNS, SQL, authentification.",az:"Front Door, Application Gateway (WAF), règles application du firewall (FQDN, URL), API Management, DNS (zones privées, Private Resolver), Entra ID, App Service et PaaS.",pr:"{HTTPS 443} · {HTTP 80} · {DNS 53} · SQL/TDS {1433} · LDAP {389} · Kerberos {88} · OAuth 2.0 / OIDC / SAML sur 443",sec:"WAF (règles OWASP), filtrage FQDN et URL, IDPS du firewall Premium, authentification Entra ID, Defender for Cloud."},
 {n:'L6',nm:'Présentation',c:'#8a3fc0',f:'l5',who:'Toi (config)',role:"Format et chiffrement des données échangées.",az:"TLS 1.2 / 1.3, certificats dans Key Vault, terminaison TLS sur Front Door et App Gateway, TLS de bout en bout, inspection TLS du firewall Premium, chiffrement au repos (clés Microsoft ou CMK).",pr:"TLS sur {443} · LDAPS {636} · SMB 3 chiffré {445}",sec:"Version TLS minimale imposée par policy, rotation automatique des certificats, clés gérées par le client (CMK)."},
 {n:'L5',nm:'Session',c:'#5b4bc4',f:'l5',who:'Partagé',role:"Ouvrir, maintenir et fermer un dialogue.",az:"Sessions RDP/SSH portées par Bastion (enregistrables en Premium), affinité de session (App Gateway, Front Door), associations de sécurité IKE/IPsec du VPN, sessions BGP.",pr:"IKE {UDP 500} / {4500} · BGP {TCP 179} · RDP {3389} · SSH {22}",sec:"Sessions courtes et tracées (PIM + Bastion), délais d'expiration, renégociation des clés IPsec."},
 {n:'L4',nm:'Transport',c:'#0b6f9c',f:'l4',who:'Toi',role:"Ports TCP/UDP, connexions, fiabilité.",az:"NSG + ASG (règles 5-tuple, stateful), Azure Load Balancer (interne / public), règles réseau du firewall, SNAT / DNAT, NAT Gateway.",pr:"Tous les ports : 22, 53, 443, 1433, 3389… · TCP = protocole IP 6, UDP = 17",sec:"Refus par défaut, ouverture au strict nécessaire, service tags au lieu d'IP, DDoS Network Protection."},
@@ -1110,7 +1107,7 @@ l7:['L7 · Application',"Load balancers applicatifs (global, régional, interne)
 
 // ================== GOOGLE CLOUD : OSI, niveaux, ports ==================
 GC.OSI=[
-{n:'L7',nm:'Application',c:'#d84300',f:'l7',who:'Toi',role:"Le service lui-même : HTTP, DNS, SQL, authentification.",az:"Load balancers applicatifs (global externe, régional, interne), Cloud Armor (WAF), Secure Web Proxy, Cloud DNS, API Gateway / Apigee, IAP pour les applis web, Cloud Identity, Cloud Run et services managés.",pr:"{HTTPS 443} · {HTTP 80} · {DNS 53} · Cloud SQL {5432} / {3306} / {1433} · OAuth 2.0 / OIDC / SAML sur 443",sec:"WAF Cloud Armor (règles OWASP, bots, limitation de débit), filtrage FQDN/URL, IAP, VPC Service Controls sur les API, Security Command Center."},
+{n:'L7',nm:'Application',c:'#c23a00',f:'l7',who:'Toi',role:"Le service lui-même : HTTP, DNS, SQL, authentification.",az:"Load balancers applicatifs (global externe, régional, interne), Cloud Armor (WAF), Secure Web Proxy, Cloud DNS, API Gateway / Apigee, IAP pour les applis web, Cloud Identity, Cloud Run et services managés.",pr:"{HTTPS 443} · {HTTP 80} · {DNS 53} · Cloud SQL {5432} / {3306} / {1433} · OAuth 2.0 / OIDC / SAML sur 443",sec:"WAF Cloud Armor (règles OWASP, bots, limitation de débit), filtrage FQDN/URL, IAP, VPC Service Controls sur les API, Security Command Center."},
 {n:'L6',nm:'Présentation',c:'#8a3fc0',f:'l5',who:'Toi (config)',role:"Format et chiffrement des données échangées.",az:"TLS sur les load balancers (certificats gérés par Google ou Certificate Manager), politiques SSL (version TLS minimale), inspection TLS de Cloud NGFW Enterprise, chiffrement au repos par défaut, clés CMEK dans Cloud KMS.",pr:"TLS sur {443} · LDAPS {636} · Redis TLS {6378}",sec:"TLS 1.2 minimum par politique SSL, CMEK imposé par org policy en prod, rotation des clés KMS."},
 {n:'L5',nm:'Session',c:'#5b4bc4',f:'l5',who:'Partagé',role:"Ouvrir, maintenir et fermer un dialogue.",az:"Tunnels IAP (SSH/RDP), affinité de session des load balancers, associations IKE/IPsec du HA VPN, sessions BGP de Cloud Router.",pr:"IKE {UDP 500} / {4500} · BGP {TCP 179} · tunnels IAP sur {443}",sec:"Sessions IAP liées à l'identité et tracées, accès temporaires par Privileged Access Manager."},
 {n:'L4',nm:'Transport',c:'#0b6f9c',f:'l4',who:'Toi',role:"Ports TCP/UDP, connexions, fiabilité.",az:"Règles et politiques de pare-feu (5-tuple + tags sécurisés ou comptes de service), load balancers passthrough L4 (interne, externe), load balancers proxy L4, Cloud NAT.",pr:"Tous les ports · plages Google à autoriser : 35.235.240.0/20 (IAP), 35.191.0.0/16 et 130.211.0.0/22 (health checks)",sec:"Entrée refusée par défaut (règle implicite), sortie à restreindre explicitement, cibles par tag plutôt que par IP."},
@@ -1422,21 +1419,16 @@ en:{tag:{gov:'governance',idn:'identity',net:'network',sec:'security',mon:'monit
  bands:['Control plane · identity, governance, IaC','Data plane · network and entry points','Workloads, data and operations'],
  cmpH:['Area','Building block','Azure','Google Cloud','Gap','What changes'],cons:'Consequence'}
 })[LANG];
-// ---------- Mode intégré (site) : ?embed=1&theme=dark|light ----------
-(()=>{const q=new URLSearchParams(location.search);const t=q.get('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;
- if(q.get('embed')==='1')document.documentElement.classList.add('embed')})();
 
 </script>
 
 <style>
-.dia{font-family:Geist,system-ui,sans-serif;color:var(--ink)}
+.dia{font-family:var(--police);color:var(--ink)}
 .dia text{fill:var(--ink)}
 .d-gov{--c:var(--gov)}.d-idn{--c:var(--idn)}.d-net{--c:var(--net)}.d-sec{--c:var(--sec)}.d-mon{--c:var(--mon)}.d-ops{--c:var(--ops)}.d-onp{--c:var(--onp)}.d-inet{--c:var(--inet)}.d-paas{--c:var(--paas)}
 .dia .z>rect.bg{fill:color-mix(in srgb,var(--c) 5%,var(--card));stroke:var(--c);stroke-width:1.6}
 .dia .z>rect.hd{fill:var(--c)}
-.dia .z>text.ht{fill:#fff;font-weight:600;font-size:14px}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .dia .z>text.ht{fill:#101114}}
-:root[data-theme=dark] .dia .z>text.ht{fill:#101114}
+.dia .z>text.ht{fill:#101114;font-weight:650;font-size:14px}
 .dia .sn>rect{fill:color-mix(in srgb,var(--net) 4%,transparent);stroke:var(--net);stroke-dasharray:5 4;stroke-width:1.2}
 .dia .sn>text{fill:var(--net);font-size:11px;font-weight:600}
 .dia .n>rect{fill:var(--card);stroke:var(--c);stroke-width:1.4}
@@ -1444,7 +1436,7 @@ en:{tag:{gov:'governance',idn:'identity',net:'network',sec:'security',mon:'monit
 .dia .n>text.s{fill:var(--mut);font-size:12px}
 .dia .mg>rect{fill:color-mix(in srgb,var(--gov) 12%,var(--card));stroke:var(--gov);stroke-width:1.4}
 .dia .mg>text{font-weight:600;font-size:13px}
-.dia .sub>rect{fill:light-dark(#fff6cc,#3a3210);stroke:var(--sub);stroke-width:1.4}
+.dia .sub>rect{fill:#3a3210;stroke:var(--sub);stroke-width:1.4}
 .dia .sub>text{font-size:11.5px;font-weight:500}
 .dia .pol>rect{fill:color-mix(in srgb,var(--sec) 5%,var(--card));stroke:var(--sec);stroke-width:1.2;stroke-dasharray:6 3}
 .dia .pol>text.t{font-weight:600;font-size:13.5px;fill:var(--sec)}
@@ -1463,14 +1455,14 @@ en:{tag:{gov:'governance',idn:'identity',net:'network',sec:'security',mon:'monit
 .dia .pill rect{fill:var(--card);stroke:var(--line)}.dia .pill text{font-size:11px;fill:var(--ink)}
 .dia .band{font-size:13px;font-weight:600;fill:var(--mut)}
 .dia .div{stroke:var(--line);stroke-width:2;stroke-dasharray:10 6}
-.dia .mk{fill:var(--ink)}.dia .mka{fill:#ff4f00}
+.dia .mk{fill:var(--ink)}.dia .mka{fill:var(--flux)}
 .dia .fl{display:none}.dia.flows .fl,.dia .fl.on{display:inline}
-.dia .fl polyline{fill:none;stroke:#ff4f00;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.dia .fl polyline{fill:none;stroke:var(--flux);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
 .dia.flows .fl:not(.on) polyline{stroke-width:2.5;opacity:.55}
-.dia .fl circle{fill:#ff4f00;stroke:var(--card);stroke-width:2}
-.dia .fl text{fill:#fff;font-size:12px;font-weight:700}
+.dia .fl circle{fill:var(--flux);stroke:var(--card);stroke-width:2}
+.dia .fl text{fill:#1d0b02;font-size:12px;font-weight:700}
 .dia .dim{opacity:.12}.dia .dimz{opacity:.4}
-.dia .hi.er,.dia .hi.vpn,.dia .hi.net,.dia .hi.log,.dia .hi.peer,.dia .hi.svpc{stroke:#ff4f00}
+.dia .hi.er,.dia .hi.vpn,.dia .hi.net,.dia .hi.log,.dia .hi.peer,.dia .hi.svpc{stroke:var(--flux)}
 .ports tr.grp td{background:color-mix(in srgb,var(--net) 10%,var(--card));font-weight:600;color:var(--ink)}
 @media(max-width:600px){.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{content:none}}
 .addr{display:grid;gap:14px}
@@ -1545,7 +1537,7 @@ let moved=false;
 S.addEventListener('mouseover',e=>{const g=e.target.closest('.nd');if(g)show(nodeHTML(byId[g.dataset.i]))});
 S.addEventListener('mouseout',e=>{const g=e.target.closest('.nd');if(g&&!g.contains(e.relatedTarget))show(base)});
 S.addEventListener('click',e=>{if(moved)return;const g=e.target.closest('.nd');if(!g)return;const n=byId[g.dataset.i];base=nodeHTML(n);show(base);
- if(n.ref){const z=S.querySelector(`.nd[data-i="${n.ref}"]>rect`);if(z){z.style.stroke='#ff4f00';z.style.strokeWidth='4';setTimeout(()=>{z.style.stroke='';z.style.strokeWidth=''},1600)}}});
+ if(n.ref){const z=S.querySelector(`.nd[data-i="${n.ref}"]>rect`);if(z){z.style.stroke='var(--flux)';z.style.strokeWidth='4';setTimeout(()=>{z.style.stroke='';z.style.strokeWidth=''},1600)}}});
 S.addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest('.nd');if(g){base=nodeHTML(byId[g.dataset.i]);show(base)}}});
 $('cardX'+s).addEventListener('click',()=>{base=null;show(null)});
 const FIT=D.FIT;let vb=[...FIT];const setVB=()=>S.setAttribute('viewBox',vb.join(' '));setVB();
@@ -1641,9 +1633,8 @@ addEventListener('hashchange',route);
 build("",AZD);build("-g",GC);buildCmp();route();
 document.querySelectorAll("[data-keephash]").forEach(a=>a.addEventListener("click",()=>{a.href=a.getAttribute("href").split("#")[0]+location.hash}));
 </script>
-
 <!--CSL:FOOT-->
-<script src="assets/shell.js" data-csl-root="./"></script>
+<script src="assets/shell.js?v=e38cc845" data-csl-root="./" data-csl-index="assets/recherche.js?v=a5160098"></script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
   addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

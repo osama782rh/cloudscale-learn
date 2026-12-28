@@ -1,105 +1,30 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="csl-shell">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Choix multiples — CloudScale Learn</title>
-<meta name="theme-color" content="#0d111a">
-<style>
-  :root{
-    --bg:#0d111a; --surface:#151b27; --surface2:#1d2432; --ink:#dde4f0; --muted:#8d9ab2;
-    --accent:#3ecf8e; --accent-soft:#0f2a1e; --ok:#3ecf8e; --ok-soft:#0f2a1e;
-    --ko:#ff6b6b; --ko-soft:#2c1416; --warn:#edaa5f; --warn-soft:#2a2013;
-    --border:#26303f; --code:#0a0e16;
-  }
-  @media (prefers-color-scheme: light){
-    :root{
-      --bg:#f5f7fb; --surface:#fff; --surface2:#f0f3f9; --ink:#161d2b; --muted:#5c687d;
-      --accent:#1e7a46; --accent-soft:#e7f5ec; --ok:#1e7a46; --ok-soft:#e7f5ec;
-      --ko:#b3352b; --ko-soft:#fbeae8; --warn:#8a5a00; --warn-soft:#fdf3e3;
-      --border:#dce2ee; --code:#eef1f7;
-    }
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55}
-  .wrap{max-width:820px;margin:0 auto;padding:20px 16px 80px}
-  a{color:var(--accent)}
-  code{font-family:"Cascadia Code",Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:5px;font-size:.88em;border:1px solid var(--border)}
-  header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-  header.top h1{font-size:19px;margin:0;font-weight:700}
-  header.top h1 span{color:var(--accent)}
-  .hstats{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .hstats b{color:var(--ink)}
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
-  .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
-
-  .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin:14px 0 20px}
-  .lvl{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 13px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:.15s}
-  .lvl:hover{border-color:var(--accent);transform:translateY(-2px)}
-  .lvl .n{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-  .lvl .t{font-weight:650;font-size:14.5px;margin:3px 0 5px;line-height:1.3}
-  .lvl .m{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .bar{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:8px}
-  .bar i{display:block;height:100%;background:var(--ok);width:0}
-
-  .modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-  button{font:inherit;cursor:pointer;border:none;border-radius:9px;padding:.6rem 1.1rem;background:var(--accent);color:#04180f;font-weight:700;font-size:14.5px}
-  @media (prefers-color-scheme: light){ button{color:#fff} }
-  button:hover{filter:brightness(1.08)}
-  button.ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--border);font-weight:600}
-  button.tiny{padding:.35rem .7rem;font-size:13px}
-
-  .progress{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-bottom:16px}
-  .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
-  .meta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:10px;gap:10px;flex-wrap:wrap}
-  .tag{display:inline-block;background:var(--surface2);color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;letter-spacing:.03em}
-  .qtext{font-size:17px;line-height:1.5;margin:6px 0 16px;font-weight:550}
-
-  .choix{display:flex;flex-direction:column;gap:9px}
-  .ch{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);
-      border-radius:11px;padding:13px 15px;cursor:pointer;color:inherit;font:inherit;font-size:15px;line-height:1.45;transition:.12s}
-  .ch:hover:not(:disabled){border-color:var(--accent)}
-  .ch:disabled{cursor:default}
-  .ch .lettre{flex:0 0 24px;height:24px;border-radius:6px;background:var(--bg);border:1px solid var(--border);
-      display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--muted)}
-  .ch.bonne{background:var(--ok-soft);border-color:var(--ok)}
-  .ch.bonne .lettre{background:var(--ok);color:#04180f;border-color:var(--ok)}
-  .ch.mauvaise{background:var(--ko-soft);border-color:var(--ko)}
-  .ch.mauvaise .lettre{background:var(--ko);color:#2a0605;border-color:var(--ko)}
-  .ch.estompe{opacity:.5}
-
-  .fb{margin-top:15px;padding:14px;border-radius:10px;font-size:14.5px;border:1px solid}
-  .fb.ok{background:var(--ok-soft);border-color:var(--ok)}
-  .fb.ko{background:var(--ko-soft);border-color:var(--ko)}
-  .fb .badge{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:6px;letter-spacing:.04em;margin-bottom:8px}
-  .fb.ok .badge{background:var(--ok);color:#04180f}
-  .fb.ko .badge{background:var(--ko);color:#2a0605}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-  .done{text-align:center;padding:16px 0}
-  .score{font-size:44px;font-weight:800;margin:8px 0;font-variant-numeric:tabular-nums}
-  .dom-list{margin-top:14px;font-size:13.5px}
-  .dom-list div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border)}
-  .hint{font-size:13px;color:var(--muted);margin-top:10px}
-  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
-  .serie{display:inline-block;background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn);
-      border-radius:20px;padding:2px 11px;font-size:12.5px;font-weight:700}
-</style>
-
+<meta name="description" content="QCM cloud et DevOps sur dix niveaux, avec l'explication de chaque mauvaise réponse.">
+<link rel="stylesheet" href="assets/page.css?v=c4c4b519">
 <!--CSL:HEAD-->
-<link rel="stylesheet" href="assets/shell.css">
+<meta name="theme-color" content="#12161f">
+<link rel="stylesheet" href="assets/theme.css?v=fdfe3e5c">
+<link rel="stylesheet" href="assets/shell.css?v=f0c70d25">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg">
-<script src="assets/data.js"></script>
+<script src="assets/data.js?v=0a2db56a"></script>
 <!--/CSL:HEAD-->
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <h1>Choix <span>multiples</span></h1>
+<main class="page etroite" id="csl-main">
+  <header class="ph">
+    <h1>Choix multiples</h1>
+    <p>Reconnais la bonne réponse et lis pourquoi les autres sont fausses. Quand un niveau te paraît facile,
+       passe au même niveau en <a href="quiz.html">réponses libres</a> : c'est là que ça s'ancre vraiment.</p>
     <div class="hstats" id="hstats"></div>
   </header>
   <div id="app"></div>
-</div>
+</main>
 
 <script>
 /* qcm/complement-linux-conteneurs.js */
@@ -3626,6 +3551,7 @@ function headerStats(){
 
 function home(){
   S = null;
+  document.body.classList.remove("en-cours");
   const doms = [...new Set(BANK.map(q=>q.dom))].sort();
   let lv = "";
   for(let l=1;l<=10;l++){
@@ -3635,29 +3561,28 @@ function home(){
     lv += `<button class="lvl" onclick="startLevel(${l})">
       <div class="n">Niveau ${l}</div>
       <div class="t">${LEVEL_TITLES[l]}</div>
-      <div class="m">${qs_.length} questions · ${pct}% acquis</div>
+      <div class="m">${qs_.length} questions · ${pct} % acquis</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
     </button>`;
   }
   document.getElementById("app").innerHTML = `
-    <div class="card">
-      <h2 style="margin:0 0 4px;font-size:22px">Choix multiples</h2>
-      <p class="sub">Le mode pour construire tes bases sans te décourager : tu reconnais la bonne réponse et tu lis pourquoi les autres sont fausses. Quand un niveau te paraît facile ici, passe au même niveau en <a href="quiz.html">réponses libres</a> — c'est là que ça s'ancre vraiment.</p>
-      <div class="modes">
-        <button onclick="startDue()">Révision du jour</button>
-        <button class="ghost" onclick="startRandom(30)">30 au hasard</button>
-        <button class="ghost" onclick="startWeak()">Mes points faibles</button>
-        <button class="ghost" onclick="startAll()">Marathon complet</button>
-      </div>
-      <div class="hint">Par domaine : ${doms.map(d=>`<a href="#" onclick="startDomain('${d}');return false">${d}</a>`).join(" · ")}</div>
+    <div class="actions">
+      <button class="btn" onclick="startDue()">Révision du jour</button>
+      <button class="btn sec" onclick="startRandom(30)">30 au hasard</button>
+      <button class="btn sec" onclick="startWeak()">Mes points faibles</button>
+      <button class="btn sec" onclick="startAll()">Marathon complet</button>
     </div>
+    <h2 class="sh">Par niveau</h2>
     <div class="levels">${lv}</div>
-    <div class="card" style="font-size:13.5px;color:var(--muted)">
-      <b style="color:var(--ink)">Comment t'en servir.</b> Avant de cliquer, dis la réponse dans ta tête <em>et</em> la raison. Puis lis l'explication même quand tu as juste — les mauvaises réponses proposées sont les erreurs qu'on entend réellement en entretien, savoir pourquoi elles sont fausses vaut autant que la bonne réponse.
+    <h2 class="sh">Par domaine</h2>
+    <div class="chips">${doms.map(d=>`<button onclick="startDomain('${d}')">${d}</button>`).join("")}</div>
+    <div class="note">
+      <b>Comment t'en servir.</b> Avant de cliquer, dis la réponse dans ta tête, avec la raison. Puis lis l'explication même
+      quand tu as juste : les mauvaises propositions sont les erreurs qu'on entend réellement en entretien, et savoir pourquoi
+      elles sont fausses vaut autant que la bonne réponse.
       <div class="row">
-        <button class="ghost tiny" onclick="location.href='quiz.html'">Réponses libres →</button>
-        <button class="ghost tiny" onclick="location.href='etude.html'">Fiches d'étude →</button>
-        <button class="ghost tiny" onclick="resetAll()">Réinitialiser</button>
+        <a class="btn sec petit" href="etude.html">Fiches d'étude</a>
+        <button class="btn sec petit" onclick="resetAll()">Réinitialiser ma progression</button>
       </div>
     </div>`;
   headerStats();
@@ -3666,6 +3591,7 @@ function resetAll(){ if(confirm("Effacer ta progression sur le QCM ?")){ ST={q:{
 
 function render(){
   if(!S) return home();
+  document.body.classList.add("en-cours");
   const app = document.getElementById("app");
   if(S.i >= S.list.length) return finish();
   const it = S.list[S.i];
@@ -3682,7 +3608,7 @@ function render(){
   app.innerHTML = `
     <div class="toolbar">
       <div class="meta"><span>${S.label}</span></div>
-      <button class="ghost tiny" onclick="home()">Quitter</button>
+      <button class="btn sec petit" onclick="home()">Quitter</button>
     </div>
     <div class="progress"><i style="width:${S.i/S.list.length*100}%"></i></div>
     <div class="card">
@@ -3713,10 +3639,10 @@ function repondre(idx, pos){
 
   document.getElementById("fb").innerHTML = `
     <div class="fb ${ok?'ok':'ko'}">
-      <span class="badge">${ok?'CORRECT':'À REVOIR'}</span>
+      <span class="badge">${ok?'Correct':'À revoir'}</span>
       <div>${it.explain}</div>
     </div>
-    <div class="row"><button onclick="next()">Suivant →</button></div>`;
+    <div class="row"><button class="btn" onclick="next()">Suivant</button></div>`;
   document.querySelector(".row button").focus();
 }
 function next(){ S.i++; render(); }
@@ -3738,9 +3664,9 @@ function finish(){
       <div class="score">${S.score} / ${S.list.length}</div>
       <div class="sub">${pct}% — ${msg}</div>
       <div class="row" style="justify-content:center">
-        ${S.wrong.length?`<button onclick="replayWrong()">Rejouer les ${S.wrong.length} ratées</button>`:""}
-        ${pct>=85?`<button class="ghost" onclick="location.href='quiz.html'">Passer aux réponses libres →</button>`:""}
-        <button class="ghost" onclick="home()">Accueil</button>
+        ${S.wrong.length?`<button class="btn" onclick="replayWrong()">Rejouer les ${S.wrong.length} ratées</button>`:""}
+        ${pct>=85?`<button class="btn sec" onclick="location.href='quiz.html'">Passer aux réponses libres</button>`:""}
+        <button class="btn sec" onclick="home()">Accueil</button>
       </div>
       <div class="dom-list" style="text-align:left">${rows}</div>
     </div>`;
@@ -3762,9 +3688,8 @@ function replayWrong(){
   start(shuffle(liste), (p.get("titre") || dom) + " — niveau " + lvl);
 })();
 </script>
-
 <!--CSL:FOOT-->
-<script src="assets/shell.js" data-csl-root="./"></script>
+<script src="assets/shell.js?v=e38cc845" data-csl-root="./" data-csl-index="assets/recherche.js?v=a5160098"></script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
   addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

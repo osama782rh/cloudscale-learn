@@ -1,7 +1,7 @@
 # Parcours de certification approfondis
 
-Ce dossier regroupe les trois parcours servis par **trainer.html** (barre laterale :
-*Quiz par fournisseur*), plus un **socle Terraform avance** qui sert aux deux premiers :
+Ce dossier regroupe les trois parcours servis par **trainer.html** (espace
+*Cours*, puis *Cours de certification*), plus un **socle Terraform avance** qui sert aux deux premiers :
 
 | Parcours | Editeur | Dossier | Niveau |
 |----------|---------|---------|--------|

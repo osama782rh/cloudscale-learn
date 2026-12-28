@@ -1,0 +1,50 @@
+/* ============================================================
+   CloudScale Learn — le thème, commun à toutes les pages.
+   Une seule palette, sombre. Aucune page ne redéfinit ces couleurs.
+
+   Règle d'emploi :
+   - l'accent bleu signale ce qui se clique ou ce qui est sélectionné ;
+   - vert, rouge et ambre sont réservés à juste, faux et attention ;
+   - la couleur d'un éditeur (--azure, --aws…) sert de repère, jamais d'état.
+   ============================================================ */
+:root{
+  color-scheme:dark;
+
+  /* fonds, du plus profond au plus proche */
+  --bg:#0b0e14; --surface:#12161f; --surface2:#1a202c; --surface3:#242c3b;
+  --border:#262e3d; --border2:#3a4558; --code:#0d1119;
+
+  /* textes */
+  --ink:#e9edf5; --muted:#a7b1c3; --faint:#8993a8;
+
+  /* accent : clair pour le texte, soutenu pour les boutons pleins */
+  --accent:#93abff; --accent-fill:#3f62e6; --accent-hover:#5074f2; --on-fill:#fff; --accent-soft:#1a2341;
+
+  /* états */
+  --ok:#52d08f; --ok-soft:#10291d; --ko:#ff8a7e; --ko-soft:#2f1819; --warn:#f0b266; --warn-soft:#2a2115;
+
+  /* éditeurs */
+  --azure:#5aaeff; --aws:#ffa94d; --gcp:#5fcb80; --hashi:#b993ff; --k8s:#4fd1c5; --fabric:#ecc94b;
+
+  --police:system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+  --radius:12px; --ombre:0 18px 48px rgba(0,0,0,.55);
+
+  /* Noms employés par les simulateurs, l'entraîneur et les plans d'architecture. */
+  --ground:var(--bg); --card:var(--surface); --line:var(--border); --mut:var(--muted); --mute:var(--muted);
+  --accent-deep:#b9c8ff; --on-accent:var(--on-fill); --shadow:none;
+  --good:var(--ok); --good-soft:var(--ok-soft); --okbg:var(--ok-soft);
+  --bad:var(--ko); --bad-soft:var(--ko-soft); --kobg:var(--ko-soft);
+  --acc:var(--accent); --acc-ink:var(--on-fill); --az:var(--azure); --gc:var(--gcp);
+}
+
+[data-fam=azure]{--fam:var(--azure)} [data-fam=aws]{--fam:var(--aws)} [data-fam=gcp]{--fam:var(--gcp)}
+[data-fam=fabric]{--fam:var(--fabric)} [data-fam=hashi]{--fam:var(--hashi)} [data-fam=k8s]{--fam:var(--k8s)}
+
+html{background:var(--bg);scrollbar-color:var(--border2) transparent}
+::selection{background:var(--accent-fill);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

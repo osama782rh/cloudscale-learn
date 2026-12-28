@@ -3,88 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cours &amp; quiz de certification — CloudScale Learn</title>
+<title>Cours de certification — CloudScale Learn</title>
+<meta name="description" content="Cours AZ-305, PCDE et Terraform par domaine d'examen, avec leurs questions corrigées et un carnet d'erreurs.">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#667085;--line:#e3e6ec;--acc:#2f6fed;--acc-ink:#fff;--ok:#12805c;--okbg:#e4f5ee;--ko:#c0352b;--kobg:#fdeceb;--warn:#a96b00;--code:#eef0f4}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--acc:#6b9bff;--acc-ink:#0c1020;--ok:#4cc79a;--okbg:#14382c;--ko:#ff8a80;--kobg:#3c1d1b;--warn:#e5b04a;--code:#252b38}}
-:root[data-theme=dark]{--bg:#12151c;--card:#1b202b;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2c3342;--acc:#6b9bff;--acc-ink:#0c1020;--ok:#4cc79a;--okbg:#14382c;--ko:#ff8a80;--kobg:#3c1d1b;--warn:#e5b04a;--code:#252b38}
+/* Couleurs : assets/theme.css. */
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header.barre-trainer{position:sticky;top:54px;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--police)}
+header.barre-trainer{position:sticky;top:56px;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
 @media (min-width:1080px){header.barre-trainer{top:0}}
-.bar{max-width:1100px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:8px;min-height:56px;flex-wrap:wrap}
-.brand{font-weight:700;margin-right:12px}
-#nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
-#nav a{color:var(--mute);text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:15px}
-#nav a:hover{background:var(--bg)}
-#nav a.on{background:var(--acc);color:var(--acc-ink)}
-.badge{background:var(--ko);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:6px}
-.icon{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
-main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
-h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 10px}
-.sub{color:var(--mute);margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
-.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.bar{max-width:1120px;margin:0 auto;padding:0 24px}
+#nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -12px}
+#nav a{flex:none;padding:13px 12px 11px;border-bottom:2px solid transparent;color:var(--mute);text-decoration:none;font-weight:600;font-size:14.5px}
+#nav a:hover{color:var(--ink)}
+#nav a.on{color:var(--accent);border-color:var(--accent)}
+.badge{background:var(--surface3);color:var(--ink);border-radius:99px;font-size:12.5px;padding:1px 8px;margin-left:7px;font-variant-numeric:tabular-nums}
+.icon{background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 11px;font:600 13.5px/1.4 var(--police);cursor:pointer}
+.icon:hover{border-color:var(--border2)}
+main{max-width:1120px;margin:0 auto;padding:30px 24px 72px}
+@media (max-width:700px){.bar{padding:0 16px}main{padding:22px 16px 64px}}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;font-weight:680;margin:0 0 8px;text-wrap:balance}
+h2{font-size:21px;line-height:1.3;letter-spacing:-.012em;margin:36px 0 12px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+@media (max-width:700px){.card{padding:18px 16px}}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card>*,.row>*{min-width:0;max-width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;background:var(--accent-fill);color:var(--on-fill);border:1px solid var(--accent-fill);border-radius:9px;padding:8px 18px;font:600 14.5px/1.3 var(--police);text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.sec{background:var(--surface2);color:var(--ink);border-color:var(--line)}
+.btn.sec:hover{background:var(--surface3);border-color:var(--border2)}
 .btn:disabled{opacity:.45;cursor:default}
-.btn:focus-visible,a:focus-visible,.opt:focus-within,.icon:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-label.f{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
-select,input[type=number]{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;min-width:150px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{background:var(--card);color:var(--ink);border:0;padding:8px 14px;font:inherit;cursor:pointer}
-.seg button.on{background:var(--acc);color:var(--acc-ink);font-weight:600}
-.bigstat{font-size:30px;font-weight:700;line-height:1.1}
-.mute{color:var(--mute)}.small{font-size:13px}
-.meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
-.meter i{display:block;height:100%;background:var(--acc)}
+.opt:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+label.f{display:block;font-size:14px;color:var(--mute);font-weight:600;margin-bottom:6px}
+select,input[type=number]{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font:inherit;font-size:15px;min-width:150px;max-width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:38px;background:var(--card);color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font:550 14.5px/1.3 var(--police);cursor:pointer}
+.seg button:hover{border-color:var(--border2);color:var(--ink)}
+.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.bigstat{font-size:30px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}.small{font-size:14px}
+.meter{height:6px;background:var(--surface3);border-radius:99px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--accent)}
 .meter i.g{background:var(--ok)}
-.qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:13px;margin-bottom:8px}
-.tag{border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--mute)}
-.stem{font-size:17px}
+.qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:10px}
+.tag{border:1px solid var(--line);border-radius:6px;background:var(--surface2);padding:2px 9px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.stem{font-size:17.5px}
 .stem p,.exp p{margin:.5em 0}
-pre{background:var(--code);padding:12px;border-radius:8px;overflow:auto;font-size:14px;line-height:1.45}
-code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em;font-family:ui-monospace,Consolas,monospace}
-pre code{background:none;padding:0}
-.opts{margin:16px 0;display:grid;gap:8px}
-.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--card)}
-.opt:hover{border-color:var(--acc)}
-.opt input{margin-top:5px}
+pre{background:var(--code);border:1px solid var(--line);padding:14px 16px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.55}
+code{background:var(--code);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:.87em;font-family:var(--mono)}
+pre code{background:none;border:0;padding:0;font-size:inherit}
+.opts{margin:16px 0;display:grid;gap:9px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--surface2)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:6px;accent-color:var(--accent)}
 .opt .k{font-weight:700;color:var(--mute);min-width:1.2em}
-.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
 .opt.ok{background:var(--okbg);border-color:var(--ok)}
 .opt.ko{background:var(--kobg);border-color:var(--ko)}
 .opt.lock{cursor:default}
-.fb{border-radius:10px;padding:12px 14px;margin-top:12px}
-.fb.ok{background:var(--okbg)}.fb.ko{background:var(--kobg)}.fb.neutral{background:var(--code)}
+.fb{border:1px solid;border-radius:10px;padding:14px 16px;margin-top:14px}
+.fb.ok{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.fb.ko{background:var(--kobg);border-color:color-mix(in srgb,var(--ko) 45%,transparent)}
+.fb.neutral{background:var(--surface2);border-color:var(--line)}
 .fb h3{margin:0 0 4px;font-size:16px}
-.fb a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.fb.ok h3{color:var(--ok)} .fb.ko h3{color:var(--ko)}
 .timer{font-variant-numeric:tabular-nums;font-weight:700}
+summary{cursor:pointer}
 table.t{border-collapse:collapse;width:100%}
-table.t th,table.t td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}
-.course{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
+table.t th,table.t td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:14.5px;font-variant-numeric:tabular-nums}
+table.t tr:last-child td{border-bottom:0}
+.course{display:grid;grid-template-columns:230px minmax(0,1fr);gap:36px;margin-top:22px}
 .course>*{min-width:0}
-a.btn{text-decoration:none}
-.toc{position:sticky;top:130px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
-.toc a{display:block;color:var(--mute);text-decoration:none;padding:4px 8px;border-left:2px solid var(--line)}
-.toc a:hover{color:var(--ink);border-color:var(--acc)}
-.md{overflow-wrap:anywhere}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin;font-size:14px;line-height:1.4}
+.toc a{display:block;color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:7px}
+.toc a:hover{color:var(--ink);background:var(--surface2)}
+.md{overflow-wrap:anywhere;max-width:76ch}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3{scroll-margin-top:130px}
+@media (min-width:1080px){.md h1,.md h2,.md h3{scroll-margin-top:72px}}
+.md h2{margin-top:52px;font-size:23px}
+.md h3{margin:30px 0 8px;font-size:18px}
 .md table{border-collapse:collapse;display:block;overflow:auto}
-.md th,.md td{border:1px solid var(--line);padding:6px 10px;font-size:14px}
-.md blockquote{margin:12px 0;padding:4px 14px;border-left:4px solid var(--acc);background:var(--code);border-radius:0 8px 8px 0}
-.md details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
-.md h1,.md h2,.md h3{scroll-margin-top:76px}
-.md h2{border-top:1px solid var(--line);padding-top:18px}
-.md a{color:var(--acc)}
-@media (max-width:760px){.course{grid-template-columns:minmax(0,1fr)}.toc{position:static;max-height:none}.brand{width:100%}}
+.md th,.md td{border:1px solid var(--line);padding:8px 12px;font-size:14.5px;text-align:left;vertical-align:top}
+.md th{background:var(--surface2)}
+.md blockquote{margin:16px 0;padding:4px 18px;border:1px solid var(--line);background:var(--card);border-radius:10px}
+.md details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.md hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+a{color:var(--accent);text-underline-offset:3px}
+@media (max-width:1240px){.course{grid-template-columns:minmax(0,1fr);gap:18px}
+  .toc{position:static;max-height:none;columns:2 260px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}}
 </style>
 </head>
 <body>
 <header class="barre-trainer"><div class="bar">
-  <span class="brand">Cours &amp; quiz de certification</span>
-  <nav aria-label="Navigation principale" id="nav"></nav>
-  <button class="icon" id="theme" title="Changer de thème" aria-label="Changer de thème">Thème</button>
+  <nav aria-label="Cours et questions" id="nav"></nav>
 </div></header>
 <main id="app"></main>
 
@@ -97,7 +110,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','
 
 /* ---------- stockage (peut echouer : navigation privee, etc.) ---------- */
 const KEY = 'certif-trainer-v1';
-let store = {stats:{}, flags:{}, theme:null};
+let store = {stats:{}, flags:{}};
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {} };
 const NOSTAT = {ok:0, ko:0, last:null};
@@ -124,7 +137,16 @@ function mini(md){
     return out + (list?'</ul>':'');
   }).join('');
 }
+/* Les cours sont aussi lus sur GitHub : ici, le sommaire est déjà dans la marge et un
+   nom de fichier ne dit rien au lecteur. */
+const NOMS = [[/terraform\/(README\.md)?$/, 'cours Terraform'], [/gcp-devops-engineer\/$/, 'cours PCDE'], [/az-305\/$/, 'cours AZ-305'],
+  [/questions-avancees\.md$/, 'questions avancées'], [/questions\.md$/, 'questions'], [/approfondissement\.md$/, 'approfondissement'],
+  [/labs\/README\.md$/, 'labs'], [/README\.md$/, 'cours']];
+const adapter = md => md.replace(/^## (Table des mati[eè]res|Sommaire)\n[\s\S]*?(?=^#{1,2} )/m, '')
+  .split(/(```[\s\S]*?```|`[^`\n]*`)/).map((x, i) => i % 2 ? x : x.replace(/ -> /g, ' → ')).join('')
+  .replace(/\[([^\]]*)\]\(((?!https?:|#)[^)]+)\)/g, (tout, t, u) => { const n = NOMS.find(([m]) => m.test(u)); return n && /\.md$|\/$/.test(t) ? `[${n[1]}](${u})` : tout; });
 function renderMd(md){
+  md = adapter(md);
   if (window.marked) return marked.parse(md.replace(/<details>\s*<summary>/g,'<details><summary>'));
   return '<pre>' + esc(md) + '</pre><p class="mute">(Rendu enrichi indisponible hors connexion.)</p>';
 }
@@ -137,7 +159,7 @@ const failed = () => Q.filter(q => stat(q.id).last === false || store.flags[q.id
 const fmt = s => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
 
 /* ---------- navigation ---------- */
-const ROUTES = [['home','Accueil'],['quiz','Quiz'],['course','Cours'],['notebook','Carnet d\'erreurs']];
+const ROUTES = [['home','Vue d\'ensemble'],['course','Cours'],['quiz','Questions'],['notebook','Carnet d\'erreurs']];
 function renderNav(route){
   $('#nav').innerHTML = ROUTES.map(([r,l]) =>
     `<a href="#/${r}" class="${r===route?'on':''}" ${r===route?'aria-current="page"':''}>${l}${r==='notebook'&&failed().length?`<span class="badge">${failed().length}</span>`:''}</a>`).join('');
@@ -152,16 +174,13 @@ function route(){
     setup.tracks = [a]; setup.sources = []; setup.section = '';
   }
   renderNav(['home','quiz','course','notebook'].includes(r) ? r : 'home');
+  /* Dernier niveau du fil d'Ariane (assets/shell.js). */
+  document.body.dataset.cslTitre = r === 'course' ? `${T[a] ? T[a].short : 'Vue d\'ensemble'}${b && b !== 'Cours' && T[a] ? ', ' + decodeURIComponent(b).toLowerCase() : ''}`
+    : r === 'quiz' ? `Questions${T[a] ? ' ' + T[a].short : ''}` : r === 'notebook' ? '' : 'Vue d\'ensemble';
   window.scrollTo(0,0);
   ({home:viewHome, quiz:viewQuiz, course:()=>viewCourse(a,b), notebook:viewNotebook}[r] || viewHome)();
 }
 addEventListener('hashchange', route);
-$('#theme').onclick = () => {
-  const dark = matchMedia('(prefers-color-scheme:dark)').matches;
-  const cur = document.documentElement.dataset.theme || (dark?'dark':'light');
-  const nx = cur==='dark'?'light':'dark'; document.documentElement.dataset.theme = nx; store.theme = nx; save();
-};
-if (store.theme) document.documentElement.dataset.theme = store.theme;
 
 /* ================= ACCUEIL ================= */
 function trackStats(tid){
@@ -174,27 +193,27 @@ function viewHome(){
   const cards = Object.entries(T).map(([tid,t]) => {
     const s = trackStats(tid);
     return `<div class="card">
-      <h2 style="margin-top:0">${t.name}</h2>
-      <div class="bigstat">${pct(s.mastered,s.total)}%</div><div class="mute small">maîtrise (dernière réponse juste)</div>
+      <h2 style="margin:0 0 14px;font-size:18px">${t.name}</h2>
+      <div class="bigstat">${pct(s.mastered,s.total)} %</div><div class="mute small">de questions acquises</div>
       <div class="meter"><i class="g" style="width:${pct(s.mastered,s.total)}%"></i></div>
-      <p class="small mute">${s.all} questions · ${s.seen} déjà vues · ${s.mastered} acquises</p>
-      <div class="row"><a class="btn" href="#/quiz" data-start="${tid}">S'entraîner</a>
-      <a class="btn sec" href="#/course/${tid}/Cours" style="text-decoration:none">Cours</a></div></div>`;
+      <p class="small mute">${s.all} questions, dont ${s.seen} déjà vues</p>
+      <div class="row"><a class="btn" href="#/course/${tid}/Cours">Lire le cours</a>
+      <a class="btn sec" href="#/quiz" data-start="${tid}">S'entraîner</a></div></div>`;
   }).join('');
   const nf = failed().length;
-  $('#app').innerHTML = `<h1>Cours et quiz de certification</h1>
-    <p class="sub">${Q.length} questions · ${DATA.courses.length} documents de cours. Votre progression est enregistrée dans ce navigateur.</p>
+  $('#app').innerHTML = `<h1>Cours de certification</h1>
+    <p class="sub">Trois parcours par domaine d'examen, avec ${Q.length} questions corrigées. Ta progression reste dans ce navigateur.</p>
     <div class="grid">${cards}</div>
     <h2>Révision rapide</h2>
     <div class="row">
-      <button class="btn" id="quick">Quiz express (10 questions au hasard)</button>
-      <a class="btn sec" style="text-decoration:none" href="#/notebook">Carnet d'erreurs${nf?` (${nf})`:''}</a>
-      ${run && !run.done ? '<a class="btn sec" style="text-decoration:none" href="#/quiz">Reprendre le quiz en cours</a>' : ''}
+      <button class="btn" id="quick">10 questions au hasard</button>
+      <a class="btn sec" href="#/notebook">Carnet d'erreurs${nf?` (${nf})`:''}</a>
+      ${run && !run.done ? '<a class="btn sec" href="#/quiz">Reprendre le quiz en cours</a>' : ''}
     </div>
     <h2>Méthode conseillée</h2>
     <div class="card"><ol style="margin:0;padding-left:20px">
       <li>Lire le chapitre du <strong>Cours</strong>, puis faire les questions du même domaine en mode <em>Entraînement</em>.</li>
-      <li>Passer ensuite en mode <em>Examen</em> (chronométré, correction à la fin).</li>
+      <li>Passer ensuite en mode <em>Examen</em>, chronométré et corrigé à la fin.</li>
       <li>Revoir uniquement le <strong>Carnet d'erreurs</strong> jusqu'à ce qu'il soit vide.</li>
     </ol></div>`;
   $('#quick').onclick = () => { startRun({tracks:[], sources:[], section:'', n:10, mode:'train', only:'all'}); };
@@ -220,11 +239,11 @@ function viewSetup(){
   const secs = [...new Set(Q.filter(q => !setup.tracks.length || setup.tracks.includes(q.track)).map(sectionOf))];
   const chip = (group, val, label) => `<button data-g="${group}" data-v="${val}" class="${(Array.isArray(setup[group])?setup[group].includes(val):setup[group]===val)?'on':''}">${label}</button>`;
   const n = pool(setup).length;
-  $('#app').innerHTML = `<h1>Quiz</h1><p class="sub">Configure ta session : certification, niveau, domaine, mode.</p>
+  $('#app').innerHTML = `<h1>Questions</h1><p class="sub">Compose ta session : certification, niveau, domaine et mode.</p>
   <div class="card" style="display:grid;gap:18px">
     <div><label class="f">Certification</label><div class="seg">
       ${Object.entries(T).map(([k,t])=>chip('tracks',k,t.short)).join('')}</div>
-      <span class="small mute"> (aucune sélection = toutes)</span></div>
+      <p class="small mute" style="margin:6px 0 0">Sans sélection, toutes les certifications sont incluses.</p></div>
     <div><label class="f">Niveau / source</label><div class="seg">${sources.map(s=>chip('sources',s,s)).join('')}</div></div>
     <div class="row">
       <div><label class="f" for="sec">Domaine</label><select id="sec"><option value="">Tous</option>
@@ -234,8 +253,8 @@ function viewSetup(){
       <div><label class="f" for="n">Nombre de questions</label><select id="n">
         ${[10,20,40,60,0].map(v=>`<option value="${v}" ${setup.n===v?'selected':''}>${v||'Toutes'}</option>`).join('')}</select></div>
     </div>
-    <div><label class="f">Mode</label><div class="seg">${chip('mode','train','Entraînement (correction immédiate)')}${chip('mode','exam','Examen (chrono, correction à la fin)')}</div></div>
-    <div class="row"><button class="btn" id="go" ${n?'':'disabled'}>Démarrer (${Math.min(n, setup.n||n)} / ${n} disponibles)</button></div>
+    <div><label class="f">Mode</label><div class="seg">${chip('mode','train','Entraînement, corrigé tout de suite')}${chip('mode','exam','Examen, chronométré')}</div></div>
+    <div class="row"><button class="btn" id="go" ${n?'':'disabled'}>${n ? `Démarrer ${Math.min(n, setup.n||n)} questions sur ${n}` : 'Aucune question avec ces réglages'}</button></div>
   </div>`;
   document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
     const g=b.dataset.g, v=b.dataset.v;
@@ -275,7 +294,7 @@ function viewRun(){
   const answered = run.qs.filter(x=>x.done||x.sel.length).length;
   $('#app').innerHTML = `
   <div class="row" style="justify-content:space-between;margin-bottom:10px">
-    <div class="small mute">Question ${run.i+1} / ${run.qs.length} · ${answered} répondue(s)</div>
+    <div class="small mute">Question ${run.i+1} / ${run.qs.length} · ${answered} répondue${answered>1?'s':''}</div>
     <div class="row">${run.limit?`<span class="timer" id="tm"></span>`:''}
       <button class="btn sec" id="quit">Abandonner</button></div>
   </div>
@@ -299,14 +318,14 @@ function viewRun(){
     if (q.open) {
       if (it.done) { f.innerHTML = `<div class="fb ${it.ok?'ok':'ko'} exp"><h3>${it.ok?'Auto-évaluation : acquis':'Auto-évaluation : à revoir'}</h3>${mini(q.exp)}</div>`; return; }
       f.innerHTML = `<div class="fb neutral exp"><h3>Réponse type</h3>${mini(q.exp)}</div>
-        <div class="row" style="margin-top:10px"><span>Votre réponse était-elle complète ?</span>
+        <div class="row" style="margin-top:10px"><span>Ta réponse était-elle complète ?</span>
         <button class="btn" data-self="1">Oui</button><button class="btn sec" data-self="0">À revoir</button></div>`;
       f.querySelectorAll('[data-self]').forEach(b => b.onclick = () => { it.self = b.dataset.self==='1'; it.ok = it.self; it.done = true; record(q.id, it.ok); viewRun(); });
       return;
     }
     const good = it.ok;
     const ans = q.ans.map(k=>letters[k]).sort().join(', ');
-    f.innerHTML = `<div class="fb ${good?'ok':'ko'} exp"><h3>${good?'Correct':'Incorrect'} - bonne(s) réponse(s) : ${ans}</h3>${mini(q.exp)}
+    f.innerHTML = `<div class="fb ${good?'ok':'ko'} exp"><h3>${good?'Correct':'Incorrect'}, ${q.ans.length>1?'bonnes réponses':'bonne réponse'} : ${ans}</h3>${mini(q.exp)}
       <p class="small"><a href="#/course/${q.track}/Cours">Revoir le cours ${T[q.track].short}</a></p></div>`;
   };
   if (it.done && (q.open || !exam)) { showFeedback(); actions.innerHTML = `<button class="btn" id="nx">${nextLabel}</button>`; $('#nx').onclick = next; }
@@ -342,7 +361,7 @@ function viewResult(){
   const gradable = run.qs.filter(x => !x.q.open || x.self!==null);
   const good = gradable.filter(x=>x.ok).length;
   const by = {};
-  gradable.forEach(x => { const k = T[x.q.track].short+' - '+sectionOf(x.q); (by[k] = by[k]||{ok:0,n:0}); by[k].n++; if(x.ok) by[k].ok++; });
+  gradable.forEach(x => { const k = T[x.q.track].short+', '+sectionOf(x.q); (by[k] = by[k]||{ok:0,n:0}); by[k].n++; if(x.ok) by[k].ok++; });
   const sc = pct(good, gradable.length);
   const wrong = run.qs.filter(x => x.ok===false || (!x.done && !x.q.open)).map(x=>x.q.id);
   $('#app').innerHTML = `<h1>Résultat</h1>
@@ -357,7 +376,7 @@ function viewResult(){
   <h2>Correction détaillée</h2>
   ${run.qs.map((it,i) => { const q=it.q; return `<details class="card" style="margin-bottom:10px"><summary><strong>${i+1}.</strong> ${it.ok?'OK':it.ok===false?'Faux':'-'} · ${T[q.track].short} ${q.num}</summary>
     <div class="stem">${mini(q.q)}</div>
-    ${q.open?'':`<ul>${q.opts.map(o=>`<li>${q.ans.includes(o.k)?'<strong>[bonne]</strong> ':''}${it.sel.includes(o.k)?'<em>[votre choix]</em> ':''}${inline(o.t)}</li>`).join('')}</ul>`}
+    ${q.open?'':`<ul>${q.opts.map(o=>`<li>${q.ans.includes(o.k)?'<strong>[bonne]</strong> ':''}${it.sel.includes(o.k)?'<em>[ton choix]</em> ':''}${inline(o.t)}</li>`).join('')}</ul>`}
     <div class="fb neutral exp">${mini(q.exp)}</div></details>`; }).join('')}`;
   $('#again').onclick = () => { run=null; viewSetup(); };
   $('#redo').onclick = () => { const ids=wrong; const cfg=run.cfg; startRun(cfg, ids); };
@@ -371,18 +390,29 @@ function viewCourse(track, doc){
   const cur = forTrack.find(d=>d.doc===decodeURIComponent(doc||'')) || forTrack[0];
   const tabs = ['gcp','az','tf','all'].map(t => {
     const d = docs.find(x=>x.track===t); if(!d) return '';
-    return `<a class="btn ${t===track?'':'sec'}" style="text-decoration:none" href="#/course/${t}/${encodeURIComponent(d.doc)}">${t==='all'?'Vue d\'ensemble':T[t].short}</a>`;
+    return `<button class="${t===track?'on':''}" ${t===track?'aria-current="true"':''} data-t="${t}" data-d="${d.doc}">${t==='all'?'Vue d\'ensemble':T[t].short}</button>`;
   }).join('');
-  const sub = forTrack.length>1 ? `<div class="seg" style="margin:12px 0">${forTrack.map(d=>`<button class="${d===cur?'on':''}" data-d="${d.doc}">${d.doc}</button>`).join('')}</div>` : '';
-  $('#app').innerHTML = `<h1>Cours</h1><div class="row">${tabs}</div>${sub}
-    <div class="course" style="margin-top:16px"><aside class="toc" aria-label="Sommaire" id="toc"></aside><article class="md card" id="md">${renderMd(cur.md)}</article></div>`;
-  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { location.hash = `#/course/${track}/${encodeURIComponent(b.dataset.d)}`; });
+  const sub = forTrack.length>1 ? `<nav class="seg" style="margin-top:8px" aria-label="Document">${forTrack.map(d=>`<button class="${d===cur?'on':''}" ${d===cur?'aria-current="true"':''} data-t="${track}" data-d="${d.doc}">${d.doc}</button>`).join('')}</nav>` : '';
+  $('#app').innerHTML = `<nav class="seg" aria-label="Certification">${tabs}</nav>${sub}
+    <div class="course"><aside class="toc" aria-label="Sommaire" id="toc"></aside><article class="md" id="md">${renderMd(cur.md)}</article></div>`;
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { location.hash = `#/course/${b.dataset.t}/${encodeURIComponent(b.dataset.d)}`; });
   const hs = [...document.querySelectorAll('#md h2')];
-  hs.forEach((h,i)=>h.id='h'+i);
-  $('#toc').innerHTML = hs.map((h,i)=>`<a href="#" data-h="h${i}">${esc(h.textContent)}</a>`).join('');
-  $('#toc').onclick = e => { const a=e.target.closest('[data-h]'); if(a){e.preventDefault(); document.getElementById(a.dataset.h).scrollIntoView({behavior:'smooth'});} };
-  $('#md').onclick = e => { const a=e.target.closest('a'); if(a && !/^https?:/.test(a.getAttribute('href')||'')) e.preventDefault(); };
-  if (track!=='all') $('#md').insertAdjacentHTML('afterbegin', `<p><a class="btn" style="text-decoration:none;color:var(--acc-ink)" href="#/quiz" id="trainhere">S'entraîner sur ${T[track].short}</a></p>`);
+  const viser = h => h.scrollIntoView();
+  $('#toc').innerHTML = hs.map((h,i)=>`<a href="#" data-h="${i}">${esc(h.textContent)}</a>`).join('');
+  $('#toc').onclick = e => { const a=e.target.closest('[data-h]'); if(a){ e.preventDefault(); viser(hs[a.dataset.h]); } };
+  /* Les liens relatifs viennent des fichiers Markdown : on les ramène aux routes de cette page. */
+  $('#md').onclick = e => {
+    const a = e.target.closest('a'), h = a && a.getAttribute('href') || '';
+    if (!a || /^https?:|^#\/|\.html/.test(h)) return;
+    e.preventDefault();
+    if (h[0] === '#') { const c = titres.find(t => cle(t.textContent) === cle(decodeURIComponent(h))); if (c) viser(c); return; }
+    const vers = /terraform/.test(h) ? 'tf' : /gcp-devops/.test(h) ? 'gcp' : /az-305/.test(h) ? 'az' : track;
+    location.hash = /questions/.test(h) ? `#/quiz/${vers}`
+      : `#/course/${vers}/${/approfondissement/.test(h) ? 'Approfondissement' : /labs/.test(h) ? 'Labs' : 'Cours'}`;
+  };
+  const titres = [...document.querySelectorAll('#md h2, #md h3')];
+  const cle = t => t.normalize('NFD').replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
+  if (track!=='all') $('#md').insertAdjacentHTML('beforeend', `<p style="margin-top:44px"><a class="btn" href="#/quiz" id="trainhere">S'entraîner sur ${T[track].short}</a></p>`);
   const th = $('#trainhere'); if (th) th.onclick = () => { setup.tracks=[track]; setup.sources=[]; setup.section=''; };
 }
 
@@ -390,13 +420,13 @@ function viewCourse(track, doc){
 function viewNotebook(){
   const list = failed();
   $('#app').innerHTML = `<h1>Carnet d'erreurs</h1>
-  <p class="sub">Questions dont la dernière réponse était fausse, ou que tu as marquées. Elles disparaissent quand tu y réponds juste.</p>
-  <div class="row" style="margin-bottom:14px"><button class="btn" id="rev" ${list.length?'':'disabled'}>Réviser ces ${list.length} questions</button>
+  <p class="sub">Les questions ratées ou marquées dans les cours. Une question ratée en sort dès que tu y réponds juste.</p>
+  <div class="row" style="margin-bottom:14px"><button class="btn" id="rev" ${list.length?'':'disabled'}>${list.length ? `Réviser ces ${list.length} questions` : 'Rien à réviser'}</button>
     <button class="btn sec" id="clr" ${Object.keys(store.stats).length?'':'disabled'}>Réinitialiser la progression</button></div>
-  ${list.length ? list.map(q => `<details class="card" style="margin-bottom:10px"><summary><span class="tag">${T[q.track].short}</span> ${q.num} - ${esc(q.q.split('\n').find(l=>l.trim()&&!l.startsWith('```'))||'').slice(0,110)}</summary>
+  ${list.length ? list.map(q => `<details class="card" style="margin-bottom:10px"><summary><span class="tag">${T[q.track].short}</span> ${q.num} : ${esc(q.q.split('\n').find(l=>l.trim()&&!l.startsWith('```'))||'').slice(0,110)}</summary>
     <div class="stem">${mini(q.q)}</div>${q.open?'':`<ul>${q.opts.map(o=>`<li>${q.ans.includes(o.k)?'<strong>[bonne]</strong> ':''}${inline(o.t)}</li>`).join('')}</ul>`}
     <div class="fb neutral exp">${mini(q.exp)}</div></details>`).join('')
-    : '<div class="card mute">Rien à revoir pour le moment.</div>'}`;
+    : '<div class="card mute">Le carnet est vide. Il se remplit quand tu réponds aux <a href="#/quiz">questions des cours</a>.</div>'}`;
   $('#rev').onclick = () => startRun({tracks:[],sources:[],section:'',n:0,mode:'train',only:'all'}, shuffle(list.map(q=>q.id)));
   $('#clr').onclick = () => { if (confirm('Effacer toute la progression ?')) { store.stats={}; store.flags={}; save(); route(); } };
 }

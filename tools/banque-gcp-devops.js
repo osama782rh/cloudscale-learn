@@ -1294,7 +1294,6 @@ module.exports = {
   id: "gcp-devops",
   code: "PCDE",
   titre: "Google Cloud Professional Cloud DevOps Engineer",
-  accent: { clair: ["#1A73E8", "#174EA6", "#E8F0FE"], sombre: ["#8AB4F8", "#AECBFA", "#16263D"] },
   domaines: [
     ["boot", "Bootstrapping"],
     ["cicd", "CI/CD"],
@@ -1310,7 +1309,7 @@ module.exports = {
   descCode: "gcloud, cloudbuild.yaml, clouddeploy.yaml, PromQL, Terraform — le format exact de l'examen",
   labsResume: "8 labs sur ton projet Google Cloud, commandes gcloud fournies",
   labsTitre: "sur ton projet Google Cloud",
-  labsNote: "⚠️ Chaque lab se termine par la suppression de ce qu'il a créé pour ne rien payer inutilement. Les labs 5, 7 et 8 déploient des clusters GKE et le lab 4 des services Cloud Run : ce sont ceux à ne pas laisser tourner. Remplace <code>&lt;unique&gt;</code> par un suffixe à toi (les identifiants de projet sont mondiaux) et <code>&lt;orgId&gt;</code>, <code>&lt;projet&gt;</code> ou <code>&lt;compte&gt;</code> par tes valeurs. Pense à <code>gcloud config set project</code> avant de commencer, et au niveau gratuit ou aux crédits d'essai pour limiter la dépense.",
+  labsNote: "Chaque lab se termine par la suppression de ce qu'il a créé pour ne rien payer inutilement. Les labs 5, 7 et 8 déploient des clusters GKE et le lab 4 des services Cloud Run : ce sont ceux à ne pas laisser tourner. Remplace <code>&lt;unique&gt;</code> par un suffixe à toi (les identifiants de projet sont mondiaux) et <code>&lt;orgId&gt;</code>, <code>&lt;projet&gt;</code> ou <code>&lt;compte&gt;</code> par tes valeurs. Pense à <code>gcloud config set project</code> avant de commencer, et au niveau gratuit ou aux crédits d'essai pour limiter la dépense.",
   questions,
   scenarios,
   labs

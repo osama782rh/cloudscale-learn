@@ -12,38 +12,39 @@
  *  - le préchargement force `cache: "reload"`, sinon `addAll` peut remplir le
  *    cache neuf avec des copies tirées du cache HTTP du navigateur, donc
  *    vieilles de dix minutes ;
- *  - les pages et les deux fichiers qui pilotent la navigation et les
- *    compteurs (`assets/shell.js`, `assets/data.js`) passent par le réseau
- *    d'abord et ne retombent sur le cache qu'en cas d'échec. Un lien de la
- *    barre latérale qui change est ainsi visible au rechargement suivant, et
- *    non deux visites plus tard.
+ *  - les pages passent par le réseau d'abord et ne retombent sur le cache qu'en
+ *    cas d'échec. Elles appellent leurs feuilles et scripts avec une empreinte
+ *    (`shell.js?v=1a2b3c4d`) : une page neuve ne peut donc pas recevoir la
+ *    coquille du déploiement précédent.
  */
-const VERSION = "cloudscale-e4acfffd";
+const VERSION = "cloudscale-138aa25e";
 
 const FICHIERS = [
   "./",
   "./index.html",
+  "./certifications.html",
+  "./entrainement.html",
   "./qcm.html",
   "./quiz.html",
   "./formations.html",
-  "./etude.html",
-  "./certifications.html",
-  "./documentation.html",
-  "./cours.html",
-  "./trainer.html",
   "./vocabulaire.html",
+  "./cours.html",
+  "./etude.html",
   "./landing-zone.html",
   "./landing-zone-en.html",
-  "./assets/shell.css",
-  "./assets/page.css",
-  "./assets/shell.js",
-  "./assets/data.js",
+  "./documentation.html",
+  "./trainer.html",
+  "./assets/theme.css?v=fdfe3e5c",
+  "./assets/shell.css?v=f0c70d25",
+  "./assets/page.css?v=c4c4b519",
+  "./assets/simulateur.css?v=773e3a57",
+  "./assets/shell.js?v=e38cc845",
+  "./assets/data.js?v=0a2db56a",
+  "./assets/progression.js?v=35e9f457",
+  "./assets/recherche.js?v=a5160098",
   "./manifest.webmanifest",
   "./icone.svg"
 ];
-
-/* Fichiers dont une version périmée casse la navigation ou les compteurs. */
-const TOUJOURS_FRAIS = ["assets/shell.js", "assets/data.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -74,11 +75,7 @@ function mettreEnCache(requete, reponse) {
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
 
-  const url = new URL(e.request.url);
-  const critique = e.request.mode === "navigate"
-                || TOUJOURS_FRAIS.some(f => url.pathname.endsWith(f));
-
-  if (critique) {
+  if (e.request.mode === "navigate") {
     /* Réseau d'abord : la version en ligne gagne toujours. Le cache ne sert
        que de filet hors ligne. */
     e.respondWith(
@@ -89,8 +86,8 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  /* Tout le reste — simulateurs, feuilles de style, icônes — reste en cache
-     d'abord, avec rafraîchissement en arrière-plan. */
+  /* Feuilles de style, scripts et icônes : le cache d'abord, avec
+     rafraîchissement en arrière-plan. */
   e.respondWith(
     caches.match(e.request).then(enCache => {
       const reseau = fetch(e.request)
