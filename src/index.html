@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#0b0f17">
 <link rel="stylesheet" href="assets/page.css">
 <style>
-  .hero{background:linear-gradient(150deg,var(--accent-soft),var(--surface) 70%);
+  div.hero{background:linear-gradient(150deg,var(--accent-soft),var(--surface) 70%);
     border:1px solid var(--border);border-radius:18px;padding:28px 30px;margin-bottom:22px}
   .hero h1{font-size:33px;margin:0 0 8px;letter-spacing:-.02em;line-height:1.14}
   .hero h1 span{color:var(--accent)}
   .hero p{margin:0 0 18px;color:var(--muted);font-size:15.5px;max-width:74ch}
   .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
-  .hero .cta a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:14.5px;
+  .hero .cta a{margin:0;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;font-size:14.5px;
     padding:.65rem 1.25rem;border-radius:11px;background:var(--accent);color:#fff;border:1px solid var(--accent)}
   .hero .cta a.sec{background:var(--surface);color:var(--ink);border-color:var(--border)}
   .hero .cta a.sec:hover{border-color:var(--accent);color:var(--accent)}
-  @media(max-width:700px){.hero{padding:22px 20px}.hero h1{font-size:26px}}
+  @media(max-width:700px){div.hero{padding:22px 20px}.hero h1{font-size:26px}}
   .fam{margin:0 0 16px}
   .fam>h3{display:flex;align-items:center;gap:9px;margin:0 0 9px;font-size:15px}
   .fam>h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--accent))}
@@ -64,6 +64,12 @@
   <p class="shd">Un entraînement dédié par certification : trois niveaux, examen blanc pondéré sur les vrais
      pourcentages, labs guidés et répétition espacée. <a href="certifications.html">Page détaillée →</a></p>
   <div id="familles"></div>
+
+  <!-- ================= ARCHITECTURE ================= -->
+  <h2 class="sh">Architecture</h2>
+  <p class="shd">Trois plans interactifs de landing zone : filtres par domaine ou couche OSI, flux d'accès pas à pas avec
+     leurs ports, adressage, DNS, policies et glossaire. <a href="landing-zone-en.html" hreflang="en">English version</a></p>
+  <div class="grid g3" id="g-archi"></div>
 
   <!-- ================= DOC & COURS ================= -->
   <h2 class="sh">Documentation &amp; cours</h2>
@@ -160,6 +166,15 @@ $("#familles").innerHTML = FAM.map(([f, label]) => {
       </a>`).join("")}</div>
   </div>`;
 }).join("");
+
+/* ---------- architecture ---------- */
+$("#g-archi").innerHTML = [
+  ["azure", "AZURE", "Landing zone Azure", "Hub-and-spoke ALZ : management groups, Azure Firewall, spokes Corp et Online, 11 flux d'accès.", "landing-zone.html#azure", "Ouvrir le plan"],
+  ["gcp", "GOOGLE CLOUD", "Landing zone Google Cloud", "Enterprise foundations blueprint : dossiers et projets, Shared VPC, pare-feu distribué.", "landing-zone.html#gcp", "Ouvrir le plan"],
+  ["", "COMPARATIF", "Azure ↔ Google Cloud", "Chaque brique et son équivalent au même endroit, et les 10 différences qui changent le design.", "landing-zone.html#comparaison", "Comparer"]
+].map(([c, step, t, d, href, go]) => `
+  <a class="card lcol${c ? " c-" + c : ""}" href="${href}"><span class="step">${step}</span><b>${t}</b><p>${d}</p>
+    <span class="go">${go} →</span></a>`).join("");
 
 /* ---------- documentation & cours ---------- */
 $("#g-savoir").innerHTML = [

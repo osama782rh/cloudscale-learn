@@ -77,6 +77,13 @@
       ]},
     ], after: { label: "Toutes les certifications", href: "certifications.html", icon: "badge" } },
 
+    { title: "Architecture", items: [
+      { label: "Landing zones",              href: "landing-zone.html", icon: "map" },
+      { label: "Plan Azure (hub-and-spoke)", href: "landing-zone.html#azure" },
+      { label: "Plan Google Cloud",          href: "landing-zone.html#gcp" },
+      { label: "Comparatif Azure ↔ GCP",     href: "landing-zone.html#comparaison" }
+    ]},
+
     { title: "Documentation", items: [
       { label: "Portail documentation", href: "documentation.html", icon: "link", count: "docs" },
       { label: "Azure",                 href: "documentation.html#azure" },
@@ -103,7 +110,7 @@
   var BASE = new URL(ROOT, location.href);
   function abs(h) { try { return new URL(h, BASE); } catch (e) { return null; } }
 
-  var here = { path: location.pathname.replace(/\/index\.html?$/, "/"), hash: location.hash };
+  var here = { path: location.pathname.replace(/\/index\.html?$/, "/").replace(/-en\.html$/, ".html"), hash: location.hash };
   function norm(p) { return p.replace(/\/index\.html?$/, "/"); }
 
   /* Score d'un item : 3 = page + ancre, 2 = page sans ancre, 1 = même page, ancre autre */

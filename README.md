@@ -7,7 +7,7 @@ Site statique, sans dépendance, installable hors ligne (PWA).
 
 ## Ce que contient le site
 
-Une barre latérale unique, présente sur **toutes** les pages, donne accès à quatre espaces.
+Une barre latérale unique, présente sur **toutes** les pages, donne accès à cinq espaces.
 
 ### 1. Quiz
 
@@ -68,14 +68,21 @@ Le catalogue est dans `tools/documentation.js`.
 Plan de travail en 6 étapes, fiches d'étude, cours de certification, labs Terraform
 et ressources externes. Le catalogue est dans `tools/cours.js`.
 
+### 5. Architecture — `landing-zone.html`
+
+Plans complets de deux landing zones, **Azure** et **Google Cloud** : flux à suivre pas à pas,
+filtres par famille, zoom, et un comparatif des services équivalents.
+Les vues s'ouvrent directement par `#azure`, `#gcp` et `#comparaison`.
+Version anglaise : `landing-zone-en.html`. Les deux pages s'éditent dans `src/`.
+
 ## Développement
 
 ```bash
 node build.js              # tout régénérer (c'est la seule commande à connaître)
 node build.js --no-trainer # sauter la régénération de trainer.html (pas de python3)
 node serve.js              # serveur local, accessible depuis le réseau
-node verifier.js           # contrôle d'intégrité des banques de questions
-node audit.js              # trous de couverture et biais de longueur des QCM
+node verifier.js           # intégrité des banques + longueur des réponses (sort en erreur si besoin)
+node audit.js              # trous de couverture et longueur des réponses, banque par banque
 ```
 
 `node build.js` :
@@ -110,6 +117,14 @@ Les simulateurs `certifs/*/index.html` sont éditables, mais `build.js` y réinj
 la barre latérale entre les marqueurs `<!--CSL:HEAD-->` et `<!--CSL:FOOT-->`.
 Exceptions : `certifs/az305/`, `certifs/gcp-devops/`, `certifs/dp600/` et `certifs/pl300/`
 sont régénérés par `tools/make-certif.js` — toute correction s'y fait dans `tools/banque-<id>.js`.
+
+### Écrire une question à choix
+
+La bonne réponse ne doit pas se deviner à sa longueur. Garder quatre propositions de même
+forme et de taille proche, avec des distracteurs plausibles (service voisin, valeur proche,
+définition inversée), et mettre la justification dans l'explication.
+`node verifier.js` signale toute bonne réponse qui atteint 1,3 fois le plus long distracteur,
+dans les QCM, les simulateurs et l'entraîneur (seuil dans `tools/biais.js`).
 
 ### Progression
 

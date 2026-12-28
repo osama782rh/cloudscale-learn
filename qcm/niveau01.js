@@ -52,7 +52,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"c1-09", lvl:1, dom:"Kubernetes",
   q:"Qu'est-ce qu'un Pod ?",
-  choix:["Un ou plusieurs conteneurs partageant IP et volumes","Un conteneur unique, sous un autre nom","Un groupe de nœuds gérés ensemble","Un cloisonnement logique du cluster"],
+  choix:["Un ou plusieurs conteneurs partageant IP et volumes","Un conteneur unique, renommé par Kubernetes","Un groupe de nœuds gérés et facturés ensemble","Un cloisonnement logique des objets d'un cluster"],
   bonne:0,
   explain:"C'est la plus petite unité déployable. Les conteneurs d'un Pod partagent le namespace réseau (même IP, communication via localhost) et les volumes — d'où le pattern sidecar." },
 

@@ -7,23 +7,23 @@
 ### Q1
 Vous devez garantir que **toutes les nouvelles ressources** de 30 abonnements recoivent automatiquement un parametre de diagnostic vers Log Analytics. Quelle solution ?
 
-- A. Un script PowerShell lance manuellement
-- B. **Azure Policy `DeployIfNotExists`** assignee a un management group
-- C. Un resource lock
-- D. Un tag obligatoire
+- A. Une policy `Audit` sur chacun des 30 abonnements
+- B. Une policy `DeployIfNotExists` sur un management group
+- C. Un script PowerShell lance a chaque creation
+- D. Un tag obligatoire sur chaque ressource
 
 <details><summary>Reponse</summary>
 
-**B.** DeployIfNotExists deploie la configuration manquante (avec une identite managee de remediation) et s'applique a toute la hierarchie via le management group.
+**B.** *Reponse complete :* Azure Policy `DeployIfNotExists` assignee a un management group. DeployIfNotExists deploie la configuration manquante (avec une identite managee de remediation) et s'applique a toute la hierarchie via le management group.
 </details>
 
 ### Q2
 Des administrateurs ont besoin du role Owner **seulement quelques heures par mois**, avec approbation et journalisation. Quelle fonctionnalite ?
 
-- A. Role assignment permanent
-- B. Acces conditionnel
-- C. **Privileged Identity Management (PIM)** : activation Just-In-Time
-- D. Entra B2B
+- A. Une affectation permanente du role
+- B. L'acces conditionnel d'Entra ID
+- C. Privileged Identity Management
+- D. La collaboration Entra B2B
 
 <details><summary>Reponse</summary>
 
@@ -33,27 +33,27 @@ Des administrateurs ont besoin du role Owner **seulement quelques heures par moi
 ### Q3
 Une application sur une VM Azure doit lire un secret dans Key Vault **sans stocker d'identifiants**. Quelle approche ?
 
-- A. Stocker un client secret dans le fichier de configuration
-- B. Utiliser une cle de stockage
-- C. Une **identite managee** de la VM avec un role/une politique d'acces sur Key Vault
-- D. Rendre le Key Vault public
+- A. Un client secret dans le fichier de configuration
+- B. Une cle de compte de stockage dans une variable
+- C. Une identite managee avec un role sur Key Vault
+- D. Un Key Vault ouvert a tout le reseau public
 
 <details><summary>Reponse</summary>
 
-**C.** L'identite managee obtient des jetons Entra automatiquement ; aucun secret a stocker ni a faire tourner.
+**C.** *Reponse complete :* Une identite managee de la VM avec un role/une politique d'acces sur Key Vault. L'identite managee obtient des jetons Entra automatiquement ; aucun secret a stocker ni a faire tourner.
 </details>
 
 ### Q4
 Vous concevez l'espace de travail **Log Analytics**. Aucune contrainte de souverainete des donnees, equipes multiples. Quelle conception est recommandee par defaut ?
 
-- A. Un workspace par ressource
-- B. Un **workspace centralise** avec RBAC adapte (par ressource ou table)
+- A. Un workspace par ressource surveillee
+- B. Un workspace centralise, avec RBAC
 - C. Un workspace par developpeur
-- D. Aucun workspace
+- D. Un workspace par type de journal
 
 <details><summary>Reponse</summary>
 
-**B.** Un nombre reduit de workspaces simplifie les requetes et la correlation ; on en separe seulement pour la souverainete, la facturation distincte ou une isolation de securite.
+**B.** *Reponse complete :* Un workspace centralise avec RBAC adapte (par ressource ou table). Un nombre reduit de workspaces simplifie les requetes et la correlation ; on en separe seulement pour la souverainete, la facturation distincte ou une isolation de securite.
 </details>
 
 ## Domaine 2 - Donnees
@@ -87,23 +87,23 @@ Vous hebergez 200 bases Azure SQL de petites applications, chacune avec des pics
 ### Q7
 Des documents reglementaires doivent etre conserves **7 ans sans modification ni suppression**, meme par un administrateur. Que configurer ?
 
-- A. Un verrou de ressource
-- B. Un acces SAS en lecture seule
-- C. **Immutable storage** (WORM) avec politique de retention verrouillee
-- D. Le chiffrement avec cle client
+- A. Un verrou de ressource de type CanNotDelete
+- B. Un acces SAS limite a la lecture
+- C. Un stockage immuable, avec retention verrouillee
+- D. Un chiffrement avec une cle geree par le client
 
 <details><summary>Reponse</summary>
 
-**C.** Une politique de retention basee sur le temps, une fois verrouillee, empeche modification et suppression. Un verrou de ressource ne protege pas les donnees du blob.
+**C.** *Reponse complete :* Immutable storage (WORM) avec politique de retention verrouillee. Une politique de retention basee sur le temps, une fois verrouillee, empeche modification et suppression. Un verrou de ressource ne protege pas les donnees du blob.
 </details>
 
 ### Q8
 Vous migrez une base SQL Server on-premise vers Azure avec **temps d'arret minimal**. Quel outil ?
 
-- A. Copie manuelle de fichiers .bak par FTP
-- B. **Azure Database Migration Service** (mode en ligne) / Azure Migrate
-- C. Azure Backup
-- D. Data Box
+- A. Une copie du fichier .bak par FTP
+- B. Azure Database Migration Service en ligne
+- C. Une restauration avec Azure Backup
+- D. Un envoi de la base par Data Box
 
 <details><summary>Reponse</summary>
 
@@ -141,14 +141,14 @@ Vous devez repliquer des VM IaaS vers une autre region pour le DR avec un **RPO 
 ### Q11
 Les sauvegardes doivent survivre a une **suppression malveillante** par un attaquant ayant des droits. Que activer ?
 
-- A. Rien, Azure Backup est inviolable
-- B. **Soft delete et immutabilite du coffre Recovery Services**, MFA pour les operations critiques
-- C. Une IP publique
-- D. Un tag "ne pas supprimer"
+- A. Aucun reglage : le coffre est inviolable
+- B. Le soft delete et l'immutabilite du coffre
+- C. Une IP publique reservee au coffre
+- D. Un tag "ne pas supprimer" sur le coffre
 
 <details><summary>Reponse</summary>
 
-**B.** Soft delete conserve les sauvegardes supprimees plusieurs jours ; l'immutabilite empeche la reduction de retention ou la suppression prematuree.
+**B.** *Reponse complete :* Soft delete et immutabilite du coffre Recovery Services, MFA pour les operations critiques. Soft delete conserve les sauvegardes supprimees plusieurs jours ; l'immutabilite empeche la reduction de retention ou la suppression prematuree.
 </details>
 
 ## Domaine 4 - Infrastructure
@@ -169,10 +169,10 @@ Vous avez besoin d'un equilibreur **global HTTP(S)** avec WAF, acceleration et b
 ### Q13
 Des commandes doivent etre traitees **dans l'ordre**, de facon transactionnelle, avec files d'attente de lettres mortes. Quel service de messagerie ?
 
-- A. Event Grid
-- B. Event Hubs
-- C. Storage Queue
-- D. **Service Bus** (sessions, dead-letter)
+- A. Azure Event Grid
+- B. Azure Event Hubs
+- C. Azure Storage Queue
+- D. Azure Service Bus
 
 <details><summary>Reponse</summary>
 
@@ -182,10 +182,10 @@ Des commandes doivent etre traitees **dans l'ordre**, de facon transactionnelle,
 ### Q14
 Une equipe veut deployer des **microservices conteneurises** avec mise a l'echelle jusqu'a zero, sans gerer de cluster Kubernetes. Quel service ?
 
-- A. AKS
+- A. Azure Kubernetes Service
 - B. VM Scale Sets
-- C. **Azure Container Apps**
-- D. Service Fabric
+- C. Azure Container Apps
+- D. Azure Service Fabric
 
 <details><summary>Reponse</summary>
 
@@ -195,25 +195,25 @@ Une equipe veut deployer des **microservices conteneurises** avec mise a l'echel
 ### Q15
 Dans une topologie **hub-spoke**, le trafic des spokes vers Internet doit passer par un pare-feu central. Que configurer ?
 
-- A. Des NSG uniquement
-- B. **Azure Firewall dans le hub + route definie par l'utilisateur (UDR) 0.0.0.0/0** sur les spokes
-- C. Un peering sans route
-- D. Une IP publique sur chaque VM
+- A. Des NSG sur chaque sous-reseau des spokes
+- B. Un Azure Firewall dans le hub et une UDR par defaut
+- C. Un peering direct entre les spokes, sans route
+- D. Une IP publique et un NSG sur chaque VM
 
 <details><summary>Reponse</summary>
 
-**B.** L'UDR force le trafic vers l'appliance du hub. Les NSG filtrent mais ne centralisent pas l'inspection.
+**B.** *Reponse complete :* Azure Firewall dans le hub + route definie par l'utilisateur (UDR) 0.0.0.0/0 sur les spokes. L'UDR force le trafic vers l'appliance du hub. Les NSG filtrent mais ne centralisent pas l'inspection.
 </details>
 
 ### Q16
 Une liaison **ExpressRoute** est critique ; quelle conception ameliore sa resilience a faible cout ?
 
-- A. Aucune redondance
-- B. Ajouter une seconde ExpressRoute dans la meme ville uniquement
-- C. **Ajouter une connexion VPN site-a-site** de secours (ou un second circuit sur un autre site)
-- D. Utiliser uniquement Internet
+- A. Doubler la bande passante du circuit
+- B. Ajouter un second circuit au meme emplacement
+- C. Ajouter un VPN site-a-site de secours
+- D. Remplacer le circuit par un acces Internet
 
 <details><summary>Reponse</summary>
 
-**C.** Un VPN en secours est l'option economique ; pour une haute disponibilite maximale, un second circuit dans un autre emplacement de peering.
+**C.** *Reponse complete :* Ajouter une connexion VPN site-a-site de secours (ou un second circuit sur un autre site). Un VPN en secours est l'option economique ; pour une haute disponibilite maximale, un second circuit dans un autre emplacement de peering.
 </details>

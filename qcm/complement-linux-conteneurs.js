@@ -35,7 +35,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-lin-4-06", lvl:4, dom:"Linux",
   q:"Pourquoi <code>limits.conf</code> ne change-t-il rien pour un daemon systemd ?",
-  choix:["Il n'est appliqué que par PAM, aux sessions","Il ne concerne que l'utilisateur root","Il est ignoré depuis systemd 240","Il faut redémarrer la machine"],
+  choix:["Il n'est appliqué que par PAM, aux sessions","Il ne s'applique qu'à l'utilisateur root et à ses services","Il est ignoré depuis que systemd gère les cgroups v2","Il n'est relu qu'au redémarrage complet de la machine"],
   bonne:0,
   explain:"Un service lancé par systemd ne passe pas par une session PAM. Il faut <code>LimitNOFILE=</code> et <code>LimitNPROC=</code> dans l'unité. C'est la cause du « j'ai pourtant augmenté ulimit » qui ne produit aucun effet." },
 
@@ -48,13 +48,13 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-lin-5-02", lvl:5, dom:"Linux",
   q:"Qu'apporte nftables par rapport à iptables ?",
-  choix:["Une syntaxe unifiée et de meilleures performances","Le support du filtrage applicatif","Le chiffrement natif des flux","La compatibilité IPv6 exclusive"],
+  choix:["Une syntaxe unifiée et de meilleures performances","Le filtrage applicatif de couche 7 sans module externe","Le chiffrement natif des flux entre deux hôtes","La prise en charge d'IPv6, absente d'iptables"],
   bonne:0,
   explain:"Un seul cadre pour IPv4/IPv6/ARP/bridge au lieu de quatre outils, des ensembles et maps natifs pour de grands jeux de règles, et un rechargement atomique. <code>iptables</code> moderne est souvent un frontal traduisant vers nftables." },
 
 { id:"cq-lin-5-03", lvl:5, dom:"Linux",
   q:"À quoi sert auditd, par rapport à journald ?",
-  choix:["Tracer les événements de sécurité du noyau","Centraliser les logs applicatifs","Faire tourner les fichiers de logs","Surveiller les performances système"],
+  choix:["Tracer les événements de sécurité du noyau","Centraliser les logs applicatifs de plusieurs serveurs","Faire tourner et compresser les fichiers de logs","Mesurer les performances des appels système"],
   bonne:0,
   explain:"auditd enregistre les accès à des fichiers sensibles, des appels système ciblés et les changements de privilèges, avec des règles dédiées. En banque, c'est lui qui porte la traçabilité réglementaire : qui a lu quoi, qui a exécuté quoi en root." },
 
@@ -84,7 +84,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-lin-5-08", lvl:5, dom:"Linux",
   q:"Que révèle un grand nombre de sockets en état CLOSE_WAIT ?",
-  choix:["L'application ne ferme pas ses sockets","Le réseau perd des paquets","Le pare-feu coupe les sessions","La charge dépasse la capacité"],
+  choix:["L'application ne ferme pas ses sockets","Le réseau perd les paquets FIN du client","Le pare-feu coupe les sessions inactives","Le backlog d'écoute du serveur est saturé"],
   bonne:0,
   explain:"CLOSE_WAIT signifie que le pair a fermé et que notre application n'a pas appelé <code>close()</code> : c'est un bug applicatif, pas un problème réseau. À distinguer de TIME_WAIT, normal et abondant sur un proxy." },
 
@@ -97,7 +97,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-lin-7-02", lvl:7, dom:"Linux",
   q:"Pour tenir 100 000 connexions simultanées, quel plafond est le plus souvent oublié ?",
-  choix:["Le backlog demandé par l'application","La taille de la mémoire vive","La fréquence du processeur","Le débit de la carte réseau"],
+  choix:["Le backlog demandé par l'application","La taille de la mémoire vive de l'hôte","Le nombre de cœurs alloués au processus","Le débit maximal de la carte réseau"],
   bonne:0,
   explain:"On règle <code>net.core.somaxconn</code> et on oublie que l'application passe sa propre valeur à <code>listen()</code> : c'est le minimum des deux qui s'applique. À vérifier aussi : descripteurs, conntrack, ports éphémères." },
 
@@ -109,25 +109,25 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-lin-7-04", lvl:7, dom:"Linux",
   q:"Quel est le pire endroit où placer un secret sur une VM ?",
-  choix:["Une variable d'environnement du service","Un fichier en 400 dans un tmpfs","Un coffre interrogé au démarrage","Un fichier chiffré par le TPM"],
+  choix:["Une variable d'environnement du service","Un fichier en mode 400 dans un tmpfs","Un coffre interrogé au démarrage du service","Un fichier chiffré dont la clé est dans le TPM"],
   bonne:0,
   explain:"L'environnement d'un processus est lisible dans <code>/proc/&lt;pid&gt;/environ</code> et apparaît souvent dans les dumps et les outils de diagnostic. Préférer un fichier à permissions strictes en mémoire, renouvelé par un agent." },
 
 { id:"cq-lin-7-05", lvl:7, dom:"Linux",
   q:"Pourquoi borner la rotation des logs en TAILLE et pas seulement en durée ?",
-  choix:["Un pic de logs peut saturer le disque avant l'échéance","La compression ne fonctionne que par taille","La durée n'est pas respectée par logrotate","Les logs anciens sont illisibles"],
+  choix:["Un pic de logs peut saturer le disque avant l'échéance","La compression ne s'applique qu'aux rotations par taille","logrotate ne sait pas déclencher une rotation quotidienne","Un fichier trop ancien n'est plus lisible par journald"],
   bonne:0,
   explain:"Une rotation « 30 jours » ne protège pas d'une boucle d'erreurs qui écrit 50 Go en une nuit. On borne les deux, et on met les logs sur une partition séparée pour qu'une saturation ne bloque pas le système." },
 
 { id:"cq-lin-7-06", lvl:7, dom:"Linux",
   q:"Lors d'un test de charge, quel est le facteur limitant le plus fréquent ?",
-  choix:["La base de données ou un pool de connexions","Le processeur du serveur applicatif","La bande passante réseau","La taille du disque système"],
+  choix:["La base de données ou un pool de connexions","Le processeur des serveurs applicatifs","La bande passante entre client et load balancer","Les IOPS du disque système des serveurs web"],
   bonne:0,
   explain:"Le CPU applicatif sature rarement en premier. On mesure jusqu'au point de rupture en observant latence par percentile, iowait, descripteurs et pools, puis on dimensionne avec une marge documentée." },
 
 { id:"cq-lin-7-07", lvl:7, dom:"Linux",
   q:"Quand préfère-t-on une microVM (Firecracker) à un conteneur ?",
-  choix:["Pour exécuter du code non fiable ou multi-tenant","Pour réduire la taille des images","Pour accélérer les déploiements","Pour simplifier le réseau"],
+  choix:["Pour exécuter du code non fiable ou multi-tenant","Pour réduire la taille des images et leur temps de pull","Pour partager le noyau de l'hôte entre les charges","Pour simplifier le réseau entre les services"],
   bonne:0,
   explain:"Une microVM embarque son propre noyau derrière un hyperviseur minimaliste : isolation de VM, démarrage en centaines de millisecondes. C'est ce qui sert de frontière quand un namespace ne suffit pas." },
 
@@ -170,7 +170,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-lin-9-07", lvl:9, dom:"Linux",
   q:"Comment prouver qui a agi en root sur un serveur ?",
-  choix:["Connexion nominative puis sudo, journaux exportés","Historique bash de l'utilisateur root","Fichier de log local d'auditd","Liste des clés SSH autorisées"],
+  choix:["Connexion nominative puis sudo, journaux exportés","Historique bash du compte root, horodaté et sauvegardé","Journal auditd conservé localement sur le serveur","Clés SSH nominatives déposées sur le compte root"],
   bonne:0,
   explain:"Jamais de login root direct ni de mot de passe partagé. Les journaux sudo et auditd doivent partir EN TEMPS RÉEL vers un collecteur que l'administrateur local ne peut pas modifier — sinon un attaquant root efface les traces." },
 
@@ -220,7 +220,7 @@ window.QCM = (window.QCM || []).concat([
 /* ---------- DOCKER & GIT — niveau 7 ---------- */
 { id:"cq-dg-7-01", lvl:7, dom:"Docker",
   q:"Quelle règle de tag adopter pour un registry d'entreprise ?",
-  choix:["Tags immuables, référence par digest en prod","Un tag <code>latest</code> par environnement","Un tag par date de construction","Réécriture du tag à chaque correctif"],
+  choix:["Tags immuables, référence par digest en prod","Un tag <code>latest</code> distinct pour chaque environnement","Un tag par date de construction, réécrit chaque nuit","Un tag de version mineure réécrit à chaque correctif"],
   bonne:0,
   explain:"Un tag réécrit ne prouve rien : on ne sait plus ce qui tourne et le rollback devient impossible. On complète par une politique de rétention automatique, sans laquelle le registry devient un poste de coût majeur." },
 
@@ -244,7 +244,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-dg-7-05", lvl:7, dom:"Git",
   q:"Un binaire compilé de 200 Mo doit-il aller dans Git LFS ?",
-  choix:["Non : il appartient à un gestionnaire d'artefacts","Oui, LFS est fait pour ça","Oui, s'il change rarement","Non : il faut le compresser d'abord"],
+  choix:["Non : il appartient à un gestionnaire d'artefacts","Oui : LFS est précisément conçu pour les binaires compilés","Oui, tant que le binaire change moins d'une fois par mois","Non : il faut d'abord le compresser puis le committer"],
   bonne:0,
   explain:"LFS traite le symptôme. Un artefact de build a sa place dans un registry ou un dépôt d'artefacts, versionné indépendamment du code. Et un gros fichier déjà commité reste dans l'historique tant qu'on ne le réécrit pas." },
 
@@ -263,7 +263,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-dg-8-02", lvl:8, dom:"Docker",
   q:"Pourquoi supprimer un fichier dans une couche ultérieure ne réduit-il pas l'image ?",
-  choix:["La couche précédente conserve le fichier","La suppression n'est pas propagée","Le cache de build le restaure","Le registry le recrée au pull"],
+  choix:["La couche précédente conserve le fichier","La suppression n'est appliquée qu'au démarrage du conteneur","Le cache de build restaure le fichier à chaque étape","Le registry recompose les couches au moment du pull"],
   bonne:0,
   explain:"Les couches sont empilées et immuables : la suppression n'ajoute qu'un marqueur. Il faut installer ET nettoyer dans le MÊME <code>RUN</code>, ou passer par un build multi-stage." },
 
@@ -343,7 +343,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-dg-10-02", lvl:10, dom:"Docker",
   q:"On te demande de conteneuriser un legacy qui écrit partout sur le disque. Que fais-tu ?",
-  choix:["Tu conteneurises avec des volumes, sans le réécrire","Tu refuses tant qu'il n'est pas stateless","Tu proposes une réécriture complète","Tu le laisses en machine virtuelle"],
+  choix:["Tu le conteneurises avec des volumes, sans le réécrire","Tu refuses tant que l'application n'est pas stateless","Tu proposes d'abord une réécriture en microservices","Tu montes tout le système de fichiers de l'hôte en écriture"],
   bonne:0,
   explain:"On assume une étape, pas une cible : volumes pour les chemins d'écriture, un seul réplica, pas de scaling horizontal. Répondre « il faut le réécrire » à une équipe sans budget ferme la discussion." },
 
@@ -355,7 +355,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-dg-10-04", lvl:10, dom:"Git",
   q:"« Quelle est votre stratégie de branches ? » Qu'est-ce qu'ils testent ?",
-  choix:["Si tu relies la stratégie au mode de livraison","Si tu connais GitFlow en détail","Si tu as un avis tranché sur le sujet","Si tu maîtrises les commandes de rebase"],
+  choix:["Si tu relies la stratégie au mode de livraison","Si tu connais GitFlow et ses branches en détail","Si tu défends un avis tranché sur le trunk-based","Si tu maîtrises les commandes de rebase interactif"],
   bonne:0,
   explain:"Trunk-based quand on déploie en continu ; branches de release quand on livre des versions à des tiers ou qu'on maintient plusieurs versions — fréquent en banque. Réciter un schéma sans le relier à la contrainte est ce qu'ils cherchent à détecter." },
 
@@ -367,7 +367,7 @@ window.QCM = (window.QCM || []).concat([
 
 { id:"cq-dg-10-06", lvl:10, dom:"Docker",
   q:"Comment expliquer image et conteneur à un chef de projet ?",
-  choix:["La recette figée et le plat qu'on en prépare","Le modèle objet et son instanciation","Le fichier binaire et son processus","Le disque système et sa machine"],
+  choix:["La recette figée et le plat qu'on en prépare","Le modèle objet et son instance en mémoire","Le binaire compilé et le processus qu'il lance","La machine physique et le système qu'elle héberge"],
   bonne:0,
   explain:"Une analogie du quotidien, zéro jargon, et elle porte l'essentiel : immuabilité de l'image, jetabilité du conteneur. « Classe et instance » ne parle qu'à un développeur." }
 

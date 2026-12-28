@@ -7,7 +7,8 @@
  * Ce qui est produit :
  *   assets/data.js          compteurs + catalogue de certifications, lus par toutes les pages
  *   index.html, qcm.html, quiz.html, formations.html, etude.html,
- *   certifications.html, documentation.html, cours.html   depuis src/
+ *   certifications.html, documentation.html, cours.html,
+ *   landing-zone.html (et -en)   depuis src/
  *   certifs/<id>/index.html et trainer.html               complétés par la barre latérale
  *   sw.js                   VERSION recalculée à partir du contenu généré
  *
@@ -251,7 +252,7 @@ ecrire("assets/data.js",
    ============================================================ */
 const PAGES = ["index.html", "qcm.html", "quiz.html", "formations.html",
                "etude.html", "certifications.html", "documentation.html", "cours.html",
-               "vocabulaire.html"];
+               "vocabulaire.html", "landing-zone.html", "landing-zone-en.html"];
 
 function construire(nom) {
   let html = lire("src", nom);
@@ -303,7 +304,7 @@ if (existe("trainer.html")) {
    ============================================================ */
 const PRECACHE = ["./", "./index.html", "./qcm.html", "./quiz.html", "./formations.html",
   "./etude.html", "./certifications.html", "./documentation.html", "./cours.html", "./trainer.html",
-  "./vocabulaire.html",
+  "./vocabulaire.html", "./landing-zone.html", "./landing-zone-en.html",
   "./assets/shell.css", "./assets/page.css", "./assets/shell.js", "./assets/data.js",
   "./manifest.webmanifest", "./icone.svg"];
 
