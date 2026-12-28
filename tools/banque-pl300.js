@@ -1775,7 +1775,6 @@ module.exports = {
   id: "pl300",
   code: "PL-300",
   titre: "Microsoft Power BI Data Analyst",
-  accent: { clair: ["#9A6700", "#6F4A00", "#FFF6E0"], sombre: ["#F2C811", "#F7D94C", "#332A0A"] },
   domaines: [
     ["prep",  "Préparer"],
     ["model", "Modéliser"],
@@ -1790,7 +1789,7 @@ module.exports = {
   descCode: "Power Query M, DAX, calculs visuels, vue de requête DAX — le format exact de l'examen",
   labsResume: "8 labs dans Power BI Desktop et le service, code M et DAX fournis",
   labsTitre: "dans Power BI Desktop et le service",
-  labsNote: "⚠️ Les labs 1 à 7 se font entièrement dans <strong>Power BI Desktop, qui est gratuit</strong> : aucune dépense, aucun compte à créer. Seul le lab 8 touche au service et demande une licence Pro, un essai Pro de 60 jours, ou une capacité Fabric d'essai. Travaille sur un jeu de données de ton choix — une extraction métier, un CSV public, ou les données d'exemple de Power BI. Pour le lab 8, publie dans un espace de travail dédié aux essais et supprime-le quand tu as fini, afin de ne pas laisser traîner de contenu à moitié configuré.",
+  labsNote: "Les labs 1 à 7 se font entièrement dans <strong>Power BI Desktop, qui est gratuit</strong> : aucune dépense, aucun compte à créer. Seul le lab 8 touche au service et demande une licence Pro, un essai Pro de 60 jours, ou une capacité Fabric d'essai. Travaille sur un jeu de données de ton choix — une extraction métier, un CSV public, ou les données d'exemple de Power BI. Pour le lab 8, publie dans un espace de travail dédié aux essais et supprime-le quand tu as fini, afin de ne pas laisser traîner de contenu à moitié configuré.",
   questions,
   scenarios,
   labs

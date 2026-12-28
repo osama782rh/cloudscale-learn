@@ -6,16 +6,16 @@
  * Le moteur de référence est `certifs/az104/index.html` : c'est lui qui porte
  * l'interface, la répétition espacée, l'examen blanc, les labs et les modes.
  * Ce script n'en change que ce qui est propre à une certification : la banque
- * de questions, les études de cas, les labs, les domaines officiels, la couleur
- * d'accentuation et les textes d'en-tête. Tout le reste est partagé, donc une
- * amélioration de l'interface se fait dans le moteur et se rediffuse d'un coup.
+ * de questions, les études de cas, les labs, les domaines officiels et les textes
+ * d'en-tête. Tout le reste est partagé, donc une amélioration de l'interface se
+ * fait dans le moteur et se rediffuse d'un coup. L'apparence est commune aux douze
+ * simulateurs : assets/simulateur.css.
  *
  * Une configuration de certification (voir tools/banque-*.js) expose :
  *   id, code, titre          identité du simulateur
  *   domaines                 [[clé, libellé], …] — filtre, DOM_LABEL et textes
  *   blancWeights             nombre de questions par domaine dans l'examen blanc
  *   tailleBlanc              longueur annoncée de l'examen blanc
- *   accent                   { clair:[a, deep, soft], sombre:[…] } (optionnel)
  *   descN1, descCode         descriptions des modes où le vocabulaire est propre
  *                            au fournisseur
  *   labsResume/Titre/Note    textes du mode labs
@@ -88,14 +88,6 @@ function construire(c) {
   html = remplacerTableau(html, "LABS", c.labs.trim());
   html = remplacerObjet(html, "SCENARIOS", c.scenarios.trim());
 
-  /* Palette : chaque simulateur porte la couleur de sa famille. */
-  if (c.accent) {
-    html = remplacer(html, "    --accent: #0F6CBD;\n    --accent-deep: #0A4F8C;\n    --accent-soft: #E8F1FA;",
-      `    --accent: ${c.accent.clair[0]};\n    --accent-deep: ${c.accent.clair[1]};\n    --accent-soft: ${c.accent.clair[2]};`, "accent clair");
-    html = remplacer(html, "--accent: #5FB0F0; --accent-deep: #8CC6F5; --accent-soft: #14293C;",
-      `--accent: ${c.accent.sombre[0]}; --accent-deep: ${c.accent.sombre[1]}; --accent-soft: ${c.accent.sombre[2]};`, "accent sombre");
-  }
-
   /* `domaines` est la source unique : il alimente le filtre, DOM_LABEL et les textes. */
   const nbDom = c.domaines.length;
   const domLabel = "{ " + c.domaines.map(([k, lib]) => `${k}:"${lib}"`).join(", ") + " }";
@@ -112,8 +104,8 @@ function construire(c) {
     ["<title>AZ-104 Quiz — Azure Administrator</title>",
      `<title>${c.code} Quiz — ${c.titre}</title>`, "title"],
 
-    ['<h1><span class="az">AZ-104</span> · Quiz d\'entraînement</h1>',
-     `<h1><span class="az">${c.code}</span> · Quiz d'entraînement</h1>`, "h1"],
+    ["<h1><span>AZ-104</span> Azure Administrator</h1>",
+     `<h1><span>${c.code}</span> ${c.titre}</h1>`, "h1"],
 
     ["<p class=\"sub\">Tape ta réponse pour la plupart des questions — comme si c'était le jour J, sans filet. 5 domaines officiels, 3 niveaux, examen blanc pondéré.</p>",
      `<p class="sub">Tape ta réponse pour la plupart des questions — comme si c'était le jour J, sans filet. ${nbDom} domaines officiels, 3 niveaux, examen blanc pondéré.</p>`, "sous-titre"],
@@ -133,10 +125,10 @@ function construire(c) {
     ["10 labs sur ton abonnement Azure, commandes az fournies",
      c.labsResume, "mode labs"],
 
-    ["🧪 Labs guidés — sur ton abonnement Azure",
-     "🧪 Labs guidés — " + c.labsTitre, "titre labs"],
+    ["Labs guidés — sur ton abonnement Azure",
+     "Labs guidés — " + c.labsTitre, "titre labs"],
 
-    ["⚠️ Chaque lab se termine par la suppression du resource group (<code>az group delete</code>) pour ne rien payer inutilement. Remplace <code>&lt;unique&gt;</code> par un suffixe à toi (les noms de webapp/registry sont mondiaux). Utilise le Cloud Shell du portail ou <code>az login</code> en local.",
+    ["Chaque lab se termine par la suppression du resource group (<code>az group delete</code>) pour ne rien payer inutilement. Remplace <code>&lt;unique&gt;</code> par un suffixe à toi (les noms de webapp/registry sont mondiaux). Utilise le Cloud Shell du portail ou <code>az login</code> en local.",
      c.labsNote, "avertissement labs"],
 
     ['const LS_ERRORS = "az104-errors";', `const LS_ERRORS = "${c.id}-errors";`, "clé erreurs"],

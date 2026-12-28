@@ -5,15 +5,15 @@
  *   node build.js --no-trainer   saute l'appel à python3 (garde trainer.html tel quel)
  *
  * Ce qui est produit :
- *   assets/data.js          compteurs + catalogue de certifications, lus par toutes les pages
- *   index.html, qcm.html, quiz.html, formations.html, etude.html,
- *   certifications.html, documentation.html, cours.html,
- *   landing-zone.html (et -en)   depuis src/
- *   certifs/<id>/index.html et trainer.html               complétés par la barre latérale
+ *   assets/data.js          navigation, compteurs et catalogue de certifications
+ *   assets/recherche.js     index de la recherche du site
+ *   *.html à la racine      depuis src/
+ *   certifs/<id>/index.html et trainer.html               complétés par la coquille
  *   sw.js                   VERSION recalculée à partir du contenu généré
  *
  * Les sources : data/ et qcm/ (questions), fiches/ (fiches d'étude),
- * contenus/ (cours markdown), tools/ (catalogues documentation et cours), src/ (gabarits).
+ * contenus/ (cours markdown), tools/ (navigation, catalogues documentation et cours),
+ * src/ (gabarits), assets/*.css et assets/shell.js (thème et coquille).
  */
 const fs = require("fs");
 const path = require("path");
@@ -21,7 +21,9 @@ const crypto = require("crypto");
 const { execFileSync } = require("child_process");
 
 const root = __dirname;
-const { injectShell } = require("./tools/shell.js");
+const { injectShell, version } = require("./tools/shell.js");
+const { FAMILLES, LIENS, FAMILLE_DE, construireNavigation } = require("./tools/navigation.js");
+const { construireIndex } = require("./tools/recherche.js");
 const { DOCS } = require("./tools/documentation.js");
 const { PARCOURS, CERTIF, LABS, EXTERNE } = require("./tools/cours.js");
 const GLOSSAIRE = require("./tools/glossaire.js");
@@ -53,65 +55,66 @@ const DOMAINES = [
    Chaque entrée correspond à un simulateur autonome dans certifs/<id>/index.html,
    dont les questions et les labs sont comptés sur place. `externe:"<clé>"` avec
    une `url` reste possible pour une certification servie par trainer.html.
+   `court` est le nom affiché dans le menu, `cours` l'adresse du cours associé.
    ============================================================ */
 const CERTIFS = [
   { id:"az900", famille:"azure",
-    code:"AZ-900", titre:"Azure Fundamentals", domaines:3,
+    code:"AZ-900", court:"Fundamentals", titre:"Azure Fundamentals", domaines:3,
     examen:"40 à 60 questions · 45 min · 700/1000 requis",
     desc:"Le socle cloud et Azure : modèles de service, régions, coûts, gouvernance. Idéal avant l'AZ-104." },
 
   { id:"az104", famille:"azure",
-    code:"AZ-104", titre:"Azure Administrator Associate", domaines:5,
+    code:"AZ-104", court:"Administrator", titre:"Azure Administrator Associate", domaines:5,
     examen:"40 à 60 questions · ~100 min · 700/1000 requis",
     desc:"Identités et gouvernance, stockage, compute, réseau, supervision. L'examen d'administration Azure le plus large." },
 
   { id:"az204", famille:"azure",
-    code:"AZ-204", titre:"Azure Developer Associate", domaines:5,
+    code:"AZ-204", court:"Developer", titre:"Azure Developer Associate", domaines:5,
     examen:"40 à 60 questions · ~120 min · 700/1000 requis",
     desc:"App Service, Functions, conteneurs, Cosmos DB, Key Vault, Service Bus, Event Grid et APIM." },
 
-  { id:"az305", famille:"azure",
-    code:"AZ-305", titre:"Designing Azure Infrastructure Solutions", domaines:4,
+  { id:"az305", famille:"azure", cours:"trainer.html#/course/az/Cours",
+    code:"AZ-305", court:"Solutions Architect", titre:"Designing Azure Infrastructure Solutions", domaines:4,
     examen:"40 à 60 questions · ~100 à 120 min · 700/1000 requis",
     desc:"Le niveau conception : identité et gouvernance, données, continuité d'activité, infrastructure. Calculs de SLA, choix de redondance et arbitrages de coût." },
 
   { id:"az400", famille:"azure",
-    code:"AZ-400", titre:"Azure DevOps Engineer Expert", domaines:5,
+    code:"AZ-400", court:"DevOps Engineer", titre:"Azure DevOps Engineer Expert", domaines:5,
     examen:"40 à 60 questions · ~150 min · 700/1000 requis",
     desc:"Pipelines, IaC, stratégie de branches, artefacts, sécurité de la chaîne et observabilité." },
 
   { id:"clf", famille:"aws",
-    code:"CLF-C02", titre:"AWS Cloud Practitioner", domaines:4,
+    code:"CLF-C02", court:"Cloud Practitioner", titre:"AWS Cloud Practitioner", domaines:4,
     examen:"65 questions · 90 min · 700/1000 requis",
     desc:"Le socle AWS : concepts, responsabilité partagée, services clés, facturation et support." },
 
   { id:"aws-devops", famille:"aws",
-    code:"DOP-C02", titre:"AWS DevOps Engineer – Professional", domaines:6,
+    code:"DOP-C02", court:"DevOps Engineer Pro", titre:"AWS DevOps Engineer – Professional", domaines:6,
     examen:"75 questions · 180 min · 750/1000 requis",
     desc:"CI/CD, IaC CloudFormation et CDK, résilience, supervision, sécurité et gouvernance multi-comptes." },
 
-  { id:"gcp-devops", famille:"gcp",
-    code:"PCDE", titre:"Google Cloud Professional Cloud DevOps Engineer", domaines:5,
+  { id:"gcp-devops", famille:"gcp", cours:"trainer.html#/course/gcp/Cours",
+    code:"PCDE", court:"Cloud DevOps Engineer", titre:"Google Cloud Professional Cloud DevOps Engineer", domaines:5,
     examen:"~50 questions · 120 min · niveau Professional",
     desc:"SRE et budgets d'erreur, CI/CD sur Cloud Build et Cloud Deploy, GKE, Cloud Logging et Monitoring, gestion d'incidents." },
 
-  { id:"terraform", famille:"hashi",
-    code:"HCTA-004", titre:"HashiCorp Terraform Associate", domaines:9,
+  { id:"terraform", famille:"hashi", cours:"trainer.html#/course/tf/Cours",
+    code:"HCTA-004", court:"Terraform Associate", titre:"HashiCorp Terraform Associate", domaines:9,
     examen:"57 questions · 60 min · closed book",
     desc:"Langage, état, modules et patrons multi-environnements. Un cours avancé complète le simulateur pour l'IaC de l'AZ-400." },
 
   { id:"pl300", famille:"fabric",
-    code:"PL-300", titre:"Microsoft Power BI Data Analyst", domaines:4,
+    code:"PL-300", court:"Power BI Data Analyst", titre:"Microsoft Power BI Data Analyst", domaines:4,
     examen:"40 à 60 questions · 100 min · 700/1000 requis",
     desc:"Le métier d'analyste : préparer en Power Query, modéliser en étoile, écrire le DAX, construire des rapports lisibles, puis publier et sécuriser." },
 
   { id:"dp600", famille:"fabric",
-    code:"DP-600", titre:"Implementing Analytics Solutions Using Microsoft Fabric", domaines:3,
+    code:"DP-600", court:"Fabric Analytics Engineer", titre:"Implementing Analytics Solutions Using Microsoft Fabric", domaines:3,
     examen:"40 à 60 questions · 100 min · 700/1000 requis",
     desc:"Le parcours data de Fabric : OneLake, lakehouse et warehouse, préparation en T-SQL, KQL et Spark, modèles sémantiques en Direct Lake, sécurité et cycle de vie." },
 
   { id:"cka", famille:"k8s",
-    code:"CKA", titre:"Certified Kubernetes Administrator", domaines:5,
+    code:"CKA", court:"Kubernetes Administrator", titre:"Certified Kubernetes Administrator", domaines:5,
     examen:"15 à 20 tâches 100 % pratiques · 2 h · 66 % requis",
     desc:"Format à part : des drills de commandes kubectl à taper, pas des QCM, plus des labs sur cluster réel." }
 ];
@@ -192,8 +195,8 @@ const CATALOGUE = [];
 
 CERTIFS.forEach(c => {
   const base = {
-    id: c.id, code: c.code, titre: c.titre, desc: c.desc, famille: c.famille,
-    examen: c.examen, domaines: c.domaines
+    id: c.id, code: c.code, court: c.court, titre: c.titre, desc: c.desc, famille: c.famille,
+    examen: c.examen, domaines: c.domaines, cours: c.cours
   };
 
   if (c.externe) {
@@ -208,22 +211,22 @@ CERTIFS.forEach(c => {
     console.warn("  ! simulateur introuvable, ignoré :", "certifs/" + c.id + "/index.html");
     return;
   }
-  let html = fs.readFileSync(fichier, "utf8");
+  const html = fs.readFileSync(fichier, "utf8");
   const s = statistiques(html);
   if (!s.questions) console.warn("  ! aucune question détectée dans certifs/" + c.id);
 
-  /* Barre latérale partagée injectée directement dans le simulateur. */
-  html = injectShell(html, 2);
-  fs.writeFileSync(fichier, html, "utf8");
+  /* Clé de la répétition espacée : les pages y lisent la progression. */
+  const srs = (html.match(/LS_SRS = "([^"]+)"/) || [])[1];
+  if (!srs) console.warn("  ! progression introuvable dans certifs/" + c.id);
 
   rapportCertifs.push({ id: c.id, ...s, ko: Math.round(html.length / 1024) });
   CATALOGUE.push(Object.assign(base, {
-    questions: s.questions, labs: s.labs, url: "certifs/" + c.id + "/index.html"
+    questions: s.questions, labs: s.labs, srs, url: "certifs/" + c.id + "/index.html"
   }));
 });
 
 /* ============================================================
-   6. assets/data.js — la source unique de vérité des pages
+   6. assets/data.js et assets/recherche.js — ce que lisent toutes les pages
    ============================================================ */
 const COMPTEURS = {
   qcm: QCM.length,
@@ -241,18 +244,36 @@ const COMPTEURS = {
 };
 CATALOGUE.forEach(c => { COMPTEURS[c.id] = c.questions; });
 
-fs.mkdirSync(path.join(root, "assets"), { recursive: true });
+const NAV = construireNavigation(CATALOGUE, DOCS);
+const INDEX_RECHERCHE = construireIndex({ racine: root, nav: NAV, docs: DOCS, fiches: FICHES, certif: CERTIF, labs: LABS,
+  externe: EXTERNE, glossaire: GLOSSAIRE, domaines: DOMAINES, catalogue: CATALOGUE });
+
 ecrire("assets/data.js",
   "/* Généré par build.js — ne pas éditer à la main. */\n" +
   "window.CSL_COUNTS = " + JSON.stringify(COMPTEURS, null, 2) + ";\n" +
-  "window.CSL_CERTIFS = " + JSON.stringify(CATALOGUE) + ";\n");
+  "window.CSL_CERTIFS = " + JSON.stringify(CATALOGUE) + ";\n" +
+  "window.CSL_FAMILLES = " + JSON.stringify(FAMILLES) + ";\n" +
+  "window.CSL_NAV = " + JSON.stringify(NAV) + ";\n" +
+  "window.CSL_LIENS = " + JSON.stringify(LIENS) + ";\n" +
+  "window.CSL_FAMILLE_DE = " + JSON.stringify(FAMILLE_DE) + ";\n");
+
+ecrire("assets/recherche.js",
+  "/* Généré par build.js — ne pas éditer à la main. */\n" +
+  "window.CSL_RECHERCHE = [\n" + INDEX_RECHERCHE.map(e => JSON.stringify(e)).join(",\n") + "\n];\n");
+
+/* La coquille est injectée dans les simulateurs une fois ces deux fichiers écrits :
+   chaque page les appelle avec leur empreinte. */
+CATALOGUE.filter(c => c.srs).forEach(c => {
+  const f = path.join("certifs", c.id, "index.html");
+  ecrire(f, injectShell(lire(f), 2, c.famille));
+});
 
 /* ============================================================
    7. Génération des pages depuis src/
    ============================================================ */
-const PAGES = ["index.html", "qcm.html", "quiz.html", "formations.html",
-               "etude.html", "certifications.html", "documentation.html", "cours.html",
-               "vocabulaire.html", "landing-zone.html", "landing-zone-en.html"];
+const PAGES = ["index.html", "certifications.html", "entrainement.html", "qcm.html", "quiz.html",
+               "formations.html", "vocabulaire.html", "cours.html", "etude.html",
+               "landing-zone.html", "landing-zone-en.html", "documentation.html"];
 
 function construire(nom) {
   let html = lire("src", nom);
@@ -293,7 +314,7 @@ function construire(nom) {
 console.log("\nPages générées :");
 PAGES.forEach(p => console.log(`  ✓ ${p.padEnd(22)} ${construire(p)} Ko`));
 
-/* trainer.html : généré par python, on y ajoute la barre latérale. */
+/* trainer.html : généré par python, on y ajoute la coquille. */
 if (existe("trainer.html")) {
   ecrire("trainer.html", injectShell(lire("trainer.html"), 0));
   console.log(`  ✓ ${"trainer.html".padEnd(22)} ${(fs.statSync(path.join(root, "trainer.html")).size / 1024).toFixed(0)} Ko`);
@@ -302,10 +323,9 @@ if (existe("trainer.html")) {
 /* ============================================================
    8. Service worker : VERSION dérivée du contenu généré
    ============================================================ */
-const PRECACHE = ["./", "./index.html", "./qcm.html", "./quiz.html", "./formations.html",
-  "./etude.html", "./certifications.html", "./documentation.html", "./cours.html", "./trainer.html",
-  "./vocabulaire.html", "./landing-zone.html", "./landing-zone-en.html",
-  "./assets/shell.css", "./assets/page.css", "./assets/shell.js", "./assets/data.js",
+const PRECACHE = ["./", ...[...PAGES, "trainer.html"].map(p => "./" + p),
+  ...["theme.css", "shell.css", "page.css", "simulateur.css", "shell.js", "data.js", "progression.js", "recherche.js"]
+    .map(f => "./assets/" + version(f)),
   "./manifest.webmanifest", "./icone.svg"];
 
 /* L'empreinte couvre le contenu préchargé, la liste elle-même et la stratégie
@@ -321,7 +341,7 @@ const strategie = sw
 
 const empreinte = crypto.createHash("sha1");
 PRECACHE.forEach(f => {
-  const p = path.join(root, f.replace("./", ""));
+  const p = path.join(root, f.replace("./", "").split("?")[0]);
   if (f !== "./" && fs.existsSync(p)) empreinte.update(fs.readFileSync(p));
 });
 empreinte.update(PRECACHE.join("\n"));
@@ -350,5 +370,16 @@ INDEX.forEach(f => {
   console.log(`  ${f.titre.padEnd(24)} ${String(tot).padStart(4)} questions · QCM ${nq}/10 · libre ${nl}/10${(nq < 10 || nl < 10) ? "  ← trous" : ""}`);
 });
 
-console.log(`\nTotal : ${QCM.length} QCM, ${LIBRE.length} réponses libres, ${COMPTEURS.certifsQuestions} questions de certification,`);
+/* Une entrée du menu, du plan de travail ou de la recherche qui ne mène nulle part arrête le build. */
+const adresses = [
+  ...NAV.flatMap(e => [e, ...(e.items || []), ...(e.groupes || []).flatMap(g => [g, ...g.items])]).map(x => x.href),
+  ...Object.values(LIENS).flat().map(l => l.href),
+  ...PARCOURS.flatMap(e => e.faire.map(f => f[1])),
+  ...INDEX_RECHERCHE.map(e => e[3]).filter(u => !/^https?:/.test(u))
+];
+const mortes = [...new Set(adresses.filter(u => !existe(u.split("#")[0])))];
+if (mortes.length) { console.error("\nAdresses introuvables : " + mortes.join(", ")); process.exitCode = 1; }
+
+console.log(`\nRecherche : ${INDEX_RECHERCHE.length} entrées, ${(fs.statSync(path.join(root, "assets/recherche.js")).size / 1024).toFixed(0)} Ko`);
+console.log(`Total : ${QCM.length} QCM, ${LIBRE.length} réponses libres, ${COMPTEURS.certifsQuestions} questions de certification,`);
 console.log(`        ${FICHES.length} fiches, ${COMPTEURS.docs} références de documentation, ${CATALOGUE.length} certifications.`);

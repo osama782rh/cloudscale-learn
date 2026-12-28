@@ -1950,7 +1950,6 @@ module.exports = {
   id: "dp600",
   code: "DP-600",
   titre: "Implementing Analytics Solutions Using Microsoft Fabric",
-  accent: { clair: ["#0B7A52", "#07583B", "#E6F4EE"], sombre: ["#4AD991", "#7FE3B5", "#0F2E21"] },
   domaines: [
     ["maint", "Maintenir la solution"],
     ["prep",  "Préparer les données"],
@@ -1964,7 +1963,7 @@ module.exports = {
   descCode: "T-SQL, KQL, DAX, PySpark, Power Query M, TMDL — le format exact de l'examen",
   labsResume: "8 labs sur ton tenant Fabric, requêtes et code fournis",
   labsTitre: "sur ton tenant Fabric",
-  labsNote: "⚠️ Ces labs tiennent dans l'essai Fabric de 60 jours, qui offre une capacité équivalente à un F64 : aucune dépense n'est nécessaire. Crée un espace de travail dédié aux labs et <strong>supprime-le à la fin du lab 8</strong> — c'est le seul vrai ménage à faire, puisque tout vit dedans. Si tu travailles sur une capacité payante, pense à la mettre en pause hors de tes sessions : le calcul cesse d'être facturé, le stockage OneLake non. Les labs 2, 4, 7 et 8 démarrent des sessions Spark ou des flux d'événements, à ne pas laisser tourner.",
+  labsNote: "Ces labs tiennent dans l'essai Fabric de 60 jours, qui offre une capacité équivalente à un F64 : aucune dépense n'est nécessaire. Crée un espace de travail dédié aux labs et <strong>supprime-le à la fin du lab 8</strong> — c'est le seul vrai ménage à faire, puisque tout vit dedans. Si tu travailles sur une capacité payante, pense à la mettre en pause hors de tes sessions : le calcul cesse d'être facturé, le stockage OneLake non. Les labs 2, 4, 7 et 8 démarrent des sessions Spark ou des flux d'événements, à ne pas laisser tourner.",
   questions,
   scenarios,
   labs

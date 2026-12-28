@@ -4,35 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Documentation — CloudScale Learn</title>
-<meta name="description" content="Documentation de référence Azure, AWS, Google Cloud, Terraform, Kubernetes, CI/CD, SRE et sécurité, avec l'essentiel intégré.">
-<meta name="theme-color" content="#0b0f17">
+<meta name="description" content="Documentation de référence Azure, AWS, Google Cloud, Fabric, Terraform, Kubernetes, CI/CD, SRE et sécurité, avec l'essentiel de chaque domaine.">
 <link rel="stylesheet" href="assets/page.css">
 </head>
 <body>
 <main class="page" id="csl-main">
 
   <header class="ph">
-    <div class="eyebrow">Documentation</div>
-    <h1>La doc utile, <span>sans le bruit</span></h1>
-    <p>Pour chaque domaine : <b>l'essentiel intégré</b> dans la page — à lire ici, sans sortir du site — puis
-       la documentation de référence triée par usage. Les liens externes s'ouvrent dans un nouvel onglet.</p>
+    <h1>Documentation</h1>
+    <p>Pour chaque domaine, l'essentiel à lire ici, puis les pages officielles qui valent le détour, classées par usage.
+       La documentation officielle fait toujours foi.</p>
   </header>
 
-  <div class="chips" id="raccourcis"></div>
-
   <div class="filt">
-    <input type="search" id="q" placeholder="Rechercher dans la documentation (ex. KQL, budget d'erreur, for_each, NSG…)" aria-label="Rechercher">
-    <span class="res" id="res"></span>
+    <input type="search" id="q" placeholder="Filtrer les références (KQL, budget d'erreur, for_each, NSG…)" aria-label="Filtrer les références">
+    <span class="res" id="res" role="status"></span>
   </div>
+  <nav class="chips" id="domaines" aria-label="Domaines"></nav>
 
+  <div class="grid gauto" id="sommaire"></div>
   <div id="sections"></div>
-
-  <footer class="pf">
-    <a href="index.html">← Tableau de bord</a>
-    <a href="cours.html">Bibliothèque de cours</a>
-    <a href="etude.html">Fiches d'étude</a>
-    <span class="sp">Les mémos sont relus à chaque mise à jour ; la doc officielle fait toujours foi.</span>
-  </footer>
 </main>
 
 <script>
@@ -41,78 +32,47 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const nbLiens = d => d.liens.reduce((n, g) => n + g.l.length, 0);
+const total = DOCS.reduce((n, d) => n + nbLiens(d), 0);
+const point = d => `<span class="pt"${d.couleur ? ` data-fam="${d.couleur}"` : ""}></span>`;
 
-/* ---------- raccourcis ---------- */
-$("#raccourcis").innerHTML = DOCS.map(d =>
-  `<a href="#${d.id}">${esc(d.titre)}<span class="n">${nbLiens(d)}</span></a>`).join("");
+const reference = x => `<a class="lnk" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">
+  <span class="t">${esc(x.t)}</span><span class="k">${esc(x.k)}</span><span class="d">${esc(x.d)}</span></a>`;
+const groupe = (titre, liens) => `<div class="grp"><h3>${esc(titre)}</h3><div class="links">${liens.map(reference).join("")}</div></div>`;
 
-/* ---------- sections ---------- */
-$("#sections").innerHTML = DOCS.map(d => `
-  <section class="sec${d.couleur ? " c-" + d.couleur : ""}" id="${d.id}">
-    <header>
-      <h3>${esc(d.titre)}</h3>
-      <span class="cnt">${nbLiens(d)} références</span>
-    </header>
-    <p class="lead">${esc(d.accroche)}</p>
-    <details class="memo" open>
-      <summary>L'essentiel à retenir</summary>
-      <div class="memo-in"><dl>
-        ${d.memo.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}
-      </dl></div>
-    </details>
-    ${d.liens.map(g => `
-      <div class="grp">
-        <h4>${esc(g.g)}</h4>
-        <div class="links">
-          ${g.l.map(x => `
-            <a class="lnk" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"
-               data-q="${esc((x.t + " " + x.d + " " + x.k + " " + d.titre + " " + g.g).toLowerCase())}">
-              <span class="k">${esc(x.k)}</span>
-              <span class="t">${esc(x.t)}</span>
-              <span class="d">${esc(x.d)}</span>
-            </a>`).join("")}
-        </div>
-      </div>`).join("")}
-  </section>`).join("");
+const section = d => `<section class="sec">
+  <header>${point(d)}<h2>${esc(d.titre)}</h2><span class="cnt">${nbLiens(d)} références</span></header>
+  <p class="lead">${esc(d.accroche)}</p>
+  <div class="memo"><h3>L'essentiel à retenir</h3>
+    <dl>${d.memo.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl></div>
+  ${d.liens.map(g => groupe(g.g, g.l)).join("")}</section>`;
 
-/* ---------- recherche ---------- */
-const liens = [...document.querySelectorAll("a.lnk")];
-const total = liens.length;
-
-function filtrer() {
+/* Trois états : un filtre saisi, un domaine ouvert (documentation.html#azure), le sommaire. */
+function rendre() {
   const q = $("#q").value.trim().toLowerCase();
-  let vus = 0;
-  liens.forEach(a => {
-    const ok = !q || a.dataset.q.includes(q);
-    a.classList.toggle("hidden", !ok);
-    if (ok) vus++;
-  });
-  document.querySelectorAll(".grp").forEach(g => {
-    g.classList.toggle("hidden", !g.querySelector("a.lnk:not(.hidden)"));
-  });
-  document.querySelectorAll("section.sec").forEach(s => {
-    const n = s.querySelectorAll("a.lnk:not(.hidden)").length;
-    s.classList.toggle("hidden", q && !n);
-    const memo = s.querySelector(".memo");
-    if (memo) memo.classList.toggle("hidden", !!q);
-    const cnt = s.querySelector(".cnt");
-    if (cnt) cnt.textContent = (q ? n : s.querySelectorAll("a.lnk").length) + " références";
-  });
-  $("#res").textContent = q ? `${vus} / ${total} références` : `${total} références`;
+  const choisi = DOCS.find(d => d.id === location.hash.slice(1));
+
+  $("#domaines").innerHTML = `<a href="#tous"${choisi || q ? "" : ' class="on" aria-current="true"'}>Tous</a>` + DOCS.map(d =>
+    `<a href="#${d.id}"${d === choisi && !q ? ' class="on" aria-current="true"' : ""}>${point(d)}${esc(d.court)}</a>`).join("");
+
+  if (q) {
+    const trouves = DOCS.map(d => [d, d.liens.flatMap(g => g.l.filter(x =>
+      `${x.t} ${x.d} ${x.k} ${d.titre} ${g.g}`.toLowerCase().includes(q)))]).filter(([, l]) => l.length);
+    const n = trouves.reduce((s, [, l]) => s + l.length, 0);
+    $("#sommaire").innerHTML = "";
+    $("#sections").innerHTML = trouves.map(([d, l]) => groupe(d.titre, l)).join("") ||
+      '<p class="note">Aucune référence. La recherche du site (⌘K ou Ctrl K) couvre aussi les cours, les fiches et les glossaires.</p>';
+    $("#res").textContent = `${n} sur ${total} références`;
+    return;
+  }
+  $("#res").textContent = `${total} références`;
+  $("#sommaire").innerHTML = choisi ? "" : DOCS.map(d => `<a class="card" href="#${d.id}"><b>${esc(d.titre)}</b>
+    <p>${esc(d.accroche)}</p><span class="bas">${nbLiens(d)} références</span></a>`).join("");
+  $("#sections").innerHTML = choisi ? section(choisi) : "";
 }
 
-$("#q").addEventListener("input", filtrer);
-filtrer();
-
-/* Ouvre la bonne section quand on arrive par une ancre de la barre latérale. */
-function viserAncre() {
-  const id = location.hash.slice(1);
-  if (!id) return;
-  const el = document.getElementById(id);
-  if (el) { $("#q").value = ""; filtrer(); el.scrollIntoView({ block: "start" }); }
-}
-addEventListener("hashchange", viserAncre);
-viserAncre();
+$("#q").addEventListener("input", rendre);
+addEventListener("hashchange", () => { $("#q").value = ""; rendre(); scrollTo(0, 0); });
+rendre();
 </script>
 </body>
 </html>

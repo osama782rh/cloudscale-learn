@@ -125,8 +125,11 @@ def main():
             p = d / fname
             if p.exists():
                 courses.append({"track": tid, "doc": label, "md": p.read_text(encoding="utf-8")})
+    # Le debut de contenus/README.md decrit le depot : le site commence aux examens.
+    vue = (ROOT / "README.md").read_text(encoding="utf-8")
+    vue = vue[vue.index("## Vue d'ensemble des examens"):]
     courses.append({"track": "all", "doc": "Vue d'ensemble",
-                    "md": (ROOT / "README.md").read_text(encoding="utf-8")})
+                    "md": "# Comparer les examens et planifier\n\n" + vue.replace("`questions.md`", "questions")})
     data = {"tracks": TRACKS, "questions": questions, "courses": courses}
     tpl = (ROOT / "trainer_template.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")

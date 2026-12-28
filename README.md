@@ -1,30 +1,26 @@
 # CloudScale Learn
 
 Plateforme d'entraînement et de montée en compétences **cloud & DevOps**.
-Site statique, sans dépendance, installable hors ligne (PWA).
+Site statique, sans dépendance à installer, utilisable hors ligne (PWA).
 
 👉 <https://osama782rh.github.io/cloudscale-learn/>
 
 ## Ce que contient le site
 
-Une barre latérale unique, présente sur **toutes** les pages, donne accès à cinq espaces.
+Le site tient en six espaces, toujours dans le même ordre dans la barre latérale. Seul
+l'espace ouvert est déplié. Une recherche (⌘K, Ctrl K ou « / ») couvre toutes les pages, et un
+fil d'Ariane rappelle où l'on se trouve, avec des liens « Voir aussi » vers le même éditeur.
 
-### 1. Quiz
+| Espace | Page d'entrée | Contenu |
+|--------|---------------|---------|
+| Accueil | `index.html` | Recherche, reprise des pages récentes et des questions dues, accès aux espaces |
+| Certifications | `certifications.html` | Douze simulateurs d'examen, par éditeur (`#azure`, `#aws`…) |
+| Quiz | `entrainement.html` | Choix multiples, réponses libres, révision par domaine, vocabulaire, carnet d'erreurs |
+| Cours | `cours.html` | Plan de travail, fiches d'étude, cours de certification, labs, ressources externes |
+| Architecture | `landing-zone.html` | Plans interactifs Azure et Google Cloud, et leur comparatif |
+| Documentation | `documentation.html` | L'essentiel de dix domaines et leurs références officielles |
 
-| Page | Contenu |
-|------|---------|
-| `qcm.html` | Choix multiples, 10 niveaux, explication de chaque mauvaise réponse |
-| `quiz.html` | Réponses libres à taper, mêmes niveaux, mode exigeant |
-| `formations.html` | Révision par domaine (11 domaines × 10 niveaux, dans les deux modes) |
-
-`vocabulaire.html` réunit le glossaire anglais / français et un quiz à réponse tapée
-(énoncé en français, terme anglais à saisir).
-
-Les deux banques ont leur propre répétition espacée (6 paliers) et leur « révision du jour ».
-
-### 2. Quiz par fournisseur
-
-Un entraînement par certification, regroupé par éditeur dans la barre latérale.
+### Certifications
 
 | Éditeur | Certifications |
 |---------|----------------|
@@ -33,47 +29,55 @@ Un entraînement par certification, regroupé par éditeur dans la barre latéra
 | Google Cloud | PCDE (Professional Cloud DevOps Engineer) |
 | Microsoft Fabric & Power BI | PL-300 (Power BI Data Analyst), DP-600 (Fabric Analytics Engineer) |
 | HashiCorp | Terraform Associate, Terraform avancé |
-| Kubernetes / CNCF | CKA |
+| Kubernetes (CNCF) | CKA |
 
-Les douze certifications partagent le même simulateur : `certifs/<id>/index.html`
-— 3 niveaux, code à compléter, études de cas, labs, examen blanc pondéré sur les
-pourcentages officiels, répétition espacée.
+Chaque simulateur est dans `certifs/<id>/index.html` : niveaux, code à compléter, études de cas,
+labs, examen blanc pondéré sur les pourcentages officiels, répétition espacée.
 
 Le moteur de référence est `certifs/az104/index.html`. Les simulateurs AZ-305, PCDE,
-DP-600 et PL-300 en sont dérivés par `node tools/make-certif.js`, qui n'y remplace que ce qui est propre
-à une certification : banque de questions, études de cas, labs, domaines officiels,
-pondérations, couleur d'accentuation et textes d'en-tête. Le contenu de chacune vit dans
-`tools/banque-<id>.js`. Une amélioration de l'interface se fait donc dans le moteur,
-puis se rediffuse d'un coup.
+DP-600 et PL-300 en sont dérivés par `node tools/make-certif.js`, qui n'y remplace que ce qui
+est propre à une certification : questions, études de cas, labs, domaines officiels,
+pondérations et textes d'en-tête. Le contenu de chacune vit dans `tools/banque-<id>.js`.
 
-`trainer.html` complète les simulateurs par les **cours longs** d'AZ-305, de PCDE et de
-Terraform avancé, construits à partir des fichiers Markdown de `contenus/`.
-La route `#/course/<track>/<doc>` ouvre un cours, `#/quiz/<az|gcp|tf>` les questions
-du cours et `#/notebook` le carnet d'erreurs.
+### Quiz
 
-`certifications.html` reprend l'ensemble avec filtre par éditeur et tableau des examens blancs.
+| Page | Contenu |
+|------|---------|
+| `qcm.html` | Choix multiples, 10 niveaux, explication de chaque mauvaise réponse |
+| `quiz.html` | Réponses libres à taper, mêmes niveaux, mode exigeant |
+| `formations.html` | Révision par domaine (`#terraform`, `#kubernetes`…), 10 niveaux, dans les deux modes |
+| `vocabulaire.html` | Quiz du français vers l'anglais, et glossaire (`#glossaire`) |
 
-### 3. Documentation — `documentation.html`
+Les deux banques ont leur propre répétition espacée (6 paliers) et leur « révision du jour ».
 
-Neuf domaines (Azure, AWS, Google Cloud, Terraform/IaC, Kubernetes, CI/CD & GitOps,
-Observabilité & SRE, socle Linux/réseau/Git, Sécurité & FinOps). Pour chacun :
+### Cours
 
-- **l'essentiel intégré** dans la page, à lire sans sortir du site ;
-- la documentation de référence triée par usage, avec recherche plein texte.
+`etude.html#<fiche>` affiche les fiches d'étude. `trainer.html` sert les cours longs d'AZ-305,
+de PCDE et de Terraform, construits à partir des fichiers Markdown de `contenus/` :
+`#/course/<track>/<doc>` ouvre un cours, `#/quiz/<az|gcp|tf>` ses questions et `#/notebook` le
+carnet d'erreurs. Le rendu enrichi des cours longs demande une connexion (bibliothèque marked).
 
-Le catalogue est dans `tools/documentation.js`.
+### Architecture
 
-### 4. Cours — `cours.html`
+Plans complets de deux landing zones : flux à suivre pas à pas, filtres par domaine et par couche
+OSI, zoom, et un comparatif des services équivalents. Les vues s'ouvrent par `#azure`, `#gcp` et
+`#comparaison`. Version anglaise : `landing-zone-en.html`. Les deux pages s'éditent dans `src/`.
 
-Plan de travail en 6 étapes, fiches d'étude, cours de certification, labs Terraform
-et ressources externes. Le catalogue est dans `tools/cours.js`.
+## Apparence
 
-### 5. Architecture — `landing-zone.html`
+Une seule palette, sombre, dans `assets/theme.css`. Aucune page ne redéfinit ces couleurs.
 
-Plans complets de deux landing zones, **Azure** et **Google Cloud** : flux à suivre pas à pas,
-filtres par famille, zoom, et un comparatif des services équivalents.
-Les vues s'ouvrent directement par `#azure`, `#gcp` et `#comparaison`.
-Version anglaise : `landing-zone-en.html`. Les deux pages s'éditent dans `src/`.
+- L'accent bleu signale ce qui se clique ou ce qui est sélectionné.
+- Vert, rouge et ambre sont réservés à juste, faux et attention.
+- La couleur d'un éditeur (`--azure`, `--aws`…) sert de repère, jamais d'état. On la pose avec
+  `data-fam="azure"`, puis `var(--fam)`.
+
+| Feuille | Portée |
+|---------|--------|
+| `assets/theme.css` | Couleurs et polices, sur toutes les pages |
+| `assets/shell.css` | Barre latérale, barre mobile, fil d'Ariane, recherche |
+| `assets/page.css` | Pages de contenu et quiz transverses |
+| `assets/simulateur.css` | Les douze simulateurs |
 
 ## Développement
 
@@ -89,10 +93,12 @@ node audit.js              # trous de couverture et longueur des réponses, banq
 
 1. régénère `trainer.html` via `python3 contenus/build-trainer.py` ;
 2. compte les questions et les labs des simulateurs de `certifs/` ;
-3. écrit `assets/data.js` (compteurs + catalogue de certifications) ;
+3. écrit `assets/data.js` (compteurs, certifications, menu) et `assets/recherche.js` (index de recherche) ;
 4. génère les pages du site depuis `src/` en y inlinant les questions et les fiches ;
-5. injecte la barre latérale partagée dans toutes les pages, y compris `certifs/*/index.html` ;
-6. recalcule `VERSION` dans `sw.js` à partir du contenu produit — plus rien à incrémenter à la main.
+5. injecte le thème et la barre latérale dans toutes les pages, y compris `certifs/*/index.html`,
+   avec une empreinte `?v=` sur chaque fichier de `assets/` ;
+6. vérifie que chaque adresse du menu et de la recherche existe (sort en erreur sinon) ;
+7. recalcule `VERSION` dans `sw.js` à partir du contenu produit : rien à incrémenter à la main.
 
 ### Où éditer quoi
 
@@ -106,13 +112,16 @@ node audit.js              # trous de couverture et longueur des réponses, banq
 | Banques des simulateurs dérivés (AZ-305, PCDE, DP-600, PL-300) | `tools/banque-<id>.js` + `node tools/make-certif.js` |
 | Liens de documentation | `tools/documentation.js` |
 | Plan de travail, labs, ressources externes | `tools/cours.js` |
-| Entrées de la barre latérale | `assets/shell.js` (constante `NAV`) |
+| Menu, fil d'Ariane, liens « Voir aussi » | `tools/navigation.js` |
+| Contenu de la recherche | `tools/recherche.js` |
+| Comportement du menu et de la recherche | `assets/shell.js` |
+| Couleurs | `assets/theme.css` |
 | Catalogue des certifications | `build.js` (constante `CERTIFS`) |
-| Familles d'éditeurs et leurs couleurs | `assets/page.css`, `assets/shell.js`, `src/index.html`, `src/certifications.html` |
+| Éditeurs | `tools/navigation.js` (constante `FAMILLES`), couleur dans `assets/theme.css` |
 | Gabarits de pages | `src/*.html` |
 
 **Généré, à ne pas éditer à la main** : les `.html` de la racine, `assets/data.js`,
-`assets/trainer-counts.json` et la section `FICHIERS` de `sw.js`.
+`assets/recherche.js`, `assets/trainer-counts.json` et la section `FICHIERS` de `sw.js`.
 Les simulateurs `certifs/*/index.html` sont éditables, mais `build.js` y réinjecte
 la barre latérale entre les marqueurs `<!--CSL:HEAD-->` et `<!--CSL:FOOT-->`.
 Exceptions : `certifs/az305/`, `certifs/gcp-devops/`, `certifs/dp600/` et `certifs/pl300/`
@@ -130,4 +139,6 @@ dans les QCM, les simulateurs et l'entraîneur (seuil dans `tools/biais.js`).
 
 Tout est stocké dans le `localStorage` du navigateur :
 `csl_quiz_v1`, `csl_qcm_v1`, `certif-trainer-v1` et une clé par simulateur de certification.
+`assets/progression.js` relit ces clés, sans jamais les modifier, pour afficher l'avancement sur
+l'accueil et les pages d'entrée. `csl_recents_v1` garde les six dernières pages ouvertes.
 La progression enregistrée sous les anciennes clés est reprise automatiquement au premier chargement.

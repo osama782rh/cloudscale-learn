@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr" class="csl-shell">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — CloudScale Learn</title>
+<meta name="description" content="Choix multiples, réponses libres, révision par domaine, vocabulaire anglais et carnet d'erreurs.">
+<link rel="stylesheet" href="assets/page.css?v=c4c4b519">
+<script src="assets/progression.js?v=35e9f457"></script>
+<style>
+  .grand{padding:24px}
+  .grand h2{margin:0 0 6px;font-size:21px;font-weight:660;letter-spacing:-.012em}
+  .grand p{margin:0 0 16px;color:var(--muted);font-size:15px}
+  .grand .bar{margin:0 0 8px}
+  .grand .etat{margin:0 0 18px;font-size:13.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .methode{margin:16px 0 0;padding-left:22px;max-width:74ch;color:var(--muted)}
+  .methode li{margin:9px 0;padding-left:4px} .methode b{color:var(--ink)}
+</style>
+<!--CSL:HEAD-->
+<meta name="theme-color" content="#12161f">
+<link rel="stylesheet" href="assets/theme.css?v=fdfe3e5c">
+<link rel="stylesheet" href="assets/shell.css?v=f0c70d25">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg">
+<script src="assets/data.js?v=0a2db56a"></script>
+<!--/CSL:HEAD-->
+</head>
+<body>
+<main class="page" id="csl-main">
+
+  <header class="ph">
+    <h1>Quiz</h1>
+    <p>Deux banques de questions sur dix niveaux, tous sujets confondus : reconnais d'abord la bonne réponse,
+       puis apprends à la formuler. Pour un examen précis, passe par les <a href="certifications.html">certifications</a>.</p>
+  </header>
+
+  <div class="grid g2" id="banques"></div>
+  <div class="grid g3" id="outils" style="margin-top:14px"></div>
+
+  <h2 class="sh">Quel mode choisir</h2>
+  <div class="wrapx"><table class="t">
+    <thead><tr><th>Ton besoin</th><th>Le bon mode</th></tr></thead>
+    <tbody>
+      <tr><td>Découvrir un sujet sans se décourager</td><td><a href="qcm.html">Choix multiples</a>, niveaux 1 à 3</td></tr>
+      <tr><td>Vérifier que tu sais vraiment expliquer</td><td><a href="quiz.html">Réponses libres</a>, au même niveau</td></tr>
+      <tr><td>Combler un point faible précis</td><td><a href="formations.html">Révision par domaine</a></td></tr>
+      <tr><td>Préparer un examen daté</td><td><a href="certifications.html">Le simulateur de la certification</a>, puis son examen blanc</td></tr>
+      <tr><td>Reprendre ce que tu as raté dans les cours</td><td><a href="trainer.html#/notebook">Carnet d'erreurs</a></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 class="sh">La méthode qui marche</h2>
+  <ol class="methode">
+    <li><b>Formule la réponse à voix haute</b> avant de cliquer, avec la raison. Ajoute un chiffre ou une valeur par défaut quand il en existe.</li>
+    <li><b>Lis l'explication même quand tu as juste.</b> Les mauvaises propositions sont des erreurs que l'on entend réellement.</li>
+    <li><b>À 85 % sur un niveau, passe en réponses libres</b> au même niveau.</li>
+    <li><b>Reviens chaque jour pour la révision du jour.</b> Chaque mode espace les rappels sur six paliers.</li>
+    <li><b>Pour un choix d'architecture, cherche d'abord la contrainte principale :</b> coût, disponibilité, sécurité ou effort d'exploitation.</li>
+  </ol>
+</main>
+
+<script>
+const N = window.CSL_COUNTS, P = window.CSL_PROGRES;
+const nb = n => n.toLocaleString("fr-FR");
+
+document.querySelector("#banques").innerHTML = [
+  ["Choix multiples", "Reconnais la bonne réponse et lis pourquoi les autres sont fausses.", "qcm.html", "csl_qcm_v1", N.qcm, ""],
+  ["Réponses libres", "Tape la réponse avec tes mots. C'est le mode exigeant, celui qui prépare à l'oral.", "quiz.html", "csl_quiz_v1", N.libre, " sec"]
+].map(([t, d, u, cle, total, sec]) => {
+  const p = P.banque(cle, total), part = Math.round(p.acquises / total * 100);
+  return `<section class="card grand"><h2>${t}</h2><p>${d}</p>
+    <div class="bar"><i style="width:${part}%"></i></div>
+    <p class="etat">${p.vues ? `${nb(p.acquises)} acquise${p.acquises > 1 ? "s" : ""} sur ${nb(total)}, ${nb(p.aRevoir)} à revoir aujourd'hui` : `${nb(total)} questions, pas encore commencé`}</p>
+    <div class="actions"><a class="btn${p.vues ? "" : sec}" href="${u}">${p.vues ? "Reprendre" : "Commencer"}</a></div></section>`;
+}).join("");
+
+document.querySelector("#outils").innerHTML = [
+  ["Révision par domaine", "Terraform, Kubernetes, réseau, sécurité : un sujet, un niveau, le mode de ton choix.", "formations.html", N.domaines + " domaines"],
+  ["Vocabulaire anglais", "Le glossaire du métier et un quiz du français vers l'anglais.", "vocabulaire.html", N.vocab + " termes à retrouver"],
+  ["Carnet d'erreurs", "Les questions des cours que tu as ratées ou marquées, jusqu'à ce qu'il soit vide.", "trainer.html#/notebook", "Cours AZ-305, PCDE et Terraform"]
+].map(([t, d, u, bas]) => `<a class="card" href="${u}"><b>${t}</b><p>${d}</p><span class="bas">${bas}</span></a>`).join("");
+</script>
+<!--CSL:FOOT-->
+<script src="assets/shell.js?v=e38cc845" data-csl-root="./" data-csl-index="assets/recherche.js?v=a5160098"></script>
+<script>
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+<!--/CSL:FOOT-->
+</body>
+</html>

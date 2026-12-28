@@ -1215,7 +1215,6 @@ module.exports = {
   id: "az305",
   code: "AZ-305",
   titre: "Designing Azure Infrastructure Solutions",
-  accent: { clair: ["#0F6CBD", "#0A4F8C", "#E8F1FA"], sombre: ["#5FB0F0", "#8CC6F5", "#14293C"] },
   domaines: [
     ["iden",  "Identité & gouvernance"],
     ["data",  "Données"],
@@ -1230,7 +1229,7 @@ module.exports = {
   descCode: "Bicep, JSON de policy et de rôle, KQL, az CLI — le format exact de l'examen",
   labsResume: "8 labs de conception sur ton abonnement Azure, commandes az fournies",
   labsTitre: "conception sur ton abonnement Azure",
-  labsNote: "⚠️ Chaque lab se termine par la suppression du resource group (<code>az group delete</code>) pour ne rien payer inutilement. Le lab 6 déploie un Azure Firewall et le lab 7 deux plans App Service Premium : ce sont les deux à ne pas laisser tourner. Remplace <code>&lt;unique&gt;</code> par un suffixe à toi (les noms de compte de stockage, de serveur SQL et de webapp sont mondiaux). Utilise le Cloud Shell du portail ou <code>az login</code> en local.",
+  labsNote: "Chaque lab se termine par la suppression du resource group (<code>az group delete</code>) pour ne rien payer inutilement. Le lab 6 déploie un Azure Firewall et le lab 7 deux plans App Service Premium : ce sont les deux à ne pas laisser tourner. Remplace <code>&lt;unique&gt;</code> par un suffixe à toi (les noms de compte de stockage, de serveur SQL et de webapp sont mondiaux). Utilise le Cloud Shell du portail ou <code>az login</code> en local.",
   questions,
   scenarios,
   labs

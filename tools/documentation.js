@@ -9,7 +9,7 @@
  */
 const DOCS = [
   {
-    id: "azure", titre: "Microsoft Azure", couleur: "azure",
+    id: "azure", titre: "Microsoft Azure", court: "Azure", couleur: "azure",
     accroche: "Le fournisseur sur lequel portent AZ-900, AZ-104, AZ-204, AZ-305 et AZ-400.",
     memo: [
       ["Hiérarchie", "Management group → abonnement → groupe de ressources → ressource. Une ressource appartient à <b>un seul</b> groupe ; les stratégies et RBAC s'héritent du haut vers le bas."],
@@ -52,7 +52,7 @@ const DOCS = [
   },
 
   {
-    id: "aws", titre: "Amazon Web Services", couleur: "aws",
+    id: "aws", titre: "Amazon Web Services", court: "AWS", couleur: "aws",
     accroche: "Pour CLF-C02 (fondamentaux) et DOP-C02 (DevOps Engineer Professional).",
     memo: [
       ["Organisation", "Organizations → OU → comptes. Le <b>compte</b> est la frontière d'isolation et de facturation ; les SCP plafonnent ce qu'un compte peut faire, même pour son root."],
@@ -91,7 +91,7 @@ const DOCS = [
   },
 
   {
-    id: "gcp", titre: "Google Cloud", couleur: "gcp",
+    id: "gcp", titre: "Google Cloud", court: "Google Cloud", couleur: "gcp",
     accroche: "Le terrain du Professional Cloud DevOps Engineer : SRE, Cloud Build, GKE, SLO.",
     memo: [
       ["Hiérarchie", "Organisation → dossiers → projets → ressources. Le <b>projet</b> porte la facturation, les API activées et les quotas. Les Org Policies descendent toute la hiérarchie."],
@@ -132,7 +132,60 @@ const DOCS = [
   },
 
   {
-    id: "iac", titre: "Terraform & Infrastructure as Code", couleur: "hashi",
+    id: "fabric", titre: "Microsoft Fabric & Power BI", court: "Fabric & Power BI", couleur: "fabric",
+    accroche: "La plateforme de données Microsoft, au programme du PL-300 et du DP-600.",
+    memo: [
+      ["OneLake", "Un seul lac par organisation, inclus d'office. Tous les moteurs Fabric y lisent et y écrivent le même format, <b>Delta Parquet</b>. Un <b>raccourci</b> pointe vers la donnée (ADLS Gen2, S3, Google Cloud Storage…) sans la copier."],
+      ["Lakehouse ou warehouse", "Lakehouse : fichiers et tables, écriture en <b>Spark</b>, lecture SQL seulement. Warehouse : écriture en <b>T-SQL</b> avec transactions sur plusieurs tables. Dans les deux cas, la donnée est du Delta dans OneLake."],
+      ["Modes de stockage", "<b>Import</b> : copie en mémoire, le plus rapide, à actualiser. <b>DirectQuery</b> : la source est interrogée à chaque visuel. <b>Direct Lake</b> : lecture directe des tables Delta de OneLake, sans import."],
+      ["Modèle en étoile", "Une table de faits au centre, des dimensions autour, des relations <b>un à plusieurs</b> filtrées dans un seul sens. Le filtre bidirectionnel est l'exception, à justifier."],
+      ["DAX", "Une <b>colonne calculée</b> est évaluée à l'actualisation et stockée ; une <b>mesure</b> est évaluée à l'affichage, selon les filtres. <code>CALCULATE</code> est la fonction qui change ce contexte de filtre."],
+      ["Power Query", "Le <b>query folding</b> renvoie les transformations à la source sous forme de requête native. Une étape qui le casse fait tout rapatrier : place les filtres le plus tôt possible."],
+      ["Sécurité", "Quatre rôles d'espace de travail : Admin, Member, Contributor, Viewer. La <b>sécurité au niveau des lignes</b> (RLS) ne s'applique qu'aux Viewers, pas à ceux qui peuvent modifier l'espace."],
+      ["Cycle de vie", "<b>Intégration Git</b> pour versionner un espace de travail, <b>pipelines de déploiement</b> pour passer de développement à test puis production."]
+    ],
+    liens: [
+      { g: "Portails de référence", l: [
+        { t: "Documentation Microsoft Fabric", u: "https://learn.microsoft.com/fabric/", d: "Le point d'entrée de toutes les charges de travail.", k: "officiel" },
+        { t: "Documentation Power BI", u: "https://learn.microsoft.com/power-bi/", d: "Modèles, rapports, partage et administration.", k: "officiel" },
+        { t: "Choisir un magasin de données", u: "https://learn.microsoft.com/fabric/fundamentals/decision-guide-data-store", d: "Lakehouse, warehouse, eventhouse ou base SQL : le tableau de décision.", k: "guide" },
+        { t: "Licences et capacités", u: "https://learn.microsoft.com/fabric/enterprise/licenses", d: "Ce que permet chaque licence, par utilisateur et par capacité.", k: "référence" }
+      ]},
+      { g: "Stockage et ingénierie", l: [
+        { t: "OneLake", u: "https://learn.microsoft.com/fabric/onelake/onelake-overview", d: "Organisation du lac, espaces de travail et éléments.", k: "officiel" },
+        { t: "Raccourcis OneLake", u: "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts", d: "Sources acceptées et règles d'autorisation.", k: "officiel" },
+        { t: "Lakehouse", u: "https://learn.microsoft.com/fabric/data-engineering/lakehouse-overview", d: "Tables, fichiers et point de terminaison SQL.", k: "officiel" },
+        { t: "Data warehouse", u: "https://learn.microsoft.com/fabric/data-warehouse/", d: "T-SQL, transactions et performance.", k: "officiel" },
+        { t: "Real-Time Intelligence", u: "https://learn.microsoft.com/fabric/real-time-intelligence/", d: "Eventstream, eventhouse et requêtes KQL.", k: "officiel" }
+      ]},
+      { g: "Modèle et rapports", l: [
+        { t: "Schéma en étoile", u: "https://learn.microsoft.com/power-bi/guidance/star-schema", d: "La page à lire avant toute modélisation.", k: "guide" },
+        { t: "Conseils Power BI", u: "https://learn.microsoft.com/power-bi/guidance/", d: "Relations, DirectQuery, DAX : les bonnes pratiques officielles.", k: "guide" },
+        { t: "Direct Lake", u: "https://learn.microsoft.com/fabric/fundamentals/direct-lake-overview", d: "Fonctionnement, limites et repli sur DirectQuery.", k: "officiel" },
+        { t: "Actualisation incrémentielle", u: "https://learn.microsoft.com/power-bi/connect-data/incremental-refresh-overview", d: "Partitions et paramètres RangeStart et RangeEnd.", k: "officiel" },
+        { t: "Analyseur de performances", u: "https://learn.microsoft.com/power-bi/create-reports/performance-analyzer", d: "Trouver le visuel ou la mesure qui ralentit un rapport.", k: "outil" }
+      ]},
+      { g: "Langages", l: [
+        { t: "Référence DAX", u: "https://learn.microsoft.com/dax/", d: "Toutes les fonctions, avec exemples.", k: "référence" },
+        { t: "DAX Guide", u: "https://dax.guide/", d: "La même référence, plus rapide à parcourir et plus commentée.", k: "référence" },
+        { t: "DAX Patterns", u: "https://www.daxpatterns.com/", d: "Cumuls, comparaisons de périodes, clients nouveaux : les modèles prêts à adapter.", k: "guide" },
+        { t: "Power Query", u: "https://learn.microsoft.com/power-query/", d: "Connecteurs et transformations.", k: "officiel" },
+        { t: "Query folding", u: "https://learn.microsoft.com/power-query/query-folding-basics", d: "Quelles étapes sont renvoyées à la source.", k: "guide" },
+        { t: "Langage M", u: "https://learn.microsoft.com/powerquery-m/", d: "La syntaxe derrière Power Query.", k: "référence" }
+      ]},
+      { g: "Exploitation et examens", l: [
+        { t: "Rôles d'espace de travail", u: "https://learn.microsoft.com/fabric/fundamentals/roles-workspaces", d: "Qui peut lire, modifier, partager.", k: "référence" },
+        { t: "Sécurité au niveau des lignes", u: "https://learn.microsoft.com/fabric/security/service-admin-row-level-security", d: "Définir les rôles et les tester.", k: "officiel" },
+        { t: "Intégration Git", u: "https://learn.microsoft.com/fabric/cicd/git-integration/intro-to-git-integration", d: "Relier un espace de travail à une branche.", k: "officiel" },
+        { t: "Pipelines de déploiement", u: "https://learn.microsoft.com/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines", d: "Promouvoir du développement à la production.", k: "officiel" },
+        { t: "Guide d'étude PL-300", u: "https://learn.microsoft.com/credentials/certifications/resources/study-guides/pl-300", d: "Les compétences évaluées, à jour.", k: "examen" },
+        { t: "Guide d'étude DP-600", u: "https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-600", d: "Les compétences évaluées, à jour.", k: "examen" }
+      ]}
+    ]
+  },
+
+  {
+    id: "iac", titre: "Terraform & Infrastructure as Code", court: "Terraform & IaC", couleur: "hashi",
     accroche: "L'outil transverse : il sert aux trois clouds et à la certification HashiCorp.",
     memo: [
       ["Le cycle", "<code>init</code> (providers + backend) → <code>validate</code> → <code>plan</code> (diff) → <code>apply</code> → <code>destroy</code>. Le plan compare <b>configuration</b>, <b>état</b> et <b>réalité</b>."],
@@ -170,7 +223,7 @@ const DOCS = [
   },
 
   {
-    id: "k8s", titre: "Kubernetes & conteneurs", couleur: "k8s",
+    id: "k8s", titre: "Kubernetes & conteneurs", court: "Kubernetes", couleur: "k8s",
     accroche: "Du Dockerfile au cluster : la base du CKA et de toute question d'architecture conteneurisée.",
     memo: [
       ["Boucle de réconciliation", "On déclare un <i>état désiré</i> ; les contrôleurs rapprochent l'état réel. Deployment → ReplicaSet → Pods. Un Pod n'est jamais réparé : il est <b>remplacé</b>."],
@@ -205,7 +258,7 @@ const DOCS = [
   },
 
   {
-    id: "cicd", titre: "CI/CD & GitOps", couleur: "", 
+    id: "cicd", titre: "CI/CD & GitOps", court: "CI/CD", couleur: "",
     accroche: "La chaîne de livraison : intégration, déploiement progressif, réconciliation Git.",
     memo: [
       ["CI vs CD", "Intégration continue = chaque commit est construit et testé. Livraison continue = l'artefact est <b>prêt</b> à partir. Déploiement continu = il part automatiquement."],
@@ -239,7 +292,7 @@ const DOCS = [
   },
 
   {
-    id: "sre", titre: "Observabilité & SRE", couleur: "", 
+    id: "sre", titre: "Observabilité & SRE", court: "SRE", couleur: "",
     accroche: "Mesurer, alerter juste, tenir un engagement de fiabilité.",
     memo: [
       ["Les trois piliers", "Métriques (agrégées, bon marché, pour alerter), logs (événements détaillés, pour comprendre), traces (le chemin d'une requête entre services, pour localiser)."],
@@ -270,7 +323,7 @@ const DOCS = [
   },
 
   {
-    id: "socle", titre: "Linux, réseau, Git", couleur: "", 
+    id: "socle", titre: "Linux, réseau, Git", court: "Linux, réseau, Git", couleur: "",
     accroche: "Le socle non négociable : c'est là qu'un entretien technique commence vraiment.",
     memo: [
       ["Permissions", "<code>644</code> fichier lisible, <code>600</code> secret, <code>755</code> exécutable ou répertoire, <code>400</code> clé privée. Sur un répertoire, <code>x</code> = traverser et <code>r</code> = lister."],
@@ -303,7 +356,7 @@ const DOCS = [
   },
 
   {
-    id: "securite", titre: "Sécurité, conformité & FinOps", couleur: "", 
+    id: "securite", titre: "Sécurité, conformité & FinOps", court: "Sécurité & FinOps", couleur: "",
     accroche: "Les deux sujets qui font la différence entre un exécutant et un profil senior.",
     memo: [
       ["Moindre privilège", "Un droit s'accorde pour une tâche, une étendue et une durée. Élévation juste-à-temps (PIM, assume-role, impersonation), et revue périodique des accès."],
