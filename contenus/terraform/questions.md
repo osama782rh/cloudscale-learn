@@ -1,7 +1,7 @@
 # Questions Terraform - Associate, avancé et scénarios (GCP / Azure)
 
-58 questions en 6 parties. Les réponses sont masquées : essayez d'abord, **écrivez votre raisonnement**, puis vérifiez.
-Quand la question montre du code, **prédisez le résultat du `plan`** avant d'ouvrir la réponse.
+58 questions en 6 parties. Les réponses sont masquées : essaie d'abord, **écris ton raisonnement**, puis vérifie.
+Quand la question montre du code, **prédis le résultat du `plan`** avant d'ouvrir la réponse.
 
 | Partie | Questions | Niveau |
 |--------|-----------|--------|
@@ -31,7 +31,7 @@ Que fait `terraform init` ? *(choisir 3)*
 </details>
 
 ### Q2
-Quelle séquence garantit que vous appliquez **exactement** ce qui a été relu en revue de code ?
+Quelle séquence garantit que tu appliques **exactement** ce qui a été relu en revue de code ?
 
 - A. `terraform apply -auto-approve` après le merge
 - B. `terraform plan -out=tfplan`, revue, puis `terraform apply tfplan`
@@ -44,7 +44,7 @@ Quelle séquence garantit que vous appliquez **exactement** ce qui a été relu 
 </details>
 
 ### Q3
-Vous modifiez à la main un tag dans la console cloud. Au prochain `terraform plan`, que se passe-t-il ?
+Tu modifies à la main un tag dans la console cloud. Au prochain `terraform plan`, que se passe-t-il ?
 
 - A. Il ignore la dérive, car il ne lit que le state
 - B. Il détecte la dérive et propose de la corriger
@@ -122,7 +122,7 @@ Qu'est-ce que le **state** ?
 </details>
 
 ### Q9
-Un collègue lance `terraform apply` pendant que votre pipeline en exécute un sur le même state. Que se passe-t-il avec un backend GCS ou azurerm ?
+Un collègue lance `terraform apply` pendant que ton pipeline en exécute un sur le même state. Que se passe-t-il avec un backend GCS ou azurerm ?
 
 - A. Les deux s'exécutent et la dernière écriture gagne
 - B. Le second échoue avec `Error acquiring the state lock`
@@ -186,7 +186,7 @@ resource "local_file" "f" {
   content  = "x"
 }
 ```
-Vous supprimez `"b"` de la liste. Que montre le plan ?
+Tu supprimes `"b"` de la liste. Que montre le plan ?
 
 - A. `f[1]` est détruit et `f[2]` est conservé
 - B. `f[1]` est modifié et `f[2]` est détruit
@@ -387,7 +387,7 @@ Pourquoi les provisioners sont-ils considérés comme **dernier recours** ?
 ## C. State et refactoring
 
 ### Q27
-Vous renommez `google_storage_bucket.logs` en `google_storage_bucket.audit` dans le code. Comment éviter la destruction/recréation du bucket ?
+Tu renommes `google_storage_bucket.logs` en `google_storage_bucket.audit` dans le code. Comment éviter la destruction/recréation du bucket ?
 
 - A. Ajouter un bloc `import`, avec l'id de `logs`
 - B. Ajouter un bloc `moved`, de `logs` vers `audit`
@@ -413,7 +413,7 @@ Une ressource existe déjà dans le cloud (créée à la main). Quelle approche 
 </details>
 
 ### Q29
-Vous voulez que Terraform **cesse de gérer** une ressource sans la détruire. Quelle approche moderne ?
+Tu veux que Terraform **cesse de gérer** une ressource sans la détruire. Quelle approche moderne ?
 
 - A. Un bloc `moved` sans destination
 - B. Un bloc `removed` avec `destroy = false`
@@ -517,7 +517,7 @@ Les workspaces CLI conviennent-ils pour séparer dev et prod ?
 </details>
 
 ### Q37
-Vous migrez le state du backend local vers GCS. Quelles étapes ?
+Tu migres le state du backend local vers GCS. Quelles étapes ?
 
 - A. Déclarer le backend, puis `init -reconfigure`
 - B. Déclarer le backend, puis `init -migrate-state`
@@ -677,7 +677,7 @@ Dans quel ordre le risque est-il croissant ? `google_project_iam_member`, `googl
 
 <details><summary>Réponse</summary>
 
-**B.** *Réponse complète :* `member` (ajoute un membre) < `binding` (remplace tous les membres d'un rôle) < `policy` (remplace toute la policy). `iam_policy` peut vous verrouiller hors du projet. Par défaut, `iam_member`.
+**B.** *Réponse complète :* `member` (ajoute un membre) < `binding` (remplace tous les membres d'un rôle) < `policy` (remplace toute la policy). `iam_policy` peut te verrouiller hors du projet. Par défaut, `iam_member`.
 </details>
 
 ### Q49
@@ -694,7 +694,7 @@ Dans quel ordre le risque est-il croissant ? `google_project_iam_member`, `googl
 </details>
 
 ### Q50
-`terraform apply` retourne `Error 409: ... already exists` pour un bucket GCS créé manuellement. Que faites-vous ?
+`terraform apply` retourne `Error 409: ... already exists` pour un bucket GCS créé manuellement. Que fais-tu ?
 
 - A. Supprimer le bucket, puis relancer l'apply
 - B. Importer le bucket, puis aligner la configuration
@@ -707,7 +707,7 @@ Dans quel ordre le risque est-il croissant ? `google_project_iam_member`, `googl
 </details>
 
 ### Q51
-Sur Azure, votre pipeline s'authentifie avec un client secret qui expire tous les 6 mois et a déjà fuité une fois. Alternative ?
+Sur Azure, ton pipeline s'authentifie avec un client secret qui expire tous les 6 mois et a déjà fuité une fois. Alternative ?
 
 - A. Un secret plus long, valable deux ans
 - B. Une federated credential OIDC, sans secret
@@ -733,7 +733,7 @@ Une fonctionnalité Azure toute récente n'est **pas encore supportée** par `az
 </details>
 
 ### Q53
-Vous gérez le state Azure dans un compte de stockage. Quelles mesures de sécurité ? *(choisir 3)*
+Tu gères le state Azure dans un compte de stockage. Quelles mesures de sécurité ? *(choisir 3)*
 
 - A. Accès par **Entra ID (RBAC)** (`use_azuread_auth`) plutôt que clé de compte
 - B. **Soft delete et versioning** des blobs
@@ -772,7 +772,7 @@ Une **dépendance circulaire** : `a` dépend de `b` et inversement (ex. règle d
 </details>
 
 ### Q56
-Le plan indique `# aws_db_instance.main must be replaced ... forces replacement` après un changement de variable. Que faites-vous **avant** d'appliquer ?
+Le plan indique `# aws_db_instance.main must be replaced ... forces replacement` après un changement de variable. Que fais-tu **avant** d'appliquer ?
 
 <details><summary>Réponse</summary>
 
@@ -791,7 +791,7 @@ Le service API **réordonne ou normalise** la valeur (ordre, casse, valeurs par 
 </details>
 
 ### Q58
-Votre `plan` prend 25 minutes et le state fait 80 Mo. Quelles actions, par ordre d'efficacité ?
+Ton `plan` prend 25 minutes et le state fait 80 Mo. Quelles actions, par ordre d'efficacité ?
 
 <details><summary>Réponse</summary>
 
@@ -813,4 +813,4 @@ Votre `plan` prend 25 minutes et le state fait 80 Mo. Quelles actions, par ordre
 | 35-43 | Correct : refaire les labs 1-3 puis retenter |
 | < 35 | Relire module 08 puis ce cours, refaire les labs |
 
-Après le test : pour chaque erreur, **écrivez un mini exemple HCL** qui illustre le point et exécutez-le avec `terraform plan` (labs en `labs/`).
+Après le test : pour chaque erreur, **écris un mini exemple HCL** qui illustre le point et exécute-le avec `terraform plan` (labs en `labs/`).

@@ -1,7 +1,7 @@
 # GCP DevOps Engineer - Approfondissement (théorie et compétences)
 
 À lire **après** le [cours](README.md). Ce document descend d'un niveau : mécanismes internes, calculs, configurations concrètes.
-Chaque section se termine par **"Savoir-faire"** : ce que vous devez être capable de faire sans aide.
+Chaque section se termine par **"Savoir-faire"** : ce que tu dois être capable de faire sans aide.
 
 ## Sommaire
 1. [IAM : évaluation des droits et identités](#1-iam--évaluation-des-droits-et-identités)
@@ -40,9 +40,9 @@ Points clés :
 
 | Type | Créé par | Usage |
 |------|----------|-------|
-| **Géré par l'utilisateur** | Vous | Vos workloads/pipelines |
+| **Géré par l'utilisateur** | Toi | Tes workloads/pipelines |
 | **Par défaut** (Compute/App Engine) | Google à l'activation de l'API | **À éviter** (rôle Editor historique) ; désactiver l'octroi automatique par Org Policy |
-| **Agents de service** (service agents) | Google | Permettent à un service Google d'agir dans votre projet (ex. Cloud Build SA, `service-PROJECTNUM@gcp-sa-...`) : **ne pas modifier à la légère** |
+| **Agents de service** (service agents) | Google | Permettent à un service Google d'agir dans ton projet (ex. Cloud Build SA, `service-PROJECTNUM@gcp-sa-...`) : **ne pas modifier à la légère** |
 
 ### 1.3 Impersonation et chaînes de délégation
 
@@ -118,7 +118,7 @@ timeout: 1800s
 | Sujet | À savoir |
 |-------|----------|
 | **Compte de service du build** | Utiliser un SA **spécifié** (`serviceAccount:` dans le build/trigger) avec droits minimaux ; par défaut un SA historique (évolution des comptes par défaut : vérifier la doc) |
-| **Private pool** | Workers dans un VPC Google peerable à votre VPC : accès à ressources privées, **egress contrôlable**, taille de machine configurable ; **pas** d'IP publique fixe par défaut (utiliser Cloud NAT pour une IP stable) |
+| **Private pool** | Workers dans un VPC Google peerable à ton VPC : accès à ressources privées, **egress contrôlable**, taille de machine configurable ; **pas** d'IP publique fixe par défaut (utiliser Cloud NAT pour une IP stable) |
 | **VPC Service Controls** | Cloud Build peut être placé dans un périmètre ; private pools recommandés |
 | **Secrets** | `availableSecrets` -> **variables d'env** par étape ; jamais en substitution |
 | **Provenance SLSA** | Cloud Build génère une provenance signée des images (attestation) ; vérifiable par Binary Authorization |
@@ -190,7 +190,7 @@ Release (immuable, images + manifestes RENDUS par Skaffold)
 
 | Notion | Détail |
 |--------|--------|
-| **Standard vs Autopilot** | Standard : vous gérez les node pools ; Autopilot : Google gère nœuds, facturation par ressources de pod, durcissement par défaut |
+| **Standard vs Autopilot** | Standard : tu gères les node pools ; Autopilot : Google gère nœuds, facturation par ressources de pod, durcissement par défaut |
 | **Zonal vs régional** | Régional = control plane et nœuds répartis sur 3 zones (HA) |
 | **Release channels** | Rapid / Regular / Stable / Extended : mises à jour automatiques du cluster |
 | **Maintenance windows / exclusions** | Contrôler quand les mises à jour automatiques ont lieu |
@@ -282,7 +282,7 @@ Exemple : 4 pods, CPU moyen 90 %, cible 60 % => `ceil(4 x 90/60) = 6`.
 
 - **SLI** (ratio) = bons événements / événements valides.
 - **Error budget** = `1 - SLO`, exprimé en **événements** (requêtes) ou en **temps**.
-- **Burn rate** = `taux d'erreur observe / (1 - SLO)`. Burn rate **1** = vous consommez exactement le budget sur la fenêtre ; **10** = vous l'épuisez 10 fois plus vite.
+- **Burn rate** = `taux d'erreur observe / (1 - SLO)`. Burn rate **1** = tu consommes exactement le budget sur la fenêtre ; **10** = tu l'épuises 10 fois plus vite.
 
 ### 5.2 Exemple complet
 
@@ -304,7 +304,7 @@ SLO : **99,9 %** de requêtes réussies sur **30 jours**. Trafic : 10 000 000 re
 
 ### 5.3 SLO composés et dépendances
 
-- Service dépendant de N composants **en série** : disponibilité maximale ~ **produit** des disponibilités. 3 dépendances à 99,9 % => `0,999^3 = 99,7 %` : votre SLO de 99,9 % est **impossible** sans redondance/dégradation.
+- Service dépendant de N composants **en série** : disponibilité maximale ~ **produit** des disponibilités. 3 dépendances à 99,9 % => `0,999^3 = 99,7 %` : ton SLO de 99,9 % est **impossible** sans redondance/dégradation.
 - **Redondance en parallèle** : `1 - (1-A)(1-B)`.
 - Une **dégradation gracieuse** (cache, mode lecture seule) permet un SLO supérieur à celui de la dépendance la plus faible.
 

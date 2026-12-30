@@ -5,7 +5,7 @@
 ## Domaine 1 - Identité, gouvernance et supervision
 
 ### Q1
-Vous devez garantir que **toutes les nouvelles ressources** de 30 abonnements reçoivent automatiquement un paramètre de diagnostic vers Log Analytics. Quelle solution ?
+Tu dois garantir que **toutes les nouvelles ressources** de 30 abonnements reçoivent automatiquement un paramètre de diagnostic vers Log Analytics. Quelle solution ?
 
 - A. Une policy `Audit` sur chacun des 30 abonnements
 - B. Une policy `DeployIfNotExists` sur un management group
@@ -44,7 +44,7 @@ Une application sur une VM Azure doit lire un secret dans Key Vault **sans stock
 </details>
 
 ### Q4
-Vous concevez l'espace de travail **Log Analytics**. Aucune contrainte de souveraineté des données, équipes multiples. Quelle conception est recommandée par défaut ?
+Tu conçois l'espace de travail **Log Analytics**. Aucune contrainte de souveraineté des données, équipes multiples. Quelle conception est recommandée par défaut ?
 
 - A. Un workspace par ressource surveillée
 - B. Un workspace centralisé, avec RBAC
@@ -72,7 +72,7 @@ Une application mondiale doit lire ses **propres écritures immédiatement** ave
 </details>
 
 ### Q6
-Vous hébergez 200 bases Azure SQL de petites applications, chacune avec des pics à des moments différents. Quelle option optimise le coût ?
+Tu héberges 200 bases Azure SQL de petites applications, chacune avec des pics à des moments différents. Quelle option optimise le coût ?
 
 - A. 200 bases provisionnées individuellement au pic
 - B. **Un pool élastique (elastic pool)**
@@ -98,7 +98,7 @@ Des documents réglementaires doivent être conservés **7 ans sans modification
 </details>
 
 ### Q8
-Vous migrez une base SQL Server on-premise vers Azure avec **temps d'arrêt minimal**. Quel outil ?
+Tu migres une base SQL Server on-premise vers Azure avec **temps d'arrêt minimal**. Quel outil ?
 
 - A. Une copie du fichier .bak par FTP
 - B. Azure Database Migration Service en ligne
@@ -126,7 +126,7 @@ Une application dépend en série de deux composants avec SLA **99,95 %** et **9
 </details>
 
 ### Q10
-Vous devez répliquer des VM IaaS vers une autre région pour le DR avec un **RPO de quelques minutes** et des plans de basculement orchestrés. Quel service ?
+Tu dois répliquer des VM IaaS vers une autre région pour le DR avec un **RPO de quelques minutes** et des plans de basculement orchestrés. Quel service ?
 
 - A. Azure Backup
 - B. **Azure Site Recovery**
@@ -154,7 +154,7 @@ Les sauvegardes doivent survivre à une **suppression malveillante** par un atta
 ## Domaine 4 - Infrastructure
 
 ### Q12
-Vous avez besoin d'un équilibreur **global HTTP(S)** avec WAF, accélération et basculement entre régions. Quel service ?
+Tu as besoin d'un équilibreur **global HTTP(S)** avec WAF, accélération et basculement entre régions. Quel service ?
 
 - A. Azure Load Balancer
 - B. Application Gateway

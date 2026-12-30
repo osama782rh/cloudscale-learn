@@ -197,7 +197,7 @@ AppRequests
 
 | | Hub-spoke manuel | Virtual WAN |
 |---|------------------|-------------|
-| Administration | Vous gérez routage/peerings | **Managé** (routage automatique, transit) |
+| Administration | Tu gères routage/peerings | **Managé** (routage automatique, transit) |
 | Échelle | Dizaines de spokes | Centaines de branches/VNets |
 | Flexibilité | Maximale (NVA custom) | Moindre, mais intégrations (NVA partenaires, SD-WAN) |
 | Quand ? | Peu de sites, besoins spécifiques | **Beaucoup de branches**, minimiser l'exploitation |
@@ -243,7 +243,7 @@ Résilience : circuits dans **plusieurs emplacements de peering** pour survivre 
 - **DNS** : sans zone `privatelink.*` liée au VNet (et aux résolveurs on-prem via **forwarders/Private Resolver**), le nom résout vers l'IP **publique** -> échec quand l'accès public est coupé.
 - **NSG/UDR** sur sous-réseau de PE : support à activer (`PrivateEndpointNetworkPolicies`).
 - **Service Endpoint** : route optimisée, IP source privée visible par le service, **pas** d'accès on-prem, ressource accessible **publiquement** malgré tout.
-- **Private Link Service** : exposer **votre** service derrière un Standard LB à d'autres VNets/tenants.
+- **Private Link Service** : exposer **ton** service derrière un Standard LB à d'autres VNets/tenants.
 
 **Savoir-faire** : dessiner un hub-spoke avec pare-feu, gateway et DNS privé ; expliquer pourquoi un PE ne marche pas depuis le on-prem (DNS) ; choisir le bon LB en 10 secondes.
 

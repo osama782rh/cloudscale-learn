@@ -5,7 +5,7 @@
 ## A. State et refactoring
 
 ### Q1
-Vous renommez `aws_instance.web` en `aws_instance.app` dans le code sans détruire la ressource. Quelle méthode déclarative ?
+Tu renommes `aws_instance.web` en `aws_instance.app` dans le code sans détruire la ressource. Quelle méthode déclarative ?
 
 - A. Un `state rm`, suivi d'un `apply`
 - B. Un bloc `moved`, de `web` vers `app`
@@ -31,7 +31,7 @@ Comment importer une ressource existante **en code** (Terraform >= 1.5) et gén�
 </details>
 
 ### Q3
-Une liste de `count = 3` ressources : vous retirez l'élément du **milieu**. Quel est le problème ?
+Une liste de `count = 3` ressources : tu retires l'élément du **milieu**. Quel est le problème ?
 
 - A. Les indices sont conservés, avec un trou
 - B. Les indices se décalent et touchent les suivantes
@@ -111,7 +111,7 @@ Que fait `terraform apply -replace="aws_instance.web"` ?
 </details>
 
 ### Q9
-Vous devez générer un nombre variable de blocs `ingress` dans une ressource. Quelle construction ?
+Tu dois générer un nombre variable de blocs `ingress` dans une ressource. Quelle construction ?
 
 - A. Un bloc `ingress` avec `count`
 - B. Un bloc `dynamic` avec `for_each`
@@ -205,7 +205,7 @@ Quel outil teste un module avec des **assertions** sans créer d'infrastructure 
 </details>
 
 ### Q16
-Vous voulez retirer une ressource de la gestion Terraform **sans la détruire** dans le cloud. Quelle commande/bloc ?
+Tu veux retirer une ressource de la gestion Terraform **sans la détruire** dans le cloud. Quelle commande/bloc ?
 
 - A. Un `destroy -target` ou un bloc `moved`
 - B. Un `state rm` ou un bloc `removed`

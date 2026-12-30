@@ -1,4 +1,4 @@
-# ETAPE 1 : copiez ce fichier en main.tf, puis terraform init && terraform apply
+# ETAPE 1 : copie ce fichier en main.tf, puis terraform init && terraform apply
 terraform {
   required_providers {
     local = {

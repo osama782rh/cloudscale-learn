@@ -204,7 +204,7 @@ Remplace Container Registry (GCR, déprécié). Stocke **images Docker/OCI, Helm
 
 | Fonction | Détail |
 |----------|--------|
-| **Dépôts standard** | Vos propres artefacts |
+| **Dépôts standard** | Tes propres artefacts |
 | **Dépôts remote** | Proxy/cache de dépôts publics (Docker Hub, PyPI, npm, Maven Central) : fiabilité, pas de rate limit |
 | **Dépôts virtuels** | Un point d'entrée qui agrège plusieurs dépôts (priorités) : protection contre le *dependency confusion* |
 | **Artifact Analysis** | Scan de vulnérabilités automatique à la poussée, SBOM, métadonnées de provenance |
@@ -707,8 +707,8 @@ Condition 3 : burn_rate(3d)  > 1     ET  burn_rate(6h)  > 1      -> TICKET
 10. **Audit Admin Activity** : toujours actif, non désactivable, 400 jours.
 11. **Container Registry est déprécié** : réponse = Artifact Registry.
 12. **Cloud Debugger est déprécié** ; Stackdriver = ancien nom de Cloud Operations (Monitoring/Logging).
-13. Lisez les mots-clés : *"minimiser l'effort opérationnel"*, *"sans interruption"*, *"le moins cher"*, *"conformité"*, *"sans clés"*. Ils désignent la bonne réponse.
-14. Pour les QCM multiples, lisez combien de réponses sont demandées (*Choose 2*).
-15. Gérez votre temps : ~2 min par question, marquez et revenez.
+13. Lis les mots-clés : *"minimiser l'effort opérationnel"*, *"sans interruption"*, *"le moins cher"*, *"conformité"*, *"sans clés"*. Ils désignent la bonne réponse.
+14. Pour les QCM multiples, lis combien de réponses sont demandées (*Choose 2*).
+15. Gère ton temps : ~2 min par question, marque et reviens.
 
-> Le livre **Site Reliability Engineering** et **The SRE Workbook** (sre.google) sont les meilleures sources pour le domaine 3 : lisez au moins les chapitres sur les SLO, l'alerting sur les SLO, la gestion des incidents et les postmortems.
+> Le livre **Site Reliability Engineering** et **The SRE Workbook** (sre.google) sont les meilleures sources pour le domaine 3 : lis au moins les chapitres sur les SLO, l'alerting sur les SLO, la gestion des incidents et les postmortems.

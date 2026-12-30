@@ -1,7 +1,7 @@
 # Labs Terraform - pratique guidée
 
 6 labs progressifs. Chaque lab a un **énoncé** (ci-dessous) et une **solution** dans `solutions/`.
-**Essayez d'abord seul**, puis comparez.
+**Essaie d'abord seul**, puis compare.
 
 | Lab | Thème | Cloud requis ? | Dossier solution |
 |-----|-------|----------------|------------------|
@@ -16,10 +16,10 @@
 
 - Terraform >= 1.7 installé (`terraform version`). Alternative compatible : OpenTofu.
 - Labs 1-3 : aucun compte cloud, ils fonctionnent entièrement en local.
-- Labs 4-5 : vous pouvez **valider sans compte** : `terraform init -backend=false && terraform validate`.
-  Pour déployer vraiment, utilisez un projet/abonnement **de test** avec budget et alertes de coût.
+- Labs 4-5 : tu peux **valider sans compte** : `terraform init -backend=false && terraform validate`.
+  Pour déployer vraiment, utilise un projet/abonnement **de test** avec budget et alertes de coût.
 - **Important** : ces solutions ont été écrites sans être exécutées sur la machine de préparation (Terraform n'y était pas installé).
-  Lancez `terraform fmt -recursive && terraform validate` dans chaque dossier ; si une version de provider a changé un argument,
+  Lance `terraform fmt -recursive && terraform validate` dans chaque dossier ; si une version de provider a changé un argument,
   la doc du provider fait foi et la correction est un bon exercice.
 
 ---
@@ -30,16 +30,16 @@
 
 **Énoncé** : à partir d'une variable `environments` (map d'objets), générer un fichier `app.conf` par environnement.
 
-1. Déclarez `environments` : `map(object({ replicas = number, port = optional(number, 8080), features = optional(list(string), []), tags = optional(map(string), {}) }))`.
+1. Déclare `environments` : `map(object({ replicas = number, port = optional(number, 8080), features = optional(list(string), []), tags = optional(map(string), {}) }))`.
 2. Validations : `replicas` entre 1 et 10 ; noms d'environnement en minuscules (`^[a-z][a-z0-9-]{1,14}$`).
 3. Variable `common_tags` fusionnée avec les tags de chaque env, plus un tag `environment = <nom>`.
-4. Générez `<output_dir>/<env>/app.conf` via `templatefile` (boucles sur features et tags).
+4. Génère `<output_dir>/<env>/app.conf` via `templatefile` (boucles sur features et tags).
 5. Outputs : map des chemins de fichiers ; `total_replicas` ; la liste des environnements ayant la feature `tls`.
 
 **Questions de réflexion**
-- Que se passe-t-il si vous supprimez l'env `staging` ? Quel fichier est détruit ?
+- Que se passe-t-il si tu supprimes l'env `staging` ? Quel fichier est détruit ?
 - Pourquoi `for_each` et non `count` ici ?
-- Que ferait `terraform plan` si vous passez `replicas = 0` ?
+- Que ferait `terraform plan` si tu passes `replicas = 0` ?
 
 **Lancer** :
 ```bash
@@ -59,21 +59,21 @@ cat generated/prod/app.conf
 **État initial** (`solutions/lab2-refactor/01_before.tf.txt`) : deux ressources `local_file.a` et `local_file.b`, plus `local_file.legacy`.
 
 **Énoncé**
-1. Copiez `01_before.tf.txt` en `main.tf` dans un dossier de travail et appliquez-le.
-2. Refactorez en **une seule ressource `local_file.cfg` avec `for_each`** (clés `a` et `b`) en utilisant des blocs `moved`. `terraform plan` doit afficher **0 à ajouter, 0 à détruire** (seulement "moved").
-3. Retirez `local_file.legacy` du suivi **sans supprimer le fichier** avec un bloc `removed`.
-4. Forcez la recréation du fichier `b` avec `terraform apply -replace='local_file.cfg["b"]'` et vérifiez dans le plan que seul `b` est remplacé.
-5. Expérimentez `terraform state list`, `terraform state show 'local_file.cfg["a"]'`.
+1. Copie `01_before.tf.txt` en `main.tf` dans un dossier de travail et applique-le.
+2. Refactore en **une seule ressource `local_file.cfg` avec `for_each`** (clés `a` et `b`) en utilisant des blocs `moved`. `terraform plan` doit afficher **0 à ajouter, 0 à détruire** (seulement "moved").
+3. Retire `local_file.legacy` du suivi **sans supprimer le fichier** avec un bloc `removed`.
+4. Force la recréation du fichier `b` avec `terraform apply -replace='local_file.cfg["b"]'` et vérifie dans le plan que seul `b` est remplacé.
+5. Expérimente `terraform state list`, `terraform state show 'local_file.cfg["a"]'`.
 
 **Questions de réflexion**
 - Quelle différence entre `moved` et `terraform state mv` ?
-- Que se passe-t-il si vous mettez simplement `legacy` en commentaire sans bloc `removed` ?
+- Que se passe-t-il si tu mets simplement `legacy` en commentaire sans bloc `removed` ?
 
 ```bash
 mkdir /tmp/lab2 && cd /tmp/lab2
 cp <chemin>/solutions/lab2-refactor/01_before.tf.txt main.tf
 terraform init && terraform apply -auto-approve
-# Etape 2 : essayez d'abord seul, puis comparez avec 02_after.tf.txt
+# Etape 2 : essaie d'abord seul, puis compare avec 02_after.tf.txt
 cp <chemin>/solutions/lab2-refactor/02_after.tf.txt main.tf
 terraform plan          # 0 a detruire, lignes "has moved to"
 terraform apply
@@ -87,10 +87,10 @@ ls out/                 # legacy.txt existe toujours
 **Objectif** : écrire des tests natifs pour le module du lab 1.
 
 **Énoncé** : dans `tests/generator.tftest.hcl`, écrire :
-1. Un `run` (`command = plan`) qui vérifie qu'un fichier est génère par environnement.
+1. Un `run` (`command = plan`) qui vérifie qu'un fichier est généré par environnement.
 2. Un `run` qui vérifie `total_replicas`.
 3. Un `run` qui **attend un échec** de validation (`expect_failures`) avec `replicas = 0`.
-4. Un `run` en `command = apply` qui vérifie le **contenu** d'un fichier génère (`strcontains`).
+4. Un `run` en `command = apply` qui vérifie le **contenu** d'un fichier généré (`strcontains`).
 
 ```bash
 cd solutions/lab1-generator
@@ -148,7 +148,7 @@ terraform validate
 **Questions de réflexion**
 - Pourquoi la zone DNS privée `privatelink.blob.core.windows.net` est-elle indispensable ?
 - Que se passe-t-il au `destroy` avec le verrou ? Comment le gérer dans le pipeline ?
-- Comment ajouteriez-vous Azure Firewall et des UDR dans le hub ?
+- Comment ajouterais-tu Azure Firewall et des UDR dans le hub ?
 
 ```bash
 cd solutions/lab5-azure
@@ -165,7 +165,7 @@ terraform validate
 
 **Énoncé**
 1. Sur **pull request** : `fmt -check`, `validate`, `plan -out=tfplan`, publier le plan en artefact.
-2. Sur **push main** : job `apply` dans un **environnement protégé** (approbation manuelle). La solution **re-planifie** sur main puis applique ce plan (le plan de la PR est lié à l'ancien commit de base). **Défi** : proposez la variante stricte qui applique le plan archivé de la PR (indice : il faut garantir que main n'a pas bougé, ou fusionner via une file de merge).
+2. Sur **push main** : job `apply` dans un **environnement protégé** (approbation manuelle). La solution **re-planifie** sur main puis applique ce plan (le plan de la PR est lié à l'ancien commit de base). **Défi** : propose la variante stricte qui applique le plan archivé de la PR (indice : il faut garantir que main n'a pas bougé, ou fusionner via une file de merge).
 3. Authentification OIDC vers **GCP** (WIF) ou **Azure** (federated credential).
 4. `concurrency` pour empêcher deux runs simultanés.
 5. Job planifié **nocturne** de détection de drift (`-detailed-exitcode`).
@@ -178,7 +178,7 @@ Voir `solutions/lab6-ci/` (workflow GitHub Actions + équivalent Cloud Build).
 
 ---
 
-## Grille de compétences (cochez)
+## Grille de compétences (coche)
 
 - [ ] Je sais écrire un type `object` avec `optional()` et des validations
 - [ ] Je choisis `count` vs `for_each` sans hésiter

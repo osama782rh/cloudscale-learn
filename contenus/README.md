@@ -24,7 +24,7 @@ Volume total : GCP 37 + 32 questions, AZ-305 42 + 34 questions (+ 2 études de c
 ### Ordre de travail recommandé
 
 ```
-1. Terraform (cours + labs 1-3, sans cloud)      <- votre socle, 1 semaine
+1. Terraform (cours + labs 1-3, sans cloud)      <- ton socle, 1 semaine
 2. Cours GCP ou AZ-305  ->  questions.md
 3. approfondissement.md ->  questions-avancees.md
 4. Labs 4-6 (Terraform sur GCP / Azure / CI)     <- consolide la pratique
@@ -32,7 +32,7 @@ Volume total : GCP 37 + 32 questions, AZ-305 42 + 34 questions (+ 2 études de c
 ```
 
 > **Important** : les pourcentages, durées et prix ci-dessous sont indicatifs et changent régulièrement.
-> Vérifiez toujours le guide d'examen officiel avant de planifier :
+> Vérifie toujours le guide d'examen officiel avant de planifier :
 > - GCP : https://cloud.google.com/learn/certification/cloud-devops-engineer
 > - AZ-305 : https://learn.microsoft.com/credentials/certifications/exams/az-305/
 
@@ -101,8 +101,8 @@ Volume total : GCP 37 + 32 questions, AZ-305 42 + 34 questions (+ 2 études de c
 | 3 | Domaine 3 (BCDR) + début Domaine 4 (compute, réseau) | Calculer des SLA composites, configurer ASR/Backup |
 | 4 | Fin Domaine 4 (apps, migration, hybride) + questions + Microsoft Learn practice assessment | 2 passages de `questions.md` + études de cas |
 
-> **Astuce** : les deux certifications sont très orientées **scénarios**. Ne mémorisez pas des listes de services,
-> apprenez à répondre à : *"Quelle est la contrainte principale (coût, disponibilité, sécurité, effort opérationnel) ?"*
+> **Astuce** : les deux certifications sont très orientées **scénarios**. Ne mémorise pas des listes de services,
+> apprends à répondre à : *"Quelle est la contrainte principale (coût, disponibilité, sécurité, effort opérationnel) ?"*
 > Le bon choix est presque toujours celui qui **répond à la contrainte avec le moins d'effort opérationnel** (service managé).
 
 ## Ressources officielles gratuites

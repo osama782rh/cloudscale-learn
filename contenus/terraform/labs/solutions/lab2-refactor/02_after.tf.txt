@@ -1,4 +1,4 @@
-# ETAPE 2 : remplacez le contenu de main.tf par ce fichier, puis terraform plan
+# ETAPE 2 : remplace le contenu de main.tf par ce fichier, puis terraform plan
 # Resultat attendu : "0 to add, 0 to change, 0 to destroy" (avec des lignes "has moved to"),
 # et le fichier out/legacy.txt existe toujours apres apply.
 terraform {
