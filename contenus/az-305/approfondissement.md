@@ -142,7 +142,7 @@ Ordre d'évaluation : `Disabled` -> `Append`/`Modify` -> `Deny` -> `Audit`.
 | Facturation séparée | Via tags/Workbooks | Natif |
 
 Modes d'accès : **workspace-context** (accès au workspace entier) vs **resource-context** (accès uniquement aux logs des ressources sur lesquelles on a RBAC).
-Niveaux de tables : **Analytics** (requêtes complètes, alertes), **Basic** (moins cher, requêtes limitées, rétention courte), **Auxiliary** (stockage très bon marche, audit/conformité). **Archive** pour longue conservation (jusqu'à 12 ans).
+Niveaux de tables : **Analytics** (requêtes complètes, alertes), **Basic** (moins cher, requêtes limitées, rétention courte), **Auxiliary** (stockage très bon marché, audit/conformité). **Archive** pour longue conservation (jusqu'à 12 ans).
 
 ### 3.2 Alertes et réponse
 
@@ -168,7 +168,7 @@ AppRequests
 ### 3.3 Collecte moderne
 
 - **Azure Monitor Agent (AMA)** + **Data Collection Rules (DCR)** : remplacent Log Analytics agent (MMA, retiré) ; filtrage/transformation à la source (réduction de coût).
-- **Diagnostic settings** par ressource -> Log Analytics / Storage (archive bon marche) / Event Hubs (SIEM tiers).
+- **Diagnostic settings** par ressource -> Log Analytics / Storage (archive bon marché) / Event Hubs (SIEM tiers).
 - **Microsoft Sentinel** : SIEM/SOAR sur Log Analytics ; connecteurs, règles analytiques, playbooks (Logic Apps).
 
 **Savoir-faire** : choisir 1 vs N workspaces ; écrire une alerte log simple ; expliquer comment réduire le coût de logs (DCR, tiers de tables, rétention).
