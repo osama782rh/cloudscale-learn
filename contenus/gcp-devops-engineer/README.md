@@ -365,7 +365,7 @@ Rôles (modèle inspiré de l'ICS) :
 
 | Rôle | Responsabilité |
 |------|----------------|
-| **Incident Commander (IC)** | Coordonne, décide, délégué. **Ne dépanne pas lui-même.** Maintient la vue d'ensemble |
+| **Incident Commander (IC)** | Coordonne, décide, délègue. **Ne dépanne pas lui-même.** Maintient la vue d'ensemble |
 | **Operations Lead** | Seul(e) à modifier le système en production (évite les actions concurrentes) |
 | **Communications Lead** | Communique aux parties prenantes / clients, met à jour la page de statut |
 | **Planning Lead** | Suit les tâches, prépare la passation, notes |

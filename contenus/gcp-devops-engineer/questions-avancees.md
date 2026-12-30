@@ -379,7 +379,7 @@ Vous devez isoler les logs de l'équipe Paiement : ils ne doivent être visibles
 
 <details><summary>Réponse</summary>
 
-**B.** Les vues donnent accès à un sous-ensemble de logs d'un bucket, controlé par IAM.
+**B.** Les vues donnent accès à un sous-ensemble de logs d'un bucket, contrôlé par IAM.
 </details>
 
 ### Q28
