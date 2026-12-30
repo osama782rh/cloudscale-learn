@@ -362,7 +362,7 @@ Vous voulez une alerte de burn rate **rapide mais sans faux positifs**. Quelle c
 - A. Un taux d'erreur supérieur à 0 sur une seule minute
 - B. Un même burn rate sur une fenêtre longue et une courte
 - C. Un seuil de CPU sur une fenêtre longue et une courte
-- D. Un burn rate calcule une fois par semaine
+- D. Un burn rate calculé une fois par semaine
 
 <details><summary>Réponse</summary>
 

@@ -196,7 +196,7 @@ Types de comptes : **Standard general-purpose v2** (par défaut), **Premium** (b
 
 > Le failover vers la région secondaire peut entraîner une perte de données (réplication **asynchrone**, RPO ~15 min, non garanti par SLA).
 
-**Fonctions de protection des données (Blob)** : soft delete, versioning, **change feed**, **point-in-time restore**, **immutable storage** (WORM : time-based rétention / légal hold) pour la conformité (SEC 17a-4), **object réplication**, **SFTP**.
+**Fonctions de protection des données (Blob)** : soft delete, versioning, **change feed**, **point-in-time restore**, **immutable storage** (WORM : time-based retention / legal hold) pour la conformité (SEC 17a-4), **object réplication**, **SFTP**.
 
 **Sécurité** : chiffrement au repos (SSE, clés Microsoft ou CMK), TLS en transit, **Entra ID RBAC** (à préférer aux clés de compte), **SAS** (accès délégué limité, préférer *user délégation SAS*), pare-feu, **Private Endpoint**, désactivation de l'accès anonyme.
 
@@ -270,7 +270,7 @@ Capacité : **provisionnée** (RU/s, autoscale) ou **serverless**. **Multi-regio
 | Relationnel, transactionnel, nouvelle app | Azure SQL Database |
 | Migration SQL Server avec peu de changements | SQL Managed Instance |
 | Documents JSON, global, faible latence | Cosmos DB (API NoSQL) |
-| Clé-valeur simple et bon marche | Table Storage |
+| Clé-valeur simple et bon marché | Table Storage |
 | Cache, sessions, faible latence | Azure Cache for Redis |
 | Fichiers/images/vidéos/backups | Blob Storage |
 | Lac de données pour analytique | ADLS Gen2 |
@@ -458,7 +458,7 @@ Le plus sécurisé = **Private Endpoint**.
 | Service | Rôle |
 |---------|------|
 | **NSG** | Filtrage L3/L4 par sous-réseau ou NIC (stateful), **ASG** pour grouper les VM |
-| **Azure Firewall** | Pare-feu manage L3-L7, FQDN/URL filtering, TLS inspection (Premium), threat intel, IDPS |
+| **Azure Firewall** | Pare-feu managé L3-L7, FQDN/URL filtering, TLS inspection (Premium), threat intel, IDPS |
 | **WAF** | Protection web (OWASP) sur Application Gateway ou Front Door |
 | **DDoS Protection** | Protection DDoS **réseau** (IP publiques), SKU Network ou IP |
 | **Azure Bastion** | **RDP/SSH sécurisés via TLS**, sans IP publique sur les VM |
@@ -553,7 +553,7 @@ Outils : **Azure Advisor** (recommandations sur les 5 piliers), **WAF Assessment
 |--------|--------|
 | **Réservations** (1 ou 3 ans) | Engagement sur une ressource précise, jusqu'à ~72 % d'économie |
 | **Savings Plan for Compute** | Engagement de dépense horaire flexible (VM, App Service premium, Functions premium, conteneurs) |
-| **Spot VMs** | Capacité excédentaire, très bon marche, éviction possible (batch, tolérant) |
+| **Spot VMs** | Capacité excédentaire, très bon marché, éviction possible (batch, tolérant) |
 | **Azure Hybrid Benefit** | Réutiliser les licences Windows Server / SQL Server avec Software Assurance (jusqu'à ~40-85 %) |
 | **Dev/Test pricing** | Tarifs réduits pour les abonnements dev/test |
 | **Autoscale + arrêt programmé** | Éteindre hors horaires (Automation, DevTest Labs) |

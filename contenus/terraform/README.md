@@ -294,11 +294,11 @@ terraform init -backend-config=prod.gcs.tfbackend
 
 | Commande | Effet | Attention |
 |----------|-------|-----------|
-| `terraform state list` | Liste les adresses | Sur, lecture seule |
+| `terraform state list` | Liste les adresses | Sûr, lecture seule |
 | `terraform state show ADDR` | Détail d'une ressource | |
-| `terraform state mv A B` | **Renomme/déplace** une adresse (ou vers un autre state `-state-out`) | **Prefer un bloc `moved`** (versionné, revuable) |
-| `terraform state rm ADDR` | **Oublie** la ressource (elle continue d'exister) | Prefer le bloc `removed` (1.7+) |
-| `terraform import ADDR ID` | Associe une ressource **existante** à une adresse | Prefer le bloc `import` (1.5+) |
+| `terraform state mv A B` | **Renomme/déplace** une adresse (ou vers un autre state `-state-out`) | **Préférer un bloc `moved`** (versionné, revuable) |
+| `terraform state rm ADDR` | **Oublie** la ressource (elle continue d'exister) | Préférer le bloc `removed` (1.7+) |
+| `terraform import ADDR ID` | Associe une ressource **existante** à une adresse | Préférer le bloc `import` (1.5+) |
 | `terraform apply -replace=ADDR` | Force le **remplacement** (remplace `taint`) | |
 | `terraform force-unlock ID` | Libère un verrou orphelin | **Seulement** si certain qu'aucun run n'est actif |
 | `terraform state pull/push` | Télécharge/envoie le state | `push` dangereux |
@@ -666,7 +666,7 @@ provider "azurerm" {
 | Azure (runner/VM) | **Managed Identity** (`ARM_USE_MSI=true`) |
 | À éviter | Client secret en clair |
 
-Le service principal / identité du pipeline a besoin de **RBAC** (Contributor sur la portée) et, pour créer des attributions de rôle, de **User Access Administrator** ou "Rôle Based Access Control Administrator" (limité).
+Le service principal / identité du pipeline a besoin de **RBAC** (Contributor sur la portée) et, pour créer des attributions de rôle, de **User Access Administrator** ou "Role Based Access Control Administrator" (limité).
 
 ### 12.3 Particularités
 
@@ -709,7 +709,7 @@ Le service principal / identité du pipeline a besoin de **RBAC** (Contributor s
 
 Certification **HashiCorp Certified: Terraform Associate (003)** — *vérifiez sur le site HashiCorp si une version plus récente (004) l'a remplacée et ses objectifs exacts.*
 
-Format indicatif : ~1 h, ~57 questions (QCM, vrai/faux, texte à trou), ~70 USD, en ligne surveille, validité 2 ans.
+Format indicatif : ~1 h, ~57 questions (QCM, vrai/faux, texte à trou), ~70 USD, en ligne surveillé, validité 2 ans.
 
 | # | Objectif | Où le réviser |
 |---|----------|---------------|

@@ -4,7 +4,7 @@
 Cliquez sur "Réponse" pour afficher la correction.
 
 > Méthode : soulignez les **contraintes** (coût, effort d'administration, disponibilité, conformité, hybride),
-> éliminez les options qui en violent une, puis choisissez le service **manage le plus simple**.
+> éliminez les options qui en violent une, puis choisissez le service **managé le plus simple**.
 
 ---
 

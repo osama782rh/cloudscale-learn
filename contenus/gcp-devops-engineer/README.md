@@ -64,7 +64,7 @@ Règles de base :
 Bonnes pratiques :
 - Accorder des rôles à des **groupes**, pas à des individus.
 - **Moindre privilège**, à la portée la plus basse possible.
-- Séparer les rôles (séparation of duties) : celui qui déploie n'est pas celui qui administre l'IAM.
+- Séparer les rôles (separation of duties) : celui qui déploie n'est pas celui qui administre l'IAM.
 
 ### 2.3 Comptes de service (Service Accounts)
 

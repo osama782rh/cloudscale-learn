@@ -608,7 +608,7 @@ Dans un pipeline, comment appliquer les changements après approbation en garant
 
 <details><summary>Réponse</summary>
 
-**B.** *Réponse complète :* Sauvegarder `tfplan` en artefact au moment de la PR, puis `terraform apply tfplan` après approbation dans un environnement protégé. Terraform refuse un plan périmé (state change depuis).
+**B.** *Réponse complète :* Sauvegarder `tfplan` en artefact au moment de la PR, puis `terraform apply tfplan` après approbation dans un environnement protégé. Terraform refuse un plan périmé (state changé depuis).
 </details>
 
 ### Q44

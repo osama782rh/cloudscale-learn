@@ -436,7 +436,7 @@ Défenses :
 | `max-instances` | Protège les backends (BDD) et le budget |
 | `cpu-boost`, `cpu always allocated` | Démarrage plus rapide / traitements d'arrière-plan |
 | `timeout` | Durée max d'une requête |
-| **Exécution environment** gen1/gen2 | gen2 : compatibilité Linux complète, réseau |
+| **Execution environment** gen1/gen2 | gen2 : compatibilité Linux complète, réseau |
 
 ### 8.3 Optimisation de coût (dans un cadre DevOps)
 
