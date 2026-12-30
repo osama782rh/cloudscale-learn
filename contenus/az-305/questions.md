@@ -1,19 +1,19 @@
 # Questions d'entraînement - AZ-305
 
 40 questions de type examen (scénarios de conception), par domaine, plus 2 mini études de cas.
-Cliquez sur "Réponse" pour afficher la correction.
+Clique sur "Réponse" pour afficher la correction.
 
-> Méthode : soulignez les **contraintes** (coût, effort d'administration, disponibilité, conformité, hybride),
-> éliminez les options qui en violent une, puis choisissez le service **managé le plus simple**.
+> Méthode : souligne les **contraintes** (coût, effort d'administration, disponibilité, conformité, hybride),
+> élimine les options qui en violent une, puis choisis le service **managé le plus simple**.
 
 ---
 
 ## Domaine 1 - Identité, gouvernance et supervision
 
 ### Q1
-Des employés d'un partenaire doivent accéder à votre application d'entreprise avec **leurs propres identifiants** d'entreprise, sans que vous créiez de comptes avec mot de passe. Quelle solution ?
+Des employés d'un partenaire doivent accéder à ton application d'entreprise avec **leurs propres identifiants** d'entreprise, sans que tu crées de comptes avec mot de passe. Quelle solution ?
 
-- A. Créer des comptes locaux dans votre tenant
+- A. Créer des comptes locaux dans ton tenant
 - B. **Microsoft Entra B2B** (utilisateurs invités)
 - C. Entra Domain Services
 - D. Azure AD Connect
@@ -24,7 +24,7 @@ Des employés d'un partenaire doivent accéder à votre application d'entreprise
 </details>
 
 ### Q2
-Vous lancez une application grand public. Les clients doivent s'inscrire avec Google, Facebook ou un email, avec des parcours d'inscription personnalisés. Quelle solution ?
+Tu lances une application grand public. Les clients doivent s'inscrire avec Google, Facebook ou un email, avec des parcours d'inscription personnalisés. Quelle solution ?
 
 - A. Entra B2B collaboration
 - B. Entra Connect Sync
@@ -50,7 +50,7 @@ Les administrateurs ne doivent avoir des droits Contributor sur la production qu
 </details>
 
 ### Q4
-Une application sur une VM Azure doit lire des secrets dans Key Vault **sans stocker d'identifiants**. Trois autres VM identiques auront les mêmes droits. Que concevez-vous ?
+Une application sur une VM Azure doit lire des secrets dans Key Vault **sans stocker d'identifiants**. Trois autres VM identiques auront les mêmes droits. Que conçois-tu ?
 
 - A. Un service principal avec secret stocké dans un fichier de config
 - B. Une **managed identity user-assigned** partagée par les 4 VM
@@ -63,7 +63,7 @@ Une application sur une VM Azure doit lire des secrets dans Key Vault **sans sto
 </details>
 
 ### Q5
-Vous synchronisez Active Directory on-premise avec Entra ID. Exigences : **haute disponibilité de l'authentification même si le on-prem est hors ligne**, déploiement minimal. Quelle méthode ?
+Tu synchronises Active Directory on-premise avec Entra ID. Exigences : **haute disponibilité de l'authentification même si le on-prem est hors ligne**, déploiement minimal. Quelle méthode ?
 
 - A. Fédération avec AD FS
 - B. Pass-through Authentication
@@ -89,7 +89,7 @@ Une entreprise utilise des **cartes à puce** et un fournisseur MFA tiers exista
 </details>
 
 ### Q7
-Vous devez exiger le **MFA** pour tout accès depuis l'extérieur du réseau d'entreprise à Microsoft 365. Quelle solution ?
+Tu dois exiger le **MFA** pour tout accès depuis l'extérieur du réseau d'entreprise à Microsoft 365. Quelle solution ?
 
 - A. Network Security Group
 - B. Azure Firewall Premium
@@ -115,7 +115,7 @@ Chaque trimestre, les propriétaires de ressources doivent **confirmer que les m
 </details>
 
 ### Q9
-Vous devez stocker des clés de chiffrement dans un **HSM dédié, mono-locataire, FIPS 140-3 Level 3**, avec contrôle total du domaine de sécurité. Quel service ?
+Tu dois stocker des clés de chiffrement dans un **HSM dédié, mono-locataire, FIPS 140-3 Level 3**, avec contrôle total du domaine de sécurité. Quel service ?
 
 - A. Key Vault Standard
 - B. Key Vault Premium
@@ -141,7 +141,7 @@ Toutes les ressources de tous les abonnements doivent être déployées **unique
 </details>
 
 ### Q11
-Pour éviter la **suppression accidentelle** d'un groupe de ressources de production tout en permettant les modifications, que faites-vous ?
+Pour éviter la **suppression accidentelle** d'un groupe de ressources de production tout en permettant les modifications, que fais-tu ?
 
 - A. Lock **ReadOnly**
 - B. Lock **CanNotDelete**
@@ -154,7 +154,7 @@ Pour éviter la **suppression accidentelle** d'un groupe de ressources de produc
 </details>
 
 ### Q12
-Vous gérez 40 abonnements et voulez appliquer les mêmes politiques et attributions RBAC à des groupes d'abonnements (Production, Non-production). Que concevoir ?
+Tu gères 40 abonnements et veux appliquer les mêmes politiques et attributions RBAC à des groupes d'abonnements (Production, Non-production). Que concevoir ?
 
 - A. Un abonnement unique
 - B. **Une hiérarchie de management groups**
@@ -180,7 +180,7 @@ Plusieurs applications dans trois régions envoient leurs journaux. Exigence : c
 </details>
 
 ### Q14
-Vous voulez surveiller les performances d'une application web, tracer les dépendances (SQL, API) et voir les exceptions avec une carte d'application. Quel service ?
+Tu veux surveiller les performances d'une application web, tracer les dépendances (SQL, API) et voir les exceptions avec une carte d'application. Quel service ?
 
 - A. Network Watcher
 - B. Application Insights
@@ -210,7 +210,7 @@ Un compte de stockage doit **survivre à la perte d'une zone ET d'une région en
 </details>
 
 ### Q16
-Des documents réglementaires doivent être conservés 7 ans, **non modifiables et non supprimables**, au coût le plus bas possible. Que concevez-vous ?
+Des documents réglementaires doivent être conservés 7 ans, **non modifiables et non supprimables**, au coût le plus bas possible. Que conçois-tu ?
 
 - A. Un stockage Blob Hot, protégé par RBAC
 - B. Un stockage immuable, puis le niveau Archive
@@ -249,7 +249,7 @@ Dans Cosmos DB, une application veut garantir qu'**un utilisateur lit toujours s
 </details>
 
 ### Q19
-Vous migrez une base SQL Server on-prem qui utilise **SQL Agent, des requêtes entre bases et le CLR**. Vous voulez un service **PaaS** avec le **minimum de changements**. Quelle cible ?
+Tu migres une base SQL Server on-prem qui utilise **SQL Agent, des requêtes entre bases et le CLR**. Tu veux un service **PaaS** avec le **minimum de changements**. Quelle cible ?
 
 - A. Azure SQL Database (base unique)
 - B. **Azure SQL Managed Instance**
@@ -301,7 +301,7 @@ Une base de **80 To** à croissance rapide nécessite des sauvegardes rapides et
 </details>
 
 ### Q23
-Vous devez transférer **250 To** de données on-prem vers Azure, avec une connexion de 100 Mb/s. Quelle solution ?
+Tu dois transférer **250 To** de données on-prem vers Azure, avec une connexion de 100 Mb/s. Quelle solution ?
 
 - A. AzCopy sur Internet
 - B. **Azure Data Box**
@@ -314,7 +314,7 @@ Vous devez transférer **250 To** de données on-prem vers Azure, avec une conne
 </details>
 
 ### Q24
-Vous concevez l'ingestion de **millions d'événements par seconde** de télémétrie IoT pour traitement en temps réel. Quel service d'ingestion ?
+Tu conçois l'ingestion de **millions d'événements par seconde** de télémétrie IoT pour traitement en temps réel. Quel service d'ingestion ?
 
 - A. Storage Queue
 - B. Service Bus
@@ -327,7 +327,7 @@ Vous concevez l'ingestion de **millions d'événements par seconde** de télém�
 </details>
 
 ### Q25
-Des postes AVD utilisent des **profils FSLogix** et vous voulez des partages de fichiers managés **hautes performances SMB**. Quelle option ?
+Des postes AVD utilisent des **profils FSLogix** et tu veux des partages de fichiers managés **hautes performances SMB**. Quelle option ?
 
 - A. Azure Blob Storage Premium
 - B. Azure Files Premium
@@ -357,7 +357,7 @@ Une application web (App Service, SLA 99,95 %) utilise Azure SQL Database (SLA 9
 </details>
 
 ### Q27
-Vous voulez protéger des VM contre la panne d'un **datacenter entier** dans une région, avec le meilleur SLA de VM. Que faites-vous ?
+Tu veux protéger des VM contre la panne d'un **datacenter entier** dans une région, avec le meilleur SLA de VM. Que fais-tu ?
 
 - A. Placer les VM dans un availability set
 - B. Garder une VM unique en Premium SSD
@@ -370,7 +370,7 @@ Vous voulez protéger des VM contre la panne d'un **datacenter entier** dans une
 </details>
 
 ### Q28
-Vous devez assurer la **reprise après sinistre de VM** vers une autre région avec un RPO très faible et des tests de reprise sans impact en production. Quel service ?
+Tu dois assurer la **reprise après sinistre de VM** vers une autre région avec un RPO très faible et des tests de reprise sans impact en production. Quel service ?
 
 - A. Azure Backup
 - B. **Azure Site Recovery**
@@ -422,7 +422,7 @@ Une application **non HTTP** (protocole TCP personnalisé) est déployée dans d
 </details>
 
 ### Q32
-Une base **Azure SQL Database** critique doit basculer automatiquement vers une autre région, avec une **chaîne de connexion qui ne change pas** après le failover pour un groupe de bases. Que concevez-vous ?
+Une base **Azure SQL Database** critique doit basculer automatiquement vers une autre région, avec une **chaîne de connexion qui ne change pas** après le failover pour un groupe de bases. Que conçois-tu ?
 
 - A. Sauvegardes géo-redondantes uniquement
 - B. **Auto-failover group**
@@ -439,7 +439,7 @@ Une base **Azure SQL Database** critique doit basculer automatiquement vers une 
 ## Domaine 4 - Infrastructure
 
 ### Q33
-Vous déployez des **microservices conteneurisés** et voulez éviter de gérer Kubernetes, avec **mise à l'échelle jusqu'à zéro** et facturation à l'usage. Quel service ?
+Tu déploies des **microservices conteneurisés** et veux éviter de gérer Kubernetes, avec **mise à l'échelle jusqu'à zéro** et facturation à l'usage. Quel service ?
 
 - A. Azure Kubernetes Service
 - B. Azure Virtual Machines
@@ -478,7 +478,7 @@ Une organisation a **150 sites** à connecter à Azure avec transit automatique 
 </details>
 
 ### Q36
-Vous concevez un hub-and-spoke et devez **inspecter tout le trafic entre spokes** et vers Internet. Que faites-vous ?
+Tu conçois un hub-and-spoke et dois **inspecter tout le trafic entre spokes** et vers Internet. Que fais-tu ?
 
 - A. Un peering direct entre tous les spokes
 - B. Un Azure Firewall dans le hub et des UDR
@@ -504,7 +504,7 @@ Une application de commandes doit échanger des messages **dans l'ordre (FIFO), 
 </details>
 
 ### Q38
-Vous voulez déclencher une fonction quand un **blob est créé** dans un compte de stockage (réaction à un événement). Quel service d'événements ?
+Tu veux déclencher une fonction quand un **blob est créé** dans un compte de stockage (réaction à un événement). Quel service d'événements ?
 
 - A. Service Bus
 - B. Event Hubs
@@ -517,7 +517,7 @@ Vous voulez déclencher une fonction quand un **blob est créé** dans un compte
 </details>
 
 ### Q39
-Vous publiez des API internes vers des partenaires avec **quotas, throttling, authentification OAuth et portail développeur**. Quel service ?
+Tu publies des API internes vers des partenaires avec **quotas, throttling, authentification OAuth et portail développeur**. Quel service ?
 
 - A. Application Gateway
 - B. **API Management**
@@ -530,7 +530,7 @@ Vous publiez des API internes vers des partenaires avec **quotas, throttling, au
 </details>
 
 ### Q40
-Vous devez évaluer et migrer **300 VM VMware** vers Azure, avec dimensionnement et estimation des coûts. Quel outil de départ ?
+Tu dois évaluer et migrer **300 VM VMware** vers Azure, avec dimensionnement et estimation des coûts. Quel outil de départ ?
 
 - A. Azure Site Recovery
 - B. Azure Migrate
@@ -543,7 +543,7 @@ Vous devez évaluer et migrer **300 VM VMware** vers Azure, avec dimensionnement
 </details>
 
 ### Q41
-Vous avez des licences **Windows Server et SQL Server avec Software Assurance** et une charge VM **stable pendant 3 ans**. Comment réduire le coût au maximum ?
+Tu as des licences **Windows Server et SQL Server avec Software Assurance** et une charge VM **stable pendant 3 ans**. Comment réduire le coût au maximum ?
 
 - A. Azure Hybrid Benefit et paiement à l'usage
 - B. Azure Hybrid Benefit et réservations 3 ans
@@ -676,12 +676,12 @@ Les administrateurs doivent accéder en RDP/SSH aux VM **sans IP publique et san
 
 | Score (sur 50) | Niveau |
 |----------------|--------|
-| 44-50 | Prêt : faites le Practice Assessment officiel |
-| 35-43 | Bon : revoyez vos points faibles par domaine |
-| < 35 | Reprenez le cours, puis les tableaux de décision de la section 7 |
+| 44-50 | Prêt : fais le Practice Assessment officiel |
+| 35-43 | Bon : revois tes points faibles par domaine |
+| < 35 | Reprends le cours, puis les tableaux de décision de la section 7 |
 
 ## Pour aller plus loin
 - Microsoft Learn : parcours AZ-305 et **Practice Assessment** gratuit
 - Azure Architecture Center : architectures de référence (hub-spoke, AKS baseline, etc.)
 - Azure Well-Architected Framework : revue des 5 piliers
-- Testez-vous en dessinant une architecture sur papier pour chaque scénario
+- Teste-toi en dessinant une architecture sur papier pour chaque scénario

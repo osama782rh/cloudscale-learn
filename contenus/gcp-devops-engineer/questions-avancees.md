@@ -1,7 +1,7 @@
 # GCP DevOps Engineer - Questions avancées
 
 32 questions **plus difficiles** que `questions.md` : plusieurs contraintes, calculs, lecture de configuration, pièges.
-À faire **après** [approfondissement.md](approfondissement.md). Chronométrez-vous : ~2 min / question.
+À faire **après** [approfondissement.md](approfondissement.md). Chronomètre-toi : ~2 min / question.
 
 Plan : A. IAM/sécurité (Q1-6) · B. CI/CD (Q7-14) · C. SRE et calculs (Q15-22) · D. Observabilité (Q23-28) · E. GKE/performance (Q29-32)
 
@@ -10,7 +10,7 @@ Plan : A. IAM/sécurité (Q1-6) · B. CI/CD (Q7-14) · C. SRE et calculs (Q15-22
 ## A. IAM et sécurité
 
 ### Q1
-Un pipeline sur un **fork de dépôt public** doit être empêché d'obtenir des identifiants GCP. Votre WIF accepte `assertion.repository_owner == "acme"`. Un attaquant crée un dépôt `acme-evil/app`. Est-il protégé ?
+Un pipeline sur un **fork de dépôt public** doit être empêché d'obtenir des identifiants GCP. Ton WIF accepte `assertion.repository_owner == "acme"`. Un attaquant crée un dépôt `acme-evil/app`. Est-il protégé ?
 
 - A. Oui, car le propriétaire commence bien par "acme"
 - B. Oui, mais il faut aussi filtrer le dépôt et la branche
@@ -92,7 +92,7 @@ Quelles mesures empêchent l'exfiltration de données BigQuery/Cloud Storage ver
 ## B. CI/CD
 
 ### Q7
-Lisez ce `cloudbuild.yaml`. Quel est le problème ?
+Lis ce `cloudbuild.yaml`. Quel est le problème ?
 
 ```yaml
 steps:
@@ -128,7 +128,7 @@ Un build doit utiliser un token npm privé. Quelle configuration est **correcte 
 </details>
 
 ### Q9
-Votre pipeline doit empêcher un déploiement en production si une image contient une vulnérabilité **CRITICAL** non corrigée. Quelle architecture ?
+Ton pipeline doit empêcher un déploiement en production si une image contient une vulnérabilité **CRITICAL** non corrigée. Quelle architecture ?
 
 - A. Un scan, puis une alerte par email après le déploiement
 - B. Un scan, puis une attestation, puis un contrôle à l'admission
@@ -141,7 +141,7 @@ Votre pipeline doit empêcher un déploiement en production si une image contien
 </details>
 
 ### Q10
-Sur Cloud Run, une révision `v2` reçoit 100 % du trafic dès qu'elle est déployée. Vous voulez un déploiement qui **ne bascule jamais automatiquement**. Que faites-vous ?
+Sur Cloud Run, une révision `v2` reçoit 100 % du trafic dès qu'elle est déployée. Tu veux un déploiement qui **ne bascule jamais automatiquement**. Que fais-tu ?
 
 - A. Déployer avec `--no-traffic`, puis `update-traffic`
 - B. Supprimer l'ancienne révision avant de déployer
@@ -154,7 +154,7 @@ Sur Cloud Run, une révision `v2` reçoit 100 % du trafic dès qu'elle est dépl
 </details>
 
 ### Q11
-Une migration de BDD supprime une colonne utilisée par l'ancienne version. Vous voulez un déploiement **blue/green sans risque de rollback cassé**. Quelle approche ?
+Une migration de BDD supprime une colonne utilisée par l'ancienne version. Tu veux un déploiement **blue/green sans risque de rollback cassé**. Quelle approche ?
 
 - A. Supprimer la colonne en même temps que le déploiement
 - B. Ajouter d'abord, supprimer dans une release ultérieure
@@ -167,7 +167,7 @@ Une migration de BDD supprime une colonne utilisée par l'ancienne version. Vous
 </details>
 
 ### Q12
-Dans Cloud Deploy, vous voulez que seuls certains **ingénieurs seniors** puissent promouvoir en production, mais que tous les développeurs puissent créer des releases. Quelle approche ?
+Dans Cloud Deploy, tu veux que seuls certains **ingénieurs seniors** puissent promouvoir en production, mais que tous les développeurs puissent créer des releases. Quelle approche ?
 
 - A. `approver` pour les devs, `releaser` pour les seniors
 - B. `releaser` pour les devs, `approver` pour les seniors
@@ -180,7 +180,7 @@ Dans Cloud Deploy, vous voulez que seuls certains **ingénieurs seniors** puisse
 </details>
 
 ### Q13
-Le dépôt Docker Hub limite vos pulls (rate limit) et un package npm malveillant à un nom proche de votre package interne (**dependency confusion**). Que mettre en place dans Artifact Registry ?
+Le dépôt Docker Hub limite tes pulls (rate limit) et un package npm malveillant à un nom proche de ton package interne (**dependency confusion**). Que mettre en place dans Artifact Registry ?
 
 - A. Un dépôt standard ouvert à toutes les équipes
 - B. Des dépôts remote et un dépôt virtuel à priorités
@@ -249,7 +249,7 @@ Même SLO (99,9 %/30 j). Un taux d'erreur **constant de 0,6 %** depuis 12 heures
 </details>
 
 ### Q18
-Votre service dépend de 3 services critiques, chacun à 99,9 %, appelés en série sans dégradation. Quelle est la disponibilité maximale théorique ?
+Ton service dépend de 3 services critiques, chacun à 99,9 %, appelés en série sans dégradation. Quelle est la disponibilité maximale théorique ?
 
 - A. Environ 99,9 %
 - B. Environ 99,7 %
@@ -258,7 +258,7 @@ Votre service dépend de 3 services critiques, chacun à 99,9 %, appelés en sé
 
 <details><summary>Réponse</summary>
 
-**B.** Produit des disponibilités. Votre SLO de 99,9 % est irréaliste sans redondance ou dégradation gracieuse.
+**B.** Produit des disponibilités. Ton SLO de 99,9 % est irréaliste sans redondance ou dégradation gracieuse.
 </details>
 
 ### Q19
@@ -318,7 +318,7 @@ Quel élément est **le plus important** dans un postmortem ?
 ## D. Observabilité
 
 ### Q23
-Votre sink agrège d'organisation vers BigQuery ne contient aucune ligne depuis 2 jours. Aucune erreur visible. Cause **la plus probable** ?
+Ton sink agrégé d'organisation vers BigQuery ne contient aucune ligne depuis 2 jours. Aucune erreur visible. Cause **la plus probable** ?
 
 - A. Le service BigQuery est en panne dans la région
 - B. Le `writer_identity` n'a pas de rôle sur le dataset
@@ -331,7 +331,7 @@ Votre sink agrège d'organisation vers BigQuery ne contient aucune ligne depuis 
 </details>
 
 ### Q24
-Vous voulez une alerte quand une chaîne d'erreur précise apparaît, **sans créer de métrique** intermédiaire. Option ?
+Tu veux une alerte quand une chaîne d'erreur précise apparaît, **sans créer de métrique** intermédiaire. Option ?
 
 - A. Un uptime check avec alerte
 - B. Une alerte basée sur les journaux
@@ -357,7 +357,7 @@ Un dashboard Monitoring est très lent et la facture de métriques explose aprè
 </details>
 
 ### Q26
-Vous voulez une alerte de burn rate **rapide mais sans faux positifs**. Quelle configuration ?
+Tu veux une alerte de burn rate **rapide mais sans faux positifs**. Quelle configuration ?
 
 - A. Un taux d'erreur supérieur à 0 sur une seule minute
 - B. Un même burn rate sur une fenêtre longue et une courte
@@ -370,7 +370,7 @@ Vous voulez une alerte de burn rate **rapide mais sans faux positifs**. Quelle c
 </details>
 
 ### Q27
-Vous devez isoler les logs de l'équipe Paiement : ils ne doivent être visibles que par cette équipe, sans dupliquer les données. Quelle fonction ?
+Tu dois isoler les logs de l'équipe Paiement : ils ne doivent être visibles que par cette équipe, sans dupliquer les données. Quelle fonction ?
 
 - A. Un projet distinct pour chaque équipe
 - B. Une log view, avec un rôle IAM sur la vue
@@ -461,4 +461,4 @@ Un service Cloud Run subit des **pics brutaux** avec cold starts pénalisants et
 | 24-28 | Bon : cibler les sections ratées d'approfondissement |
 | < 24 | Reprendre approfondissement.md, refaire `questions.md` puis ce test |
 
-Pour chaque erreur de calcul (Q15-Q19, Q29-Q30), **refaites le calcul à la main** : l'examen en contient peu mais ils discriminent.
+Pour chaque erreur de calcul (Q15-Q19, Q29-Q30), **refais le calcul à la main** : l'examen en contient peu mais ils discriminent.

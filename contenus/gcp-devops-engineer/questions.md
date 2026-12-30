@@ -1,17 +1,17 @@
 # Questions d'entraînement - GCP Professional Cloud DevOps Engineer
 
-37 questions de type examen, classées par domaine. Cliquez sur "Réponse" pour afficher la correction.
+37 questions de type examen, classées par domaine. Clique sur "Réponse" pour afficher la correction.
 Questions à choix unique sauf mention *(choisir 2)*.
 
-> Méthode : lisez la question, **identifiez la contrainte principale** (sécurité, effort opérationnel, coût, disponibilité),
-> éliminez 2 réponses, puis choisissez. Notez celles ratées et relisez le chapitre du cours correspondant.
+> Méthode : lis la question, **identifie la contrainte principale** (sécurité, effort opérationnel, coût, disponibilité),
+> élimine 2 réponses, puis choisis. Note celles ratées et relis le chapitre du cours correspondant.
 
 ---
 
 ## Domaine 1 - Bootstrapping de l'organisation
 
 ### Q1
-Votre entreprise exige qu'**aucune VM de l'organisation** n'ait d'adresse IP externe, même si un administrateur de projet dispose du rôle Owner. Que faites-vous ?
+Ton entreprise exige qu'**aucune VM de l'organisation** n'ait d'adresse IP externe, même si un administrateur de projet dispose du rôle Owner. Que fais-tu ?
 
 - A. Réserver `roles/compute.instanceAdmin` à l'équipe réseau
 - B. Définir l'Org Policy `compute.vmExternalIpAccess` à la racine
@@ -50,7 +50,7 @@ Une équipe réseau centrale doit gérer **un réseau unique** partagé par 15 p
 </details>
 
 ### Q4
-Vous devez conserver les journaux d'audit de **tous les projets** de l'organisation pendant 7 ans, de façon **non modifiable** pour la conformité. Que configurez-vous ?
+Tu dois conserver les journaux d'audit de **tous les projets** de l'organisation pendant 7 ans, de façon **non modifiable** pour la conformité. Que configures-tu ?
 
 - A. Un sink par projet vers un dataset BigQuery
 - B. Un sink agrégé vers un bucket Cloud Storage verrouillé
@@ -96,7 +96,7 @@ Une équipe de développement doit pouvoir déployer des services Cloud Run en n
 Un build Cloud Build doit appliquer des migrations sur une base **Cloud SQL à IP privée uniquement**. Quelle solution ?
 
 - A. Ajouter l'IP publique de Cloud Build aux réseaux autorisés
-- B. Utiliser un **private pool Cloud Build** connecté à votre VPC
+- B. Utiliser un **private pool Cloud Build** connecté à ton VPC
 - C. Ouvrir la base à Internet temporairement
 - D. Exécuter les migrations à la main
 
@@ -106,7 +106,7 @@ Un build Cloud Build doit appliquer des migrations sur une base **Cloud SQL à I
 </details>
 
 ### Q8
-Vous voulez **garantir que seules les images construites par votre pipeline** peuvent être déployées sur GKE. Que mettez-vous en place ?
+Tu veux **garantir que seules les images construites par ton pipeline** peuvent être déployées sur GKE. Que mets-tu en place ?
 
 - A. Artifact Registry avec un accès en écriture restreint
 - B. Binary Authorization avec un attestor du pipeline
@@ -119,7 +119,7 @@ Vous voulez **garantir que seules les images construites par votre pipeline** pe
 </details>
 
 ### Q9
-Vous devez livrer une application sur dev, puis staging, puis production, avec **approbation manuelle avant la production**, de manière managée et auditable. Quel service ?
+Tu dois livrer une application sur dev, puis staging, puis production, avec **approbation manuelle avant la production**, de manière managée et auditable. Quel service ?
 
 - A. Cloud Scheduler avec un job par environnement
 - B. Cloud Deploy avec `requireApproval` sur la production
@@ -145,7 +145,7 @@ Les builds Docker prennent 25 minutes car toutes les couches sont reconstruites 
 </details>
 
 ### Q11
-Vous déployez une nouvelle révision de votre service **Cloud Run** et voulez d'abord l'exposer à **10 % du trafic**, avec possibilité de revenir immédiatement en arrière. Comment ?
+Tu déploies une nouvelle révision de ton service **Cloud Run** et veux d'abord l'exposer à **10 % du trafic**, avec possibilité de revenir immédiatement en arrière. Comment ?
 
 - A. Déployer à 100 %, puis surveiller les erreurs
 - B. Déployer avec `--no-traffic`, puis répartir à 10/90
@@ -171,7 +171,7 @@ Une étape de build a besoin d'un **token d'API** tiers. Comment le fournir ?
 </details>
 
 ### Q13
-Vous voulez être alerté automatiquement quand une **image poussée** contient des vulnérabilités critiques, et bloquer son déploiement. Quelle combinaison ?
+Tu veux être alerté automatiquement quand une **image poussée** contient des vulnérabilités critiques, et bloquer son déploiement. Quelle combinaison ?
 
 - A. Artifact Analysis et Binary Authorization
 - B. Cloud Monitoring et une alerte par email
@@ -184,7 +184,7 @@ Vous voulez être alerté automatiquement quand une **image poussée** contient 
 </details>
 
 ### Q14
-La configuration d'un cluster GKE **dérive** car des administrateurs appliquent des modifications manuelles avec `kubectl`. Vous voulez que Git soit la source de vérité et que la dérive soit corrigée automatiquement. Que faites-vous ?
+La configuration d'un cluster GKE **dérive** car des administrateurs appliquent des modifications manuelles avec `kubectl`. Tu veux que Git soit la source de vérité et que la dérive soit corrigée automatiquement. Que fais-tu ?
 
 - A. Un rôle RBAC qui interdit `kubectl` aux développeurs
 - B. Config Sync, qui réconcilie le cluster avec Git
@@ -214,7 +214,7 @@ Une application critique nécessite un **rollback instantané** et la possibilit
 ## Domaine 3 - SRE
 
 ### Q16
-Votre SLO de disponibilité est de **99,9 % sur 30 jours**. Quel est l'error budget en temps d'indisponibilité ?
+Ton SLO de disponibilité est de **99,9 % sur 30 jours**. Quel est l'error budget en temps d'indisponibilité ?
 
 - A. 4,3 minutes
 - B. **43,2 minutes**
@@ -322,7 +322,7 @@ Une nouvelle version vient d'être déployée et le taux d'erreur monte à 15 %.
 ## Domaine 4 - Supervision
 
 ### Q24
-Vous voulez être prévenu **rapidement** quand le service consomme son error budget trop vite, tout en évitant les faux positifs. Quelle alerte ?
+Tu veux être prévenu **rapidement** quand le service consomme son error budget trop vite, tout en évitant les faux positifs. Quelle alerte ?
 
 - A. Une alerte de CPU > 80 % pendant 1 minute
 - B. Une alerte de burn rate à deux fenêtres
@@ -361,7 +361,7 @@ La facture Cloud Logging est élevée à cause de millions de logs de **health c
 </details>
 
 ### Q27
-Vous gérez 12 projets (dev, staging, prod de 4 applications) et voulez **un seul tableau de bord** et des alertes couvrant toutes les métriques. Quelle fonction utilisez-vous ?
+Tu gères 12 projets (dev, staging, prod de 4 applications) et veux **un seul tableau de bord** et des alertes couvrant toutes les métriques. Quelle fonction utilises-tu ?
 
 - A. Un dashboard distinct dans chaque projet
 - B. Un metrics scope qui inclut les 12 projets
@@ -374,7 +374,7 @@ Vous gérez 12 projets (dev, staging, prod de 4 applications) et voulez **un seu
 </details>
 
 ### Q28
-Vous voulez déclencher une alerte quand le message **"payment failed"** apparaît plus de 50 fois par minute dans les logs applicatifs. Comment ?
+Tu veux déclencher une alerte quand le message **"payment failed"** apparaît plus de 50 fois par minute dans les logs applicatifs. Comment ?
 
 - A. Un uptime check sur l'API, puis une alerte
 - B. Une métrique basée sur les journaux, puis une alerte
@@ -400,7 +400,7 @@ Des auditeurs signalent qu'ils ne voient **aucune lecture d'objets** Cloud Stora
 </details>
 
 ### Q30
-Votre équipe utilise déjà **Prometheus** et PromQL sur GKE et veut éviter de gérer des serveurs Prometheus. Quelle solution ?
+Ton équipe utilise déjà **Prometheus** et PromQL sur GKE et veut éviter de gérer des serveurs Prometheus. Quelle solution ?
 
 - A. Héberger Prometheus sur une VM
 - B. **Google Cloud Managed Service for Prometheus**
@@ -417,7 +417,7 @@ Votre équipe utilise déjà **Prometheus** et PromQL sur GKE et veut éviter de
 ## Domaine 5 - Performance
 
 ### Q31
-En production, le CPU d'un service est élevé et vous devez savoir **quelles fonctions du code** en sont responsables, avec un impact minimal sur la performance. Quel outil ?
+En production, le CPU d'un service est élevé et tu dois savoir **quelles fonctions du code** en sont responsables, avec un impact minimal sur la performance. Quel outil ?
 
 - A. Cloud Trace
 - B. **Cloud Profiler**
@@ -513,9 +513,9 @@ Pour **accélérer** un pipeline Cloud Build lent, quelles actions sont pertinen
 
 | Score | Niveau |
 |-------|--------|
-| 33-37 | Prêt : passez des practice exams officiels |
-| 26-32 | Bon : revoyez les domaines où vous avez perdu des points |
-| < 26 | Reprenez le cours (surtout SRE et Cloud Build/Deploy) puis refaites le test |
+| 33-37 | Prêt : passe des practice exams officiels |
+| 26-32 | Bon : revois les domaines où tu as perdu des points |
+| < 26 | Reprends le cours (surtout SRE et Cloud Build/Deploy) puis refais le test |
 
 ## Pour aller plus loin
 - Exam guide officiel et questions d'exemple : page de certification Google Cloud

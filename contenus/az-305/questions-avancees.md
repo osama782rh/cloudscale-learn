@@ -1,7 +1,7 @@
 # AZ-305 - Questions avancées
 
 34 questions **plus difficiles** que `questions.md` : plusieurs exigences simultanées, calculs de SLA, pièges de conception.
-À faire **après** [approfondissement.md](approfondissement.md). Dans l'examen, **chaque exigence élimine des options** : repérez-les toutes.
+À faire **après** [approfondissement.md](approfondissement.md). Dans l'examen, **chaque exigence élimine des options** : repère-les toutes.
 
 Plan : A. Identité/gouvernance (Q1-7) · B. Données (Q8-14) · C. Continuité et calculs (Q15-22) · D. Réseau (Q23-28) · E. Calcul/applications/migration (Q29-34)
 
@@ -200,7 +200,7 @@ Des événements de capteurs (1,5 M/s) doivent être stockés pour l'analyse **s
 ## C. Continuité et calculs
 
 ### Q15
-Calculez le SLA composite : Front Door (99,99 %) -> App Service (99,95 %) -> Azure SQL (99,99 %), en série.
+Calcule le SLA composite : Front Door (99,99 %) -> App Service (99,95 %) -> Azure SQL (99,99 %), en série.
 
 - A. 99,99 %
 - B. 99,95 %
@@ -374,7 +374,7 @@ Des VM sortent massivement vers Internet et subissent des erreurs de **SNAT port
 </details>
 
 ### Q28
-Vous exposez **votre propre service** (derrière un Standard Load Balancer) à des **clients dans d'autres tenants/VNets**, en privé, sans peering. Quelle fonction ?
+Tu exposes **ton propre service** (derrière un Standard Load Balancer) à des **clients dans d'autres tenants/VNets**, en privé, sans peering. Quelle fonction ?
 
 - A. Global VNet peering
 - B. Private Link Service
@@ -430,7 +430,7 @@ Messages de commandes : **ordre par client (FIFO)**, **transactions**, **dead-le
 </details>
 
 ### Q32
-Pour migrer 800 serveurs, vous devez d'abord obtenir **dimensionnement, readiness et estimation de coût** avec **dépendances applicatives**. Quelle approche ?
+Pour migrer 800 serveurs, tu dois d'abord obtenir **dimensionnement, readiness et estimation de coût** avec **dépendances applicatives**. Quelle approche ?
 
 - A. Migrer tout en rehost, puis ajuster les tailles
 - B. Évaluer avec Azure Migrate, puis migrer par vagues
@@ -480,4 +480,4 @@ Quelle architecture est la plus appropriée ?
 | 25-30 | Bon : revoir la section de l'approfondissement correspondant aux erreurs |
 | < 25 | Reprendre approfondissement.md et les tableaux de décision du cours |
 
-**Méthode** : pour chaque erreur, écrivez la **phrase de l'énoncé qui désignait la bonne réponse** (ex. "même depuis le on-prem" => Private Endpoint, pas Service Endpoint). C'est le meilleur entraînement au style de l'examen.
+**Méthode** : pour chaque erreur, écris la **phrase de l'énoncé qui désignait la bonne réponse** (ex. "même depuis le on-prem" => Private Endpoint, pas Service Endpoint). C'est le meilleur entraînement au style de l'examen.

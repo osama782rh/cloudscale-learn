@@ -9,7 +9,7 @@ Ressources du dossier :
 - [labs/README.md](labs/README.md) : 6 labs pratiques avec solutions (local, GCP, Azure, CI/CD)
 
 > Les numéros de version (ex. "1.5", "1.10") indiquent **quand une fonctionnalité est apparue**. Ils sont exacts à ma connaissance
-> mais vérifiez le changelog de Terraform avant un examen ou une décision de mise à niveau.
+> mais vérifie le changelog de Terraform avant un examen ou une décision de mise à niveau.
 
 ## Table des matières
 
@@ -394,7 +394,7 @@ terraform {
 | `~> 1.2.3` | `>= 1.2.3, < 1.3.0` (seul le **patch** monte) |
 | `>= 1.0, < 1.5` | Plage |
 
-- **`.terraform.lock.hcl`** : committez-le. Il fixe versions + hashes. `terraform init -upgrade` pour monter de version. Pour multi-plateformes : `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64 -platform=windows_amd64`.
+- **`.terraform.lock.hcl`** : committe-le. Il fixe versions + hashes. `terraform init -upgrade` pour monter de version. Pour multi-plateformes : `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64 -platform=windows_amd64`.
 - **Alias** pour plusieurs configurations (régions, projets, abonnements) :
 
 ```hcl
@@ -464,7 +464,7 @@ infra/
       platform/
 ```
 
-Ne confondez pas : **workspaces CLI** (open source, plusieurs states pour la même config) **!=** **workspaces HCP Terraform** (unité de gestion complète).
+Ne confonds pas : **workspaces CLI** (open source, plusieurs states pour la même config) **!=** **workspaces HCP Terraform** (unité de gestion complète).
 
 ---
 
@@ -574,7 +574,7 @@ Principes :
 |-------|----------------|
 | **Credentials du provider** | Pas de clés statiques : WIF / OIDC / Managed Identity / impersonation |
 | **Secrets dans le code** | Jamais en dur, jamais dans `tfvars` committés. Variables d'env `TF_VAR_x`, secret store, **data source** `google_secret_manager_secret_version` / `azurerm_key_vault_secret` |
-| **State** | Chiffré, restreint, versionné ; sachez qu'il contient des secrets |
+| **State** | Chiffré, restreint, versionné ; sache qu'il contient des secrets |
 | **`sensitive`** | Masque l'affichage ; propage la sensibilité aux outputs dérivés |
 | **Ephemeral values / write-only arguments** (1.10 / 1.11+) | Valeurs **non persistées** dans plan et state (ex. mot de passe passé à une BDD sans être stocké). À connaître comme évolution récente |
 | **Génération de secrets** | `random_password` finit dans le state : préférer que le service gère/fasse tourner le secret (IAM auth, managed identity) |
@@ -598,11 +598,11 @@ Principes :
 
 - **`google` vs `google-beta`** : certaines fonctions sont en bêta ; déclarer les deux providers et utiliser `provider = google-beta` sur la ressource concernée.
 - **APIs** : `google_project_service` active une API ; `disable_on_destroy = false` est **recommandé** (éviter de couper une API partagée à la destruction). Les ressources peuvent échouer si l'API n'est pas encore propagée : `depends_on`/`time_sleep`.
-- **IAM : trois niveaux d'autorité — retenez la différence** :
+- **IAM : trois niveaux d'autorité — retiens la différence** :
 
 | Ressource | Comportement | Risque |
 |-----------|--------------|--------|
-| `google_project_iam_policy` | **Authoritative sur TOUTE la policy** : remplace tout | **Dangereux** : peut vous retirer l'accès |
+| `google_project_iam_policy` | **Authoritative sur TOUTE la policy** : remplace tout | **Dangereux** : peut te retirer l'accès |
 | `google_project_iam_binding` | Authoritative **pour un rôle** : remplace tous les membres de ce rôle | Retire les membres non listés |
 | `google_project_iam_member` | **Non authoritative** : ajoute un membre à un rôle | **Le plus sûr** (recommandé par défaut) |
 | `google_project_iam_audit_config` | Config d'audit (Data Access) | |
@@ -707,7 +707,7 @@ Le service principal / identité du pipeline a besoin de **RBAC** (Contributor s
 
 ## 14. Terraform Associate
 
-Certification **HashiCorp Certified: Terraform Associate (003)** — *vérifiez sur le site HashiCorp si une version plus récente (004) l'a remplacée et ses objectifs exacts.*
+Certification **HashiCorp Certified: Terraform Associate (003)** — *vérifie sur le site HashiCorp si une version plus récente (004) l'a remplacée et ses objectifs exacts.*
 
 Format indicatif : ~1 h, ~57 questions (QCM, vrai/faux, texte à trou), ~70 USD, en ligne surveillé, validité 2 ans.
 

@@ -18,7 +18,7 @@
 
 ## 1. Présentation de l'examen
 
-AZ-305 est l'examen de **conception** (architecte), pas d'administration. On ne vous demande pas "quelle commande ?" mais **"quelle solution répond à ces exigences ?"**.
+AZ-305 est l'examen de **conception** (architecte), pas d'administration. On ne te demande pas "quelle commande ?" mais **"quelle solution répond à ces exigences ?"**.
 
 - Questions à choix, **études de cas** (plusieurs questions sur un même scénario, sans retour en arrière entre sections), glisser-déposer, ordonnancement, "oui/non".
 - Les exigences contiennent des **contraintes** : coût minimal, effort d'administration minimal, haute disponibilité, conformité, latence, hybride.
@@ -37,7 +37,7 @@ Service d'identité cloud : authentification (SSO, MFA, sans mot de passe), auto
 | Fonction | Usage |
 |----------|-------|
 | **Tenant** | Instance d'Entra ID d'une organisation (frontière d'identité) |
-| **Entra ID B2B** | Inviter des **partenaires/invités** avec leur propre identité à accéder à vos ressources |
+| **Entra ID B2B** | Inviter des **partenaires/invités** avec leur propre identité à accéder à tes ressources |
 | **Entra External ID (ex-Azure AD B2C)** | Identités **clients** (consommateurs) : inscription, connexion sociale, flux personnalisés |
 | **Conditional Access** | Politiques "si... alors..." : exiger MFA, appareil conforme, bloquer par pays/risque/application |
 | **MFA** | Second facteur, activé via Conditional Access ou Security Defaults |
@@ -157,7 +157,7 @@ C'est l'architecture **Azure Landing Zone** du Cloud Adoption Framework (CAF).
 | **Activity Log** | Opérations du plan de contrôle de l'abonnement (qui a fait quoi) |
 | **Network Watcher** | Diagnostic réseau : IP flow verify, next hop, NSG flow logs, connection monitor |
 | **Microsoft Sentinel** | **SIEM/SOAR** cloud, construit sur Log Analytics |
-| **Service Health / Resource Health** | Incidents Azure affectant vos ressources |
+| **Service Health / Resource Health** | Incidents Azure affectant tes ressources |
 | **Alertes** | Métrique, log (KQL), activity log, smart détection ; **Action groups** réutilisables |
 
 **Conception des workspaces Log Analytics** :
@@ -444,7 +444,7 @@ Règle : **PaaS/serverless d'abord** (moins d'exploitation) ; descendre vers Iaa
 
 | | Service Endpoint | **Private Endpoint (Private Link)** |
 |---|------------------|-------------------------------------|
-| **Mécanisme** | Route optimisée vers le service via le backbone ; IP de destination = IP **publique** du service | Carte réseau avec une **IP privée** dans votre VNet |
+| **Mécanisme** | Route optimisée vers le service via le backbone ; IP de destination = IP **publique** du service | Carte réseau avec une **IP privée** dans ton VNet |
 | **Accès depuis le on-prem** | Non | **Oui** (ER/VPN) |
 | **Désactiver l'accès public** | Pas complètement | **Oui** |
 | **Protection exfiltration** | Limitée (niveau service) | Forte (ressource spécifique) |
@@ -628,16 +628,16 @@ Outils : **Azure Advisor** (recommandations sur les 5 piliers), **WAF Assessment
 
 ## 8. Conseils pour l'examen
 
-1. **Lisez toutes les exigences** : une seule contrainte (ex. "sans modifier le code", "dans le même pays", "coût minimal") élimine souvent 3 options.
+1. **Lis toutes les exigences** : une seule contrainte (ex. "sans modifier le code", "dans le même pays", "coût minimal") élimine souvent 3 options.
 2. **PaaS > IaaS** à exigences égales (moins d'exploitation). IaaS seulement si accès OS/logiciel spécifique.
 3. **Managed identity** quand il faut éviter les secrets.
 4. **Private Endpoint** est plus sécurisé que Service Endpoint.
 5. **Front Door** = HTTP global ; **Traffic Manager** = DNS ; **App Gateway** = L7 régional ; **Load Balancer** = L4.
 6. **Zones = HA dans une région** ; **région jumelée/ASR = DR**.
 7. **SQL MI** = migration quasi sans changement ; **SQL DB** = nouvelle app ; **SQL sur VM** = besoin d'OS.
-8. **Service Bus / Event Grid / Event Hubs / Storage Queue** : mémorisez la différence.
+8. **Service Bus / Event Grid / Event Hubs / Storage Queue** : mémorise la différence.
 9. **Policy** (ce qui est autorisé) **vs RBAC** (qui peut agir).
-10. Études de cas : lisez d'abord **les questions**, puis parcourez le scénario pour retrouver les infos.
+10. Études de cas : lis d'abord **les questions**, puis parcours le scénario pour retrouver les infos.
 11. Pour les calculs de SLA : série = multiplication ; parallèle = `1 - (1-A)(1-B)`.
-12. Pratiquez avec le **Practice Assessment** gratuit de Microsoft Learn et l'**Exam Sandbox**.
-13. Les noms de produits évoluent (Azure AD -> Entra ID, B2C -> External ID, Blueprints -> Template Specs/Deployment Stacks) : revoyez les notes de mise à jour de l'examen.
+12. Pratique avec le **Practice Assessment** gratuit de Microsoft Learn et l'**Exam Sandbox**.
+13. Les noms de produits évoluent (Azure AD -> Entra ID, B2C -> External ID, Blueprints -> Template Specs/Deployment Stacks) : revois les notes de mise à jour de l'examen.

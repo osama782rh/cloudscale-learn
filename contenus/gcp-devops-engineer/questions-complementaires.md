@@ -5,7 +5,7 @@
 ## Domaine 2 - CI/CD et supply chain
 
 ### Q1
-Vous voulez que **seules les images construites par votre pipeline Cloud Build** puissent être déployées sur GKE en production. Quelle solution ?
+Tu veux que **seules les images construites par ton pipeline Cloud Build** puissent être déployées sur GKE en production. Quelle solution ?
 
 - A. Restreindre l'écriture dans Artifact Registry
 - B. Scanner les images avec Artifact Analysis
@@ -31,7 +31,7 @@ Une application doit être promue automatiquement de `dev` vers `staging`, puis 
 </details>
 
 ### Q3
-Un déploiement Cloud Run doit envoyer **5 % du trafic** vers la nouvelle révision, puis augmenter si les métriques sont bonnes. Que faites-vous ?
+Un déploiement Cloud Run doit envoyer **5 % du trafic** vers la nouvelle révision, puis augmenter si les métriques sont bonnes. Que fais-tu ?
 
 - A. Déployer avec `--no-traffic`, puis `update-traffic`
 - B. Créer deux services, puis pondérer avec Cloud DNS
@@ -44,7 +44,7 @@ Un déploiement Cloud Run doit envoyer **5 % du trafic** vers la nouvelle révis
 </details>
 
 ### Q4
-Vos builds Cloud Build doivent atteindre une base de données **sans IP publique** dans un VPC. Que faire ?
+Tes builds Cloud Build doivent atteindre une base de données **sans IP publique** dans un VPC. Que faire ?
 
 - A. Ouvrir la base à Internet avec une liste d'IP autorisées
 - B. Utiliser un **private pool** Cloud Build connecté au VPC
@@ -53,7 +53,7 @@ Vos builds Cloud Build doivent atteindre une base de données **sans IP publique
 
 <details><summary>Réponse</summary>
 
-**B.** Les private pools exécutent les builds dans un réseau peered avec votre VPC. Ouvrir la base à Internet affaiblit la sécurité ; le rôle Owner n'aide pas le réseau.
+**B.** Les private pools exécutent les builds dans un réseau peered avec ton VPC. Ouvrir la base à Internet affaiblit la sécurité ; le rôle Owner n'aide pas le réseau.
 </details>
 
 ## Domaine 3 - SRE
@@ -139,7 +139,7 @@ Quels SLI choisir pour un **pipeline de traitement de données par lots** ? *(ch
 ## Domaine 4 - Supervision
 
 ### Q11
-Vous devez surveiller **plusieurs projets** depuis un seul tableau de bord Cloud Monitoring. Que configurer ?
+Tu dois surveiller **plusieurs projets** depuis un seul tableau de bord Cloud Monitoring. Que configurer ?
 
 - A. Un export manuel des métriques de chaque projet
 - B. Un metrics scope dans un projet de supervision
@@ -152,7 +152,7 @@ Vous devez surveiller **plusieurs projets** depuis un seul tableau de bord Cloud
 </details>
 
 ### Q12
-Vous devez garder les logs d'audit **7 ans** au moindre coût, sans besoin de requêtes fréquentes. Quelle destination de sink ?
+Tu dois garder les logs d'audit **7 ans** au moindre coût, sans besoin de requêtes fréquentes. Quelle destination de sink ?
 
 - A. BigQuery, en stockage actif
 - B. Pub/Sub, avec rétention maximale
@@ -165,7 +165,7 @@ Vous devez garder les logs d'audit **7 ans** au moindre coût, sans besoin de re
 </details>
 
 ### Q13
-Un service est lent en production et vous voulez savoir **quelle fonction consomme le plus de CPU**, avec un faible surcoût. Quel outil ?
+Un service est lent en production et tu veux savoir **quelle fonction consomme le plus de CPU**, avec un faible surcoût. Quel outil ?
 
 - A. Cloud Trace
 - B. Cloud Profiler
@@ -178,7 +178,7 @@ Un service est lent en production et vous voulez savoir **quelle fonction consom
 </details>
 
 ### Q14
-Votre facture Cloud Logging est élevée à cause de logs de debug très verbeux et inutiles. Quelle action réduit le coût **sans modifier le code** ?
+Ta facture Cloud Logging est élevée à cause de logs de debug très verbeux et inutiles. Quelle action réduit le coût **sans modifier le code** ?
 
 - A. Une désactivation de Cloud Monitoring
 - B. Un filtre d'exclusion sur le sink `_Default`
@@ -191,7 +191,7 @@ Votre facture Cloud Logging est élevée à cause de logs de debug très verbeux
 </details>
 
 ### Q15
-Vous collectez des métriques **Prometheus** depuis GKE et voulez éviter d'exploiter votre propre serveur Prometheus. Que choisir ?
+Tu collectes des métriques **Prometheus** depuis GKE et veux éviter d'exploiter ton propre serveur Prometheus. Que choisir ?
 
 - A. Un serveur Prometheus sur un nœud GKE
 - B. Managed Service for Prometheus
