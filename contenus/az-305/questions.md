@@ -219,7 +219,7 @@ Des documents réglementaires doivent être conservés 7 ans, **non modifiables 
 
 <details><summary>Réponse</summary>
 
-**B.** *Réponse complète :* Stockage immuable (time-based rétention, WORM) + lifecycle vers le niveau Archive. L'immutabilité impose WORM ; le niveau Archive minimise le coût du stockage froid.
+**B.** *Réponse complète :* Stockage immuable (time-based retention, WORM) + lifecycle vers le niveau Archive. L'immutabilité impose WORM ; le niveau Archive minimise le coût du stockage froid.
 </details>
 
 ### Q17

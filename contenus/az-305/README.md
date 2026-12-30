@@ -196,7 +196,7 @@ Types de comptes : **Standard general-purpose v2** (par défaut), **Premium** (b
 
 > Le failover vers la région secondaire peut entraîner une perte de données (réplication **asynchrone**, RPO ~15 min, non garanti par SLA).
 
-**Fonctions de protection des données (Blob)** : soft delete, versioning, **change feed**, **point-in-time restore**, **immutable storage** (WORM : time-based retention / legal hold) pour la conformité (SEC 17a-4), **object réplication**, **SFTP**.
+**Fonctions de protection des données (Blob)** : soft delete, versioning, **change feed**, **point-in-time restore**, **immutable storage** (WORM : time-based retention / legal hold) pour la conformité (SEC 17a-4), **object replication**, **SFTP**.
 
 **Sécurité** : chiffrement au repos (SSE, clés Microsoft ou CMK), TLS en transit, **Entra ID RBAC** (à préférer aux clés de compte), **SAS** (accès délégué limité, préférer *user délégation SAS*), pare-feu, **Private Endpoint**, désactivation de l'accès anonyme.
 

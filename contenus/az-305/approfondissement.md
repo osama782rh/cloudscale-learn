@@ -324,7 +324,7 @@ Batch / ETL : [Data Factory] -> ADLS Gen2 -> transformation -> entrepot (Synapse
 
 | Mécanisme | Protège de | Notes |
 |-----------|-----------|-------|
-| **Availability Zones** | Panne d'un datacenter | Zonal (épingle) vs zone-redundant (automatique) ; latence inter-zones < 2 ms environ |
+| **Availability Zones** | Panne d'un datacenter | Zonal (épinglé) vs zone-redundant (automatique) ; latence inter-zones < 2 ms environ |
 | **Availability Set** | Rack/maintenance | Domaines de panne (FD) / de mise à jour (UD) ; non disponible avec zones |
 | **VMSS flexible** | Répartition zones/FD | Autoscale |
 | **Redondance de zone** services PaaS | Zone | App Service (plan zone-redundant), SQL, Storage ZRS, AKS (zones), Application Gateway v2, LB Standard |
