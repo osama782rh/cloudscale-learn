@@ -69,7 +69,7 @@ window.QBANK = (window.QBANK || []).concat([
 { id:"b9-cicd-02", lvl:9, dom:"CI/CD",
   q:"Comment garantis-tu la réversibilité d'un déploiement au sens réglementaire ?",
   must:[["rollback","retour arriere","procedure"],["teste","demontre","exercice"]],
-  explain:"Une procédure de retour arrière DOCUMENTÉE, automatisée et TESTÉE régulièrement (pas seulement décrite) : artefact précédent conservé et immédiatement redéployable, migrations rétrocompatibles, données restaurables au point de bascule, et un temps de retour arrière mesuré. L'auditeur ne demandera pas si vous pouvez revenir en arrière : il demandera quand vous l'avez démontré pour la dernière fois, et avec quel chronomètre." },
+  explain:"Une procédure de retour arrière DOCUMENTÉE, automatisée et TESTÉE régulièrement (pas seulement décrite) : artefact précédent conservé et immédiatement redéployable, migrations rétrocompatibles, données restaurables au point de bascule, et un temps de retour arrière mesuré. L'auditeur ne demandera pas si tu peux revenir en arrière : il demandera quand tu l'as démontré pour la dernière fois, et avec quel chronomètre." },
 
 { id:"b9-sec-01", lvl:9, dom:"Sécurité",
   q:"Comment organises-tu la gestion des vulnérabilités à l'échelle d'un parc de 300 applications ?",

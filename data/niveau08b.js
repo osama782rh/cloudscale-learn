@@ -9,7 +9,7 @@ window.QBANK = (window.QBANK || []).concat([
 { id:"b8-k8s-02", lvl:8, dom:"Kubernetes",
   q:"Explique le fonctionnement de <code>resourceVersion</code> et du mécanisme de watch.",
   accept:["optimistic concurrency","conflit","reprendre","etcd revision","informer"],
-  explain:"Chaque objet porte une <code>resourceVersion</code> issue de la révision etcd. En écriture, elle sert de contrôle de concurrence optimiste : si l'objet a changé depuis votre lecture, l'API renvoie un conflit (409) et le client rejoue. En lecture, un <code>watch</code> depuis une resourceVersion permet de reprendre le flux d'événements là où on s'était arrêté — c'est le socle des informers et donc de tous les contrôleurs." },
+  explain:"Chaque objet porte une <code>resourceVersion</code> issue de la révision etcd. En écriture, elle sert de contrôle de concurrence optimiste : si l'objet a changé depuis ta lecture, l'API renvoie un conflit (409) et le client rejoue. En lecture, un <code>watch</code> depuis une resourceVersion permet de reprendre le flux d'événements là où on s'était arrêté — c'est le socle des informers et donc de tous les contrôleurs." },
 
 { id:"b8-k8s-03", lvl:8, dom:"Kubernetes",
   q:"Qu'est-ce que le server-side apply et quel problème résout-il ?",
