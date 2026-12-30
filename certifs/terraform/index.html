@@ -614,7 +614,7 @@ const QUESTIONS = [
   answer:0,
   explain:"size = var.sizes[var.env] (ou lookup avec défaut). Les maps de configuration par environnement sont un pattern central." },
 { id:"s-upgrade-tf", level:3, dom:"Versions", type:"qcm",
-  q:"Ton binaire local est en 1.7, un collègue en 1.9 : vos plans divergent. Comment stabiliser ?",
+  q:"Ton binaire local est en 1.7, un collègue en 1.9 : les deux plans divergent. Comment stabiliser ?",
   choices:["Fixer required_version","Fixer required_providers","Committer le dossier .terraform/","Supprimer le lock file"],
   answer:0,
   explain:"<b>Réponse complète :</b> required_version dans le bloc terraform + un gestionnaire de versions (tenv/tfenv) ou la CI comme référence. required_version = \"~> 1.9.0\" fait échouer les binaires non conformes — l'équipe converge. La CI devient l'arbitre." },
