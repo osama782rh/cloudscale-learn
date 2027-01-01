@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="../../assets/shell.css?v=a52c39d4">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../icone.svg">
-<script src="../../assets/data.js?v=e02aee93"></script>
+<link rel="alternate" hreflang="en" href="index-en.html">
+<script src="../../assets/data.js?v=4494c695"></script>
 <!--/CSL:HEAD-->
 </head>
 <body>
@@ -249,7 +250,7 @@ const QUESTIONS = [
   answer:0,
   explain:"<b>Réponse complète :</b> Le stockage coûte de moins en moins cher, l'accès de plus en plus cher, et la durée minimale de conservation augmente. Durées minimales : Cool 30 jours, Cold 90 jours, Archive 180 jours. Sortir un blob avant la fin déclenche une pénalité de suppression anticipée." },
 { id:"n1-worm", level:1, d:"data", dom:"Immuabilité", type:"input",
-  q:"Mode de stockage où un objet, une fois écrit, ne peut plus être modifié ni supprimé avant la fin de sa rétention. Quel sigle en trois lettres ?",
+  q:"Mode de stockage où un objet, une fois écrit, ne peut plus être modifié ni supprimé avant la fin de sa rétention. Quel sigle en quatre lettres ?",
   accept:["worm","write once read many"],
   explain:"Sur Blob Storage, cela se configure par une politique de rétention temporelle ou un legal hold. Verrouillée, la politique résiste même à un Owner." },
 { id:"n1-cosmos-session", level:1, d:"data", dom:"Cosmos DB", type:"qcm",
@@ -285,7 +286,7 @@ const QUESTIONS = [
   q:"À quoi sert Azure Data Box ?",
   choices:["Transférer de gros volumes par un appareil expédié","Transférer de gros volumes par une ligne dédiée","Synchroniser un serveur de fichiers avec Azure","Sauvegarder des serveurs locaux vers un coffre"],
   answer:0,
-  explain:"<b>Réponse complète :</b> Transférer de très gros volumes de données par un appareil physique expédié, quand la bande passante rendrait le transfert réseau trop long. Le calcul à savoir faire : 250 To sur 100 Mb/s, c'est plusieurs années. Au-delà de quelques dizaines de To, l'appareil physique gagne toujours." },
+  explain:"<b>Réponse complète :</b> Transférer de très gros volumes de données par un appareil physique expédié, quand la bande passante rendrait le transfert réseau trop long. Le calcul à savoir faire : 250 To sur 100 Mb/s, c'est plus de sept mois. Au-delà de quelques dizaines de To, l'appareil physique gagne toujours." },
 
 { id:"n1-sla-serie", level:1, d:"bcdr", dom:"SLA", type:"qcm",
   q:"Comment se calcule le SLA composite de deux composants en série, chacun indispensable au service ?",
@@ -538,7 +539,7 @@ const QUESTIONS = [
   q:"Que faut-il pour qu'une application App Service atteigne un SLA de 99,99 % dans une région ?",
   choices:["La redondance de zone sur le plan","Deux instances dans une seule zone","Un slot de staging toujours actif","Un plan Basic avec Always On"],
   answer:0,
-  explain:"<b>Réponse complète :</b> Un plan qui supporte la redondance de zone, avec au moins trois instances réparties sur les zones. La redondance de zone d'App Service impose un nombre minimal d'instances. Sans cela, le SLA retombe au niveau d'un déploiement mono-zone." },
+  explain:"<b>Réponse complète :</b> Un plan qui supporte la redondance de zone, avec au moins deux instances réparties sur les zones. La redondance de zone d'App Service impose un nombre minimal d'instances. Sans cela, le SLA retombe au niveau d'un déploiement mono-zone." },
 { id:"n2-functions-plan", level:2, d:"infra", dom:"Functions", type:"qcm",
   q:"Quel plan Azure Functions choisir pour supprimer le démarrage à froid, intégrer un VNet et autoriser des exécutions longues ?",
   choices:["Premium","Consumption","Dedicated Basic","Container Instances"],
@@ -1360,7 +1361,7 @@ const LABS = [
     "Fais le même exercice en ajoutant Azure Hybrid Benefit sur une VM Windows : note l'écart.",
     "Lis les recommandations Advisor de la catégorie Cost sur ton abonnement et vérifie laquelle repose sur une mesure d'utilisation.",
     "Écris en trois lignes la recommandation que tu défendrais devant une direction, avec le chiffre qui la soutient." ],
-  cli:"az consumption usage list --start-date 2026-10-01 --end-date 2026-10-31 --query \"[].{service:meterDetails.meterCategory, cout:pretaxCost}\" -o table\naz consumption budget create --budget-name budget-labs --amount 50 --category Cost --time-grain Monthly --start-date 2026-11-01 --end-date 2027-11-01\naz advisor recommendation list --category Cost --query \"[].{res:impactedValue, reco:shortDescription.problem}\" -o table\naz consumption reservation summary list --grain monthly --reservation-order-id <orderId>",
+  cli:"az consumption usage list --start-date <AAAA-MM-JJ> --end-date <AAAA-MM-JJ> --query \"[].{service:meterDetails.meterCategory, cout:pretaxCost}\" -o table\naz consumption budget create --budget-name budget-labs --amount 50 --category Cost --time-grain Monthly --start-date <AAAA-MM-01> --end-date <AAAA-MM-01>\naz advisor recommendation list --category Cost --query \"[].{res:impactedValue, reco:shortDescription.problem}\" -o table\naz consumption reservation summary list --grain monthly --reservation-order-id <orderId>",
   verif:"ta recommandation de coût tient en une phrase et s'appuie sur un chiffre issu de ton abonnement, pas d'une intuition." },
 ];
 

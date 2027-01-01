@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="../../assets/shell.css?v=a52c39d4">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../icone.svg">
-<script src="../../assets/data.js?v=e02aee93"></script>
+<link rel="alternate" hreflang="en" href="index-en.html">
+<script src="../../assets/data.js?v=4494c695"></script>
 <!--/CSL:HEAD-->
 </head>
 <body>
@@ -839,7 +840,7 @@ const QUESTIONS = [
   q:"Que fait az aks upgrade sans option supplémentaire ?",
   choices:["Il met à jour le plan de contrôle et les node pools","Il met à jour le plan de contrôle, pas les nœuds","Il met à jour les nœuds, pas le plan de contrôle","Il recrée le cluster dans la version cible"],
   answer:0,
-  explain:"<b>Réponse complète :</b> Il met à jour le plan de contrôle ET les node pools vers la version Kubernetes cible, en cordonnant et drainant les nœuds un par un. Pour ne mettre à jour que le plan de contrôle : --control-plane-only. Le plan de contrôle ne doit jamais être en retard de plus de deux versions mineures sur les nœuds." },
+  explain:"<b>Réponse complète :</b> Il met à jour le plan de contrôle ET les node pools vers la version Kubernetes cible, en cordonnant et drainant les nœuds un par un. Pour ne mettre à jour que le plan de contrôle : --control-plane-only. Les nœuds ne doivent jamais être plus récents que le plan de contrôle, ni avoir plus de trois versions mineures de retard sur lui." },
 { id:"n2-aks-network", level:2, d:"comp", dom:"AKS", type:"qcm",
   q:"Quelle différence essentielle entre les modèles réseau kubenet et Azure CNI dans AKS ?",
   choices:["Avec Azure CNI, chaque pod prend une IP du sous-réseau","Avec kubenet, chaque pod prend une IP du sous-réseau","Avec Azure CNI, les pods partagent l'IP de leur nœud","Avec kubenet, les nœuds n'ont pas d'IP dans le VNet"],
@@ -1950,7 +1951,7 @@ const LABS = [
       "Active le soft delete des blobs (7 jours), supprime un blob, puis restaure-le.",
       "Ajoute une règle de cycle de vie qui passe en Cool après 30 jours, et lis le JSON généré.",
       "Supprime le resource group." ],
-    cli:"az group create -n rg-az104-lab3 -l westeurope\naz storage account create -n stlab3osama<unique> -g rg-az104-lab3 --sku Standard_LRS --kind StorageV2\naz storage container create -n docs --account-name stlab3osama<unique> --auth-mode login\naz storage blob upload -c docs -f test.txt -n test.txt --account-name stlab3osama<unique> --auth-mode login\naz storage blob set-tier -c docs -n test.txt --tier Archive --account-name stlab3osama<unique> --auth-mode login\naz storage blob generate-sas --account-name stlab3osama<unique> -c docs -n test.txt --permissions r --expiry 2026-12-31T23:59Z --https-only --full-uri\naz storage account blob-service-properties update --account-name stlab3osama<unique> -g rg-az104-lab3 --enable-delete-retention true --delete-retention-days 7\naz group delete -n rg-az104-lab3 --yes --no-wait",
+    cli:"az group create -n rg-az104-lab3 -l westeurope\naz storage account create -n stlab3osama<unique> -g rg-az104-lab3 --sku Standard_LRS --kind StorageV2\naz storage container create -n docs --account-name stlab3osama<unique> --auth-mode login\naz storage blob upload -c docs -f test.txt -n test.txt --account-name stlab3osama<unique> --auth-mode login\naz storage blob set-tier -c docs -n test.txt --tier Archive --account-name stlab3osama<unique> --auth-mode login\naz storage blob generate-sas --account-name stlab3osama<unique> -c docs -n test.txt --permissions r --expiry <AAAA-MM-JJTHH:MMZ> --https-only --full-uri\naz storage account blob-service-properties update --account-name stlab3osama<unique> -g rg-az104-lab3 --enable-delete-retention true --delete-retention-days 7\naz group delete -n rg-az104-lab3 --yes --no-wait",
     verif:"tu as vu de tes yeux l'échec de lecture d'un blob archivé, et la SAS mourir après régénération de la clé." },
 
   { id:"lab4", title:"Lab 4 · Azure Files & montage SMB", time:"≈ 40 min",
@@ -2046,7 +2047,7 @@ const LABS = [
       "N'oublie pas Unmount disks à la fin — vérifie ce qui se passe si tu l'oublies.",
       "Lance une restauration de VM complète vers un nouveau nom et compare les deux VM.",
       "Arrête la protection en supprimant les données de sauvegarde, puis supprime le resource group." ],
-    cli:"az group create -n rg-az104-lab10 -l westeurope\naz backup vault create -g rg-az104-lab10 -n rsv-lab10 -l westeurope\naz backup vault backup-properties set -g rg-az104-lab10 -n rsv-lab10 --backup-storage-redundancy GeoRedundant\naz vm create -g rg-az104-lab10 -n vm-bkp --image Ubuntu2204 --size Standard_B2s --admin-username azureuser --generate-ssh-keys\naz backup protection enable-for-vm -g rg-az104-lab10 -v rsv-lab10 --vm vm-bkp --policy-name DefaultPolicy\naz backup protection backup-now -g rg-az104-lab10 -v rsv-lab10 -c vm-bkp -i vm-bkp --retain-until 30-09-2026\naz backup restore files mount-rp -g rg-az104-lab10 -v rsv-lab10 -c vm-bkp -i vm-bkp -r <recoveryPointName>\naz group delete -n rg-az104-lab10 --yes --no-wait",
+    cli:"az group create -n rg-az104-lab10 -l westeurope\naz backup vault create -g rg-az104-lab10 -n rsv-lab10 -l westeurope\naz backup vault backup-properties set -g rg-az104-lab10 -n rsv-lab10 --backup-storage-redundancy GeoRedundant\naz vm create -g rg-az104-lab10 -n vm-bkp --image Ubuntu2204 --size Standard_B2s --admin-username azureuser --generate-ssh-keys\naz backup protection enable-for-vm -g rg-az104-lab10 -v rsv-lab10 --vm vm-bkp --policy-name DefaultPolicy\naz backup protection backup-now -g rg-az104-lab10 -v rsv-lab10 -c vm-bkp -i vm-bkp --retain-until <JJ-MM-AAAA>\naz backup restore files mount-rp -g rg-az104-lab10 -v rsv-lab10 -c vm-bkp -i vm-bkp -r <recoveryPointName>\naz group delete -n rg-az104-lab10 --yes --no-wait",
     verif:"tu as restauré un fichier sans toucher à la VM, et tu sais pourquoi la redondance du coffre doit être choisie AVANT la première protection." }
 ];
 

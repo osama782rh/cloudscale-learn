@@ -310,7 +310,7 @@ Tu dois transférer **250 To** de données on-prem vers Azure, avec une connexio
 
 <details><summary>Réponse</summary>
 
-**B.** 250 To à 100 Mb/s prendrait plusieurs années ; Data Box transfère par appareil physique.
+**B.** 250 To à 100 Mb/s prendrait plus de sept mois ; Data Box transfère par appareil physique.
 </details>
 
 ### Q24
