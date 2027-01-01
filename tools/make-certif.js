@@ -8,7 +8,7 @@
  * Ce script n'en change que ce qui est propre à une certification : la banque
  * de questions, les études de cas, les labs, les domaines officiels et les textes
  * d'en-tête. Tout le reste est partagé, donc une amélioration de l'interface se
- * fait dans le moteur et se rediffuse d'un coup. L'apparence est commune aux douze
+ * fait dans le moteur et se rediffuse d'un coup. L'apparence est commune aux treize
  * simulateurs : assets/simulateur.css.
  *
  * Une configuration de certification (voir tools/banque-*.js) expose :
@@ -167,7 +167,7 @@ function construire(c) {
 
 if (require.main === module) {
   console.log("Génération des simulateurs dérivés du moteur AZ-104 :");
-  ["./banque-az305.js", "./banque-gcp-devops.js", "./banque-dp600.js", "./banque-pl300.js"].forEach(f => construire(require(f)));
+  ["./banque-az305.js", "./banque-gcp-devops.js", "./banque-dp600.js", "./banque-pl300.js", "./banque-az401.js"].forEach(f => construire(require(f)));
   console.log("\nRelance ensuite `node build.js` pour injecter la barre latérale et mettre à jour les compteurs.");
 }
 

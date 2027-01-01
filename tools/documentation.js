@@ -10,7 +10,7 @@
 const DOCS = [
   {
     id: "azure", titre: "Microsoft Azure", court: "Azure", couleur: "azure",
-    accroche: "Le fournisseur sur lequel portent AZ-900, AZ-104, AZ-204, AZ-305 et AZ-400.",
+    accroche: "Le fournisseur sur lequel portent AZ-900, AZ-104, AZ-204, AZ-305, AZ-400 et AZ-401.",
     memo: [
       ["Hiérarchie", "Management group → abonnement → groupe de ressources → ressource. Une ressource appartient à <b>un seul</b> groupe ; les stratégies et RBAC s'héritent du haut vers le bas."],
       ["RBAC", "Attribution = <i>qui</i> (principal) + <i>quoi</i> (rôle) + <i>où</i> (étendue). <code>Owner</code> ⊃ <code>Contributor</code> (pas de droit sur les attributions) ⊃ <code>Reader</code>. Un <b>deny assignment</b> l'emporte toujours."],
@@ -29,7 +29,7 @@ const DOCS = [
       ]},
       { g: "Au quotidien", l: [
         { t: "Référence Azure CLI", u: "https://learn.microsoft.com/cli/azure/", d: "Toutes les commandes az, groupe par groupe.", k: "référence" },
-        { t: "Bicep", u: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/", d: "L'IaC native Azure, à connaître pour AZ-400 et AZ-305.", k: "officiel" },
+        { t: "Bicep", u: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/", d: "L'IaC native Azure, à connaître pour AZ-401 et AZ-305.", k: "officiel" },
         { t: "Rôles RBAC intégrés", u: "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles", d: "La liste exacte des rôles et de leurs actions.", k: "référence" },
         { t: "Exemples Azure Policy", u: "https://learn.microsoft.com/azure/governance/policy/samples/", d: "Stratégies prêtes à l'emploi (deny, audit, deployIfNotExists).", k: "référence" },
         { t: "Langage de requête KQL", u: "https://learn.microsoft.com/kusto/query/", d: "La syntaxe à maîtriser pour Log Analytics et Sentinel.", k: "référence" },
@@ -46,7 +46,8 @@ const DOCS = [
         { t: "SLA des services en ligne", u: "https://www.microsoft.com/licensing/docs/view/Service-Level-Agreements-SLA-for-Online-Services", d: "Les SLA officiels, nécessaires pour calculer une SLA composite.", k: "référence" },
         { t: "Guide d'examen AZ-104", u: "https://learn.microsoft.com/credentials/certifications/exams/az-104/", d: "Pourcentages par domaine, à jour.", k: "examen" },
         { t: "Guide d'examen AZ-305", u: "https://learn.microsoft.com/credentials/certifications/exams/az-305/", d: "Les 4 domaines de conception et leur poids.", k: "examen" },
-        { t: "Guide d'examen AZ-400", u: "https://learn.microsoft.com/credentials/certifications/exams/az-400/", d: "Le programme DevOps Expert. Examen retiré le 1er février 2027.", k: "examen" }
+        { t: "Guide d'examen AZ-400", u: "https://learn.microsoft.com/credentials/certifications/exams/az-400/", d: "Le programme DevOps Expert. Examen retiré le 1er février 2027.", k: "examen" },
+        { t: "Guide d'étude AZ-401", u: "https://learn.microsoft.com/credentials/certifications/resources/study-guides/az-401", d: "Le programme DevOps avec agents IA, qui succède à l'AZ-400.", k: "examen" }
       ]}
     ]
   },
