@@ -8,6 +8,10 @@
 
    Une page peut préciser le sujet affiché en fin de fil d'Ariane :
      document.body.dataset.cslTitre = "Linux & Bash"
+
+   Sur une page <html lang="en">, les textes passent par txt() (assets/anglais.js, tiré de
+   en/coquille.js) et les liens mènent à la version anglaise quand elle existe (CSL_EN).
+   Le bouton de langue vient de <link rel="alternate" hreflang="…"> dans la page.
    ============================================================ */
 (function () {
   "use strict";
@@ -17,6 +21,8 @@
   var INDEX_URL = script && script.getAttribute("data-csl-index");
   var NAV = window.CSL_NAV || [], LIENS = window.CSL_LIENS || {}, FAMILLE_DE = window.CSL_FAMILLE_DE || {};
   var RECENTS = "csl_recents_v1";
+  var EN = document.documentElement.lang === "en", TEXTES = window.CSL_TEXTES || {}, PAGES_EN = window.CSL_EN || [];
+  function txt(s) { return (EN && TEXTES[s]) || s; }
 
   var ICONES = {
     home: '<path d="M3 9.2 10 3.5l7 5.7V16a1 1 0 0 1-1 1h-3.8v-4.6H7.8V17H4a1 1 0 0 1-1-1z"/>',
@@ -37,10 +43,14 @@
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
-  function lien(h) { return new URL(h, RACINE).href; }
+  function lien(h) {
+    var p = h.split("#")[0];
+    if (EN && PAGES_EN.indexOf(p) !== -1) h = p.replace(/\.html$/, "-en.html") + h.slice(p.length);
+    return new URL(h, RACINE).href;
+  }
 
   /* ---------- où sommes-nous ? ---------- */
-  function page(p) { return p.replace(/\/index\.html?$/, "/").replace(/-en\.html$/, ".html"); }
+  function page(p) { return p.replace(/-en\.html$/, ".html").replace(/\/index\.html?$/, "/"); }
   function ancre(h) { try { return decodeURIComponent(h); } catch (e) { return h; } }
 
   /* 0 : autre page. Plus le score est haut, plus l'adresse est précise. */
@@ -80,7 +90,7 @@
   /* ---------- menu ---------- */
   function entree(it, ici) {
     return '<li><a href="' + esc(lien(it.href)) + '"' + (ici.item === it ? ' aria-current="page"' : "") + ">" +
-      (it.code ? "<b>" + esc(it.code) + "</b>" : "") + "<span>" + esc(it.label) + "</span></a></li>";
+      (it.code ? "<b>" + esc(it.code) + "</b>" : "") + "<span>" + esc(txt(it.label)) + "</span></a></li>";
   }
   function menu(ici) {
     return NAV.map(function (e) {
@@ -91,9 +101,9 @@
         }).join("");
       var actif = ici.espace === e;
       return "<li" + (actif ? ' class="csl-ici"' : "") + '><div class="csl-ligne"><a href="' + esc(lien(e.href)) + '"' +
-        (actif && !ici.item ? ' aria-current="page"' : "") + ">" + ico(e.icon) + "<span>" + esc(e.label) + "</span></a>" +
-        (sous ? '<button type="button" aria-expanded="' + actif + '" aria-controls="csl-' + e.id + '" aria-label="Contenu de ' +
-          esc(e.label) + '">' + ico("chevron") + "</button>" : "") + "</div>" +
+        (actif && !ici.item ? ' aria-current="page"' : "") + ">" + ico(e.icon) + "<span>" + esc(txt(e.label)) + "</span></a>" +
+        (sous ? '<button type="button" aria-expanded="' + actif + '" aria-controls="csl-' + e.id + '" aria-label="' + txt("Contenu de ") +
+          esc(txt(e.label)) + '">' + ico("chevron") + "</button>" : "") + "</div>" +
         (sous ? '<ul class="csl-sous" id="csl-' + e.id + '"' + (actif ? "" : " hidden") + ">" + sous + "</ul>" : "") + "</li>";
     }).join("");
   }
@@ -110,15 +120,24 @@
       if (lien(l.href) === adresse || (ici.item && l.href === ici.item.href)) return false;
       return !(ici.groupe && l.href === ici.groupe.href);        /* déjà dans le fil */
     });
-    return '<nav aria-label="Fil d\'Ariane"><ol>' + etapes.map(function (x, i) {
+    return '<nav aria-label="' + txt("Fil d'Ariane") + '"><ol>' + etapes.map(function (x, i) {
       var pt = x.famille ? '<span class="csl-pt" data-fam="' + x.famille + '"></span>' : "";
       return "<li>" + pt + (i === etapes.length - 1
-        ? '<span aria-current="page">' + esc(x.label) + "</span>"
-        : '<a href="' + esc(lien(x.href)) + '">' + esc(x.label) + "</a>") + "</li>";
+        ? '<span aria-current="page">' + esc(txt(x.label)) + "</span>"
+        : '<a href="' + esc(lien(x.href)) + '">' + esc(txt(x.label)) + "</a>") + "</li>";
     }).join("") + "</ol></nav>" +
-      (lies.length ? '<nav class="csl-lies" aria-label="Voir aussi"><span>Voir aussi</span><ul>' + lies.map(function (l) {
-        return '<li><a href="' + esc(lien(l.href)) + '">' + esc(l.label) + "</a></li>";
+      (lies.length ? '<nav class="csl-lies" aria-label="' + txt("Voir aussi") + '"><span>' + txt("Voir aussi") + "</span><ul>" + lies.map(function (l) {
+        return '<li><a href="' + esc(lien(l.href)) + '">' + esc(txt(l.label)) + "</a></li>";
       }).join("") + "</ul></nav>" : "");
+  }
+
+  /* ---------- même page dans l'autre langue ---------- */
+  function boutonLangue() {
+    var l = document.querySelector('link[rel="alternate"][hreflang]');
+    if (!l) return "";
+    var c = l.getAttribute("hreflang");
+    return '<a class="csl-langue" href="' + esc(l.getAttribute("href") + location.hash) + '" hreflang="' + c + '" lang="' + c + '">' +
+      (c === "en" ? "English" : "Français") + "</a>";
   }
 
   /* ---------- pages récentes, reprises par l'accueil et la recherche ---------- */
@@ -170,12 +189,12 @@
   function creerRecherche() {
     var d = document.createElement("dialog");
     d.className = "csl-pal";
-    d.setAttribute("aria-label", "Rechercher dans le site");
+    d.setAttribute("aria-label", txt("Rechercher dans le site"));
     d.innerHTML = '<div class="csl-pal-tete">' + ico("loupe") +
       '<input type="search" role="combobox" aria-expanded="true" aria-controls="csl-res" aria-autocomplete="list" ' +
-      'aria-label="Rechercher" placeholder="Service, sujet, certification…" autocomplete="off" spellcheck="false">' +
-      '<button type="button" class="csl-pal-x" aria-label="Fermer la recherche"><kbd>Échap</kbd></button></div>' +
-      '<ul id="csl-res" role="listbox" aria-label="Résultats"></ul><p role="status"></p>';
+      'aria-label="' + txt("Rechercher") + '" placeholder="' + txt("Service, sujet, certification…") + '" autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="csl-pal-x" aria-label="' + txt("Fermer la recherche") + '"><kbd>' + txt("Échap") + "</kbd></button></div>" +
+      '<ul id="csl-res" role="listbox" aria-label="' + txt("Résultats") + '"></ul><p role="status"></p>';
     document.body.appendChild(d);
     var champ = d.querySelector("input"), liste = d.querySelector("ul"), etat = d.querySelector("p"), choisi = 0;
 
@@ -192,17 +211,17 @@
       if (q) {
         var trouves = chercher(q);
         res = trouves.slice(0, 40).map(function (r) { return r.e; });
-        etat.textContent = !trouves.length ? "Rien pour « " + q + " ». Essaie un nom de service ou un sigle."
-          : trouves.length > 40 ? "40 premiers résultats sur " + trouves.length
-          : trouves.length + (trouves.length > 1 ? " résultats" : " résultat");
+        etat.textContent = !trouves.length ? txt("Rien pour « ") + q + txt(" ». Essaie un nom de service ou un sigle.")
+          : trouves.length > 40 ? txt("40 premiers résultats sur ") + trouves.length
+          : trouves.length + txt(trouves.length > 1 ? " résultats" : " résultat");
       } else {
-        res = lireRecents().map(function (r) { return { t: r.t, d: "", u: r.u, type: "Récent" }; })
-          .concat(NAV.map(function (e) { return { t: e.label, d: e.desc, u: e.href, type: "Espace" }; }));
-        etat.textContent = "Fiches, certifications, documentation, plans, glossaires et labs.";
+        res = lireRecents().map(function (r) { return { t: txt(r.t), d: "", u: r.u, type: "Récent" }; })
+          .concat(NAV.map(function (e) { return { t: txt(e.label), d: txt(e.desc), u: e.href, type: "Espace" }; }));
+        etat.textContent = txt("Fiches, certifications, documentation, plans, glossaires et labs.");
       }
       liste.innerHTML = res.map(function (r, i) {
         return '<li role="option" id="csl-r' + i + '"><a tabindex="-1" href="' + esc(/^https?:/.test(r.u) ? r.u : lien(r.u)) + '"' +
-          (/^https?:/.test(r.u) ? ' target="_blank" rel="noopener noreferrer"' : "") + "><b>" + esc(r.t) + "</b><i>" + esc(r.type) + "</i>" +
+          (/^https?:/.test(r.u) ? ' target="_blank" rel="noopener noreferrer"' : "") + "><b>" + esc(r.t) + "</b><i>" + esc(txt(r.type)) + "</i>" +
           (r.d ? "<span>" + esc(r.d) + "</span>" : "") + "</a></li>";
       }).join("");
       liste.scrollTop = 0;
@@ -240,14 +259,14 @@
       '" alt="" width="30" height="30"><span>CloudScale <span>Learn</span></span></a>';
     var f = document.createElement("div");
     f.innerHTML =
-      '<a class="csl-skip" href="#csl-main">Aller au contenu</a>' +
-      '<header class="csl-topbar"><button type="button" data-ouvrir aria-label="Ouvrir le menu" aria-expanded="false">' + ico("menu") + "</button>" +
-        marque + '<button type="button" data-csl-chercher aria-label="Rechercher">' + ico("loupe") + "</button></header>" +
+      '<a class="csl-skip" href="#csl-main">' + txt("Aller au contenu") + "</a>" +
+      '<header class="csl-topbar"><button type="button" data-ouvrir aria-label="' + txt("Ouvrir le menu") + '" aria-expanded="false">' + ico("menu") + "</button>" +
+        marque + '<button type="button" data-csl-chercher aria-label="' + txt("Rechercher") + '">' + ico("loupe") + "</button></header>" +
       '<div class="csl-voile" hidden></div>' +
-      '<nav class="csl-side" aria-label="Navigation du site"><div class="csl-side-head">' + marque +
-        '<button type="button" class="csl-close" aria-label="Fermer le menu">' + ico("croix") + "</button></div>" +
-        '<button type="button" class="csl-find" data-csl-chercher>' + ico("loupe") + "Rechercher<kbd>" + (mac ? "⌘ K" : "Ctrl K") + "</kbd></button>" +
-        '<ul class="csl-nav"></ul><div class="csl-foot">Progression enregistrée dans ce navigateur.</div></nav>' +
+      '<nav class="csl-side" aria-label="' + txt("Navigation du site") + '"><div class="csl-side-head">' + marque +
+        '<button type="button" class="csl-close" aria-label="' + txt("Fermer le menu") + '">' + ico("croix") + "</button></div>" +
+        '<button type="button" class="csl-find" data-csl-chercher>' + ico("loupe") + txt("Rechercher") + "<kbd>" + (mac ? "⌘ K" : "Ctrl K") + "</kbd></button>" +
+        '<ul class="csl-nav"></ul><div class="csl-foot">' + txt("Progression enregistrée dans ce navigateur.") + '</div></nav>' +
       '<div class="csl-fil"></div>';
     while (f.lastChild) document.body.insertBefore(f.lastChild, document.body.firstChild);
 
@@ -256,7 +275,7 @@
         bandeau = document.querySelector(".csl-fil");
 
     function peindre() {
-      var ici = situer(), h = fil(ici);
+      var ici = situer(), h = fil(ici) + boutonLangue();
       nav.innerHTML = menu(ici);
       bandeau.innerHTML = h;
       bandeau.hidden = !h;

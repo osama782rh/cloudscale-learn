@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en" class="csl-shell" data-fam="hashi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terraform Associate 004 — Practice quiz</title>
+<link rel="stylesheet" href="../../assets/simulateur.css?v=773e3a57">
+
+<!--CSL:HEAD-->
+<meta name="theme-color" content="#12161f">
+<link rel="stylesheet" href="../../assets/theme.css?v=fdfe3e5c">
+<link rel="stylesheet" href="../../assets/shell.css?v=a52c39d4">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="icon" href="../../icone.svg">
+<link rel="alternate" hreflang="fr" href="index.html">
+<script src="../../assets/data.js?v=e766b20c"></script>
+<script src="../../assets/anglais.js?v=fa16a3f1"></script>
+<!--/CSL:HEAD-->
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><span>HCTA-004</span> Terraform Associate</h1>
+    <div class="stats">
+      <span>Streak: <b id="streak">0</b></span>
+      <span>Score: <b id="score">0</b></span>
+    </div>
+  </header>
+
+<!-- Accueil -->
+  <div id="screen-home" class="card home">
+    <h2>Choose your mode</h2>
+    <p class="sub">Certification passed on July 27, 2026 — keep it fresh: state, IaC and workflow come back in AZ-400 and DOP-C02.</p>
+    <div class="exam-banner">The HCTA-004 exam is <b>closed book</b>: no access to the docs, unlike AZ-204. 57 questions / 60 min / ≈ 70% to pass / valid for 2 years. Formats: single choice, multiple choice, true/false, fill in the blank.</div>
+    <div class="count-row">
+      Number of questions:
+      <div class="seg" id="countSeg">
+        <button data-n="10">10</button>
+        <button data-n="20" class="on">20</button>
+        <button data-n="0">All</button>
+      </div>
+    </div>
+    <div class="dash">
+      <h3>Your progress</h3>
+      <div class="dash-grid">
+        <div class="dash-cell danger"><div class="v" id="dCroyances">0</div><div class="k">false beliefs</div></div>
+        <div class="dash-cell due"><div class="v" id="dDue">0</div><div class="k">to review</div></div>
+        <div class="dash-cell mastered"><div class="v" id="dMastered">0</div><div class="k">mastered</div></div>
+        <div class="dash-cell reco"><div class="v" id="dReco">0</div><div class="k">recognized?</div></div>
+        <div class="dash-cell"><div class="v" id="dNew">0</div><div class="k">never seen</div></div>
+      </div>
+      <p class="dash-note" id="dNote"></p>
+    </div>
+    <div class="modes">
+      <button class="mode-btn" data-mode="maitrise">
+        <span class="ico" aria-hidden="true"></span>
+        <span><span class="t">Mastery session (recommended)</span><br><span class="d">Spaced repetition — starts with what you wrongly think you know</span></span>
+        <span class="n" id="nmaitrise"></span>
+      </button>
+      <button class="mode-btn" data-mode="1">
+        <span class="ico" aria-hidden="true">1</span>
+        <span><span class="t">Level 1 — Concepts &amp; vocabulary</span><br><span class="d">IaC, HCL, provider, state, backend, core workflow</span></span>
+        <span class="n" id="n1"></span>
+      </button>
+      <button class="mode-btn" data-mode="2">
+        <span class="ico" aria-hidden="true">2</span>
+        <span><span class="t">Level 2 — Commands &amp; exam facts</span><br><span class="d">CLI, variables, state, lifecycle, modules — what to know by heart</span></span>
+        <span class="n" id="n2"></span>
+      </button>
+      <button class="mode-btn" data-mode="3">
+        <span class="ico" aria-hidden="true">3</span>
+        <span><span class="t">Level 3 — Scenarios &amp; traps</span><br><span class="d">“What do you do when…” — like the real questions</span></span>
+        <span class="n" id="n3"></span>
+      </button>
+      <button class="mode-btn" data-mode="code">
+        <span class="ico" aria-hidden="true"></span>
+        <span><span class="t">Complete the HCL</span><br><span class="d">resource, module, lifecycle and import blocks with blanks to fill</span></span>
+        <span class="n" id="ncode"></span>
+      </button>
+      <button class="mode-btn" data-mode="cas">
+        <span class="ico" aria-hidden="true"></span>
+        <span><span class="t">Case studies &amp; sequences</span><br><span class="d">Team scenarios + workflows to put in order</span></span>
+        <span class="n" id="ncas"></span>
+      </button>
+      <button class="mode-btn" data-mode="blanc">
+        <span class="ico" aria-hidden="true"></span>
+        <span><span class="t">Mock exam</span><br><span class="d">≈ 40 questions, all formats mixed — aim for 85%+</span></span>
+        <span class="n" id="nblanc"></span>
+      </button>
+      <button class="mode-btn" data-mode="mix">
+        <span class="ico" aria-hidden="true"></span>
+        <span><span class="t">Mix everything</span><br><span class="d">The whole question bank, in random order</span></span>
+        <span class="n" id="nmix"></span>
+      </button>
+      <button class="mode-btn" data-mode="err">
+        <span class="ico" aria-hidden="true"></span>
+        <span><span class="t">Replay my mistakes</span><br><span class="d">Only the questions you got wrong</span></span>
+        <span class="n" id="nerr"></span>
+      </button>
+      <button class="mode-btn" data-mode="labs">
+        <span class="ico" aria-hidden="true"></span>
+        <span><span class="t">Quick labs</span><br><span class="d">Terraform on your machine (free) + your Azure subscription</span></span>
+        <span class="n" id="nlabs"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div id="screen-quiz" class="card hidden">
+    <div class="qmeta">
+      <span class="pill" id="qLevel"></span>
+      <span class="pill dom" id="qDom"></span>
+      <span style="margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums" id="qCount"></span>
+    </div>
+    <div class="progressbar"><div id="qBar" style="width:0%"></div></div>
+    <div id="qScenario"></div>
+    <p class="question" id="qText"></p>
+    <div id="qInputZone"></div>
+    <div class="actions">
+      <button class="btn primary" id="btnValidate">Check</button>
+      <button class="btn primary hidden" id="btnNext">Next question →</button>
+      <button class="btn ghost" id="btnReveal">I don't know</button>
+      <button class="btn ghost" id="btnQuit">Quit</button>
+    </div>
+    <div id="qFeedback"></div>
+    <p class="kbd-hint">Enter = check / next question</p>
+  </div>
+
+  <!-- Fin -->
+  <div id="screen-end" class="card end hidden">
+    <h2>Session complete!</h2>
+    <p class="big" id="endScore"></p>
+    <p class="verdict" id="endVerdict"></p>
+    <p class="detail" id="endDetail"></p>
+    <div class="actions" style="justify-content:center">
+      <button class="btn primary" id="btnReplayErrors">Replay my mistakes</button>
+      <button class="btn ghost" id="btnHome">← Menu</button>
+    </div>
+  </div>
+
+  <!-- Labs -->
+  <div id="screen-labs" class="card hidden">
+    <h2>Quick labs — Terraform on your machine</h2>
+    <p class="labs-note">Terraform runs on your machine for free (download the binary or use <code>winget install Hashicorp.Terraform</code>). The labs use the azurerm provider with your own subscription — always finish with <code>terraform destroy</code> so you pay nothing.</p>
+    <div id="labsList"></div>
+    <div class="actions">
+      <button class="btn ghost" id="btnLabsHome">← Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   BANQUE DE QUESTIONS — Terraform Associate 004
+   ===================================================================== */
+const QUESTIONS = [
+{"id":"v-iac","level":1,"dom":"Concepts","type":"input","q":"Practice of describing infrastructure in versioned files instead of creating it by hand. What is the term (or acronym)?","accept":["IaC","infrastructure as code"],"explain":"Infrastructure as Code: reproducible, versionable, reviewable. Terraform is the most widely used tool for it."},
+{"id":"v-hcl","level":1,"dom":"Concepts","type":"input","q":"Terraform's configuration language (blocks, arguments, expressions). What is the acronym?","accept":["HCL","hashicorp configuration language"],"explain":"HCL = HashiCorp Configuration Language. An alternative JSON syntax also exists (.tf.json files)."},
+{"id":"v-declaratif","level":1,"dom":"Concepts","type":"qcm","q":"Terraform is declarative. What does that mean?","choices":["You describe the desired result, not the steps","You describe the steps, in the order they run","You declare the variables before the resources","You declare the resources in creation order"],"answer":0,"explain":"<b>Full answer:<\/b> You describe the desired END state, and Terraform works out the actions needed to reach it. Declarative = the WHAT (target state), not the HOW. Terraform compares the desired state with the known state and derives the plan. A bash script is imperative."},
+{"id":"v-provider","level":1,"dom":"Concepts","type":"input","q":"Plugin that lets Terraform talk to a platform's API (azurerm, aws, google…). What is it called?","accept":["provider","fournisseur"],"explain":"The provider. Downloaded from the registry by terraform init, declared in required_providers."},
+{"id":"v-resource","level":1,"dom":"Concepts","type":"qcm","q":"What is the difference between a “resource” block and a “data” block?","choices":["resource manages an object, data reads an existing one","data manages an object, resource reads an existing one","resource creates an object, data modifies it","resource describes the cloud, data describes databases"],"answer":0,"explain":"<b>Full answer:<\/b> resource creates and manages an object; data reads an existing object WITHOUT managing it. data source = read-only (e.g. get the ID of an existing image). resource = full lifecycle managed by Terraform."},
+{"id":"v-module","level":1,"dom":"Modules","type":"input","q":"Reusable set of .tf files, called with input variables and exposing outputs. What is it called?","accept":["module","un module"],"explain":"A module. Any configuration folder is a module; the folder where you run terraform is the root module."},
+{"id":"v-state","level":1,"dom":"State","type":"input","q":"File where Terraform keeps the mapping between your config and the real resources (terraform.tfstate by default). What is it called?","accept":["state","le state","state file","etat"],"explain":"The state. It is THE centerpiece: without it, Terraform no longer knows what it manages. It can contain secrets in plain text!"},
+{"id":"v-backend","level":1,"dom":"State","type":"input","q":"Configuration that determines WHERE the state is stored (local, azurerm, s3, HCP…). What is it called?","accept":["backend","le backend"],"explain":"The backend. Default: local (terraform.tfstate on disk). In a team: a remote backend with locking."},
+{"id":"v-plan","level":1,"dom":"Workflow","type":"qcm","q":"What exactly does “terraform plan” do?","choices":["It shows the changes without modifying anything","It applies the changes after a confirmation","It checks the syntax without reading the state","It updates the state without showing anything"],"answer":0,"explain":"<b>Full answer:<\/b> It computes and shows the required actions WITHOUT changing anything. plan = preview (dry run): + create, - destroy, ~ modify, -/+ replace. Only apply changes the infrastructure."},
+{"id":"v-registry","level":1,"dom":"Modules","type":"input","q":"HashiCorp's public platform where providers and modules are published (registry.terraform.io). What is it called?","accept":["registry","terraform registry","le registry","registre"],"explain":"The Terraform Registry. HCP Terraform also offers a private registry for an organization's internal modules."},
+{"id":"v-output","level":1,"dom":"Config","type":"qcm","q":"What is an “output” block for?","choices":["Exposing a value after the apply","Asking for a value before the plan","Writing a value to the logs","Computing an intermediate value"],"answer":0,"explain":"<b>Full answer:<\/b> Exposing a value after apply (shown in the CLI, usable by other configs/modules). output = an output value: created IP, generated name… A parent module reads module.name.output; terraform output displays them."},
+{"id":"v-locals","level":1,"dom":"Config","type":"input","q":"Block that defines computed intermediate values, then referenced with local.name. What is the keyword?","accept":["locals","local"],"explain":"locals { prefix = \"app-${var.env}\" } — avoids repetition. Declared as “locals”, referenced as “local.prefix” (no s)."},
+{"id":"v-drift","level":1,"dom":"State","type":"input","q":"Gap between the REAL infrastructure and what the state/config believes (e.g. a manual change in the portal). What is the term?","accept":["drift","derive","configuration drift"],"explain":"Drift. Detected by terraform plan (or plan -refresh-only): Terraform then offers to bring reality back in line with the config."},
+{"id":"v-dag","level":1,"dom":"Concepts","type":"qcm","q":"How does Terraform determine the order in which resources are created?","choices":["It follows the references between resources","It follows the order written in the file","It follows the alphabetical order of names","It follows the order of files in the folder"],"answer":0,"explain":"Implicit references (resource_a.id used by resource_b) build the graph; whatever is independent runs in parallel. depends_on forces an explicit dependency."},
+{"id":"v-provisioner","level":1,"dom":"Config","type":"qcm","q":"What is HashiCorp's official position on provisioners (remote-exec, local-exec)?","choices":["Use them only as a last resort","Use them for any VM configuration","Avoid them, as they were removed","Put them on every critical resource"],"answer":0,"explain":"<b>Full answer:<\/b> Last resort only — prefer cloud-init, Packer or configuration management tools. “Provisioners are a last resort” — an almost guaranteed exam question. They break the declarative model and are not tracked in the state."},
+{"id":"v-workspace","level":1,"dom":"State","type":"input","q":"CLI mechanism that gives SEVERAL isolated states for the same configuration (e.g. dev / prod). What is it called?","accept":["workspace","workspaces","espace de travail"],"explain":"CLI workspaces: terraform workspace new/select/list. Each workspace has its own state. The initial one is called “default”."},
+{"id":"v-init","level":1,"dom":"Workflow","type":"qcm","q":"What does “terraform init” do?","choices":["It installs providers, modules and backend","It creates the declared resources","It resets the state to zero","It formats the files in the folder"],"answer":0,"explain":"<b>Full answer:<\/b> Downloads providers and modules, initializes the backend — mandatory before any plan/apply. init prepares the folder: plugins in .terraform/, lock file, backend. Run it again after adding a provider/module or changing the backend."},
+{"id":"v-destroy","level":1,"dom":"Workflow","type":"input","q":"Which command destroys ALL the resources managed by the configuration?","accept":["terraform destroy","destroy"],"explain":"terraform destroy (= apply -destroy). Run it at the end of every lab so you don't pay! prevent_destroy can protect a critical resource."},
+{"id":"v-fmt","level":1,"dom":"Workflow","type":"input","q":"Which command automatically reformats .tf files to follow the conventions?","accept":["terraform fmt","fmt"],"explain":"terraform fmt (-recursive for subfolders, -check in CI to verify without modifying)."},
+{"id":"v-validate","level":1,"dom":"Workflow","type":"qcm","q":"What does “terraform validate” check?","choices":["The syntax and consistency of the configuration","The gap between the state and the infrastructure","The validity of the provider credentials","The compliance with Sentinel policies"],"answer":0,"explain":"<b>Full answer:<\/b> The syntax and internal consistency of the config — WITHOUT contacting the APIs or the remote state. validate = local static check (after init). It detects neither drift nor API errors — that is the job of plan/apply."},
+{"id":"v-tfvars","level":1,"dom":"Variables","type":"input","q":"Extension of the files that assign VALUES to input variables (loaded automatically when named terraform.____ )?","accept":["tfvars","terraform tfvars"],"explain":"terraform.tfvars (and *.auto.tfvars) are loaded automatically; the others are passed with -var-file=prod.tfvars."},
+{"id":"v-tfvar-env","level":1,"dom":"Variables","type":"input","q":"Which ENVIRONMENT variable prefix passes a value to a Terraform variable (e.g. for “region”)?","accept":["TF_VAR_","tf var region","tfvar"],"explain":"TF_VAR_region=westeurope — handy in CI so that nothing is written to files."},
+{"id":"v-pessimistic","level":1,"dom":"Versions","type":"qcm","q":"What does the version constraint “~> 4.10” mean?","choices":["4.10 and above, but not 5.0","4.10.x only, but not 4.11","4.10 and above, including 5.0","Exactly 4.10"],"answer":0,"explain":"<b>Full answer:<\/b> Allows 4.10, 4.11, 4.x… but NEVER 5.0 (pessimistic constraint). ~> only lets the LAST number given increase. ~> 4.10 = >= 4.10 and < 5.0. THE classic version question."},
+{"id":"v-hcp","level":1,"dom":"HCP Terraform","type":"qcm","q":"What does HCP Terraform (formerly Terraform Cloud) add to the open source CLI?","choices":["Remote state, remote runs, team policies","A richer language than HCL, with an editor","Exclusive providers, with support included","VM hosting, with monitoring"],"answer":0,"explain":"<b>Full answer:<\/b> Managed remote state, remote runs, VCS integration, private registry, Sentinel policies, team management. HCP Terraform = the SaaS platform: collaboration, secured state, speculative plans on PRs, Sentinel, team RBAC."},
+{"id":"v-sentinel","level":1,"dom":"HCP Terraform","type":"input","q":"HashiCorp's “policy as code” framework that allows or blocks runs based on rules (e.g. forbid a region). What is it called?","accept":["Sentinel"],"explain":"Sentinel — runs between plan and apply in HCP Terraform. Levels: advisory, soft-mandatory, hard-mandatory."},
+{"id":"v-console","level":1,"dom":"Workflow","type":"qcm","q":"What is “terraform console” for?","choices":["Testing HCL expressions","Opening a shell on a created VM","Reading the provider's logs","Administering HCP Terraform"],"answer":0,"explain":"<b>Full answer:<\/b> Interactively testing HCL expressions and functions (with the values from the state). A REPL to experiment with: lookup(), for expressions, resource references… Ideal for debugging an expression."},
+{"id":"v-lockfile","level":1,"dom":"Versions","type":"qcm","q":"What is the role of the .terraform.lock.hcl file, and what should you do with it?","choices":["It pins provider versions: commit it","It pins provider versions: ignore it","It locks the state: never commit it","It contains the secrets: encrypt it"],"answer":0,"explain":"<b>Full answer:<\/b> It pins the exact provider versions; you must COMMIT it to Git. The dependency lock file guarantees the same provider versions for the whole team. Commit it — unlike .terraform/ and *.tfstate."},
+{"id":"v-immutable","level":1,"dom":"Concepts","type":"qcm","q":"Some changes show “-/+ destroy and then create replacement” in the plan. Why?","choices":["The modified argument forces a replacement","The modified argument is deprecated","The state is locked by another run","The provider changed its major version"],"answer":0,"explain":"<b>Full answer:<\/b> The modified argument cannot be changed in place: the resource must be destroyed and then recreated. Example: renaming an Azure VM forces a replacement (~ = in-place change; -/+ = replacement). create_before_destroy reverses the order."},
+{"id":"v-secrets-state","level":1,"dom":"State","type":"qcm","q":"Do the passwords and secrets present in the config end up in the state?","choices":["Yes, in plain text","Yes, but encrypted","Yes, but as a hash","No, never"],"answer":0,"explain":"<b>Full answer:<\/b> Yes, IN PLAIN TEXT — the state must be treated as sensitive data. sensitive = true hides the DISPLAY (CLI), but the state contains the value in plain text. Hence: encrypted backend + restricted access."},
+{"id":"v-parallel","level":1,"dom":"Concepts","type":"qcm","q":"Does Terraform create resources one by one?","choices":["No, ten in parallel by default","No, all in parallel with no limit","Yes, in the order of the file","Yes, except with HCP Terraform"],"answer":0,"explain":"<b>Full answer:<\/b> No — independent resources are created in parallel (10 by default). The dependency graph makes parallelism possible (adjustable with -parallelism=n). Only dependencies impose an order."},
+{"id":"v-multicloud","level":1,"dom":"Concepts","type":"qcm","q":"Why is Terraform said to be “cloud-agnostic”?","choices":["The same tool drives many providers","The same code deploys to every cloud","The same state serves several clouds","The same module adapts to each cloud"],"answer":0,"explain":"<b>Full answer:<\/b> One tool/language drives hundreds of providers (Azure, AWS, GitHub, Datadog…) — but each config stays specific to its provider. Classic trap: Terraform is multi-cloud through its ecosystem, but an azurerm_* block does not magically become an aws_* block."},
+{"id":"v-binary","level":1,"dom":"Concepts","type":"qcm","q":"How is Terraform installed?","choices":["With a single binary","With a server and an agent","With a Python module","With a VS Code extension"],"answer":0,"explain":"<b>Full answer:<\/b> A single binary to put in your PATH (or a package manager). One executable written in Go. Providers are downloaded separately by terraform init."},
+{"id":"v-apply-approve","level":1,"dom":"Workflow","type":"qcm","q":"What happens when you run “terraform apply” without a plan file?","choices":["It shows the plan and waits for “yes”","It applies the changes right away","It shows the plan, then stops","It refuses to run without a plan"],"answer":0,"explain":"apply = plan + interactive confirmation + execution. -auto-approve skips the confirmation (CI). apply myplan.tfplan runs a saved plan without asking."},
+{"id":"v-gitignore","level":1,"dom":"State","type":"qcm","q":"What should go in the .gitignore of a Terraform project?","choices":[".terraform/ and *.tfstate","*.tf and *.tfvars.example",".terraform.lock.hcl and *.tf","versions.tf and outputs.tf"],"answer":0,"explain":"The state (secrets!) and the plugin folder are not versioned. The lock file is. .tfvars files with secrets are not either."},
+{"id":"f-var-prec","level":2,"dom":"Variables","type":"qcm","q":"Several sources define the same variable. Which one WINS (highest precedence)?","choices":["-var / -var-file on the command line","The TF_VAR_x environment variable","terraform.tfvars","The default value in the variable block"],"answer":0,"explain":"Ascending order: default < TF_VAR_ < terraform.tfvars < *.auto.tfvars (alphabetical) < -var/-var-file (the last one passed wins). The command line overrides everything."},
+{"id":"f-var-types","level":2,"dom":"Variables","type":"qcm","q":"Which of these are valid Terraform variable types?","choices":["string, number, bool, list, map, object","string, int, float, array, dict, null","text, decimal, boolean, json, table","varchar, integer, bool, set, struct"],"answer":0,"explain":"Primitive types: string/number/bool. Collections: list/set/map. Structural: object/tuple. any = unconstrained."},
+{"id":"f-var-validation","level":2,"dom":"Variables","type":"qcm","q":"How do you require a variable to follow a rule (e.g. length < 10)?","choices":["With a validation block in the variable","With a lifecycle block in the variable","With a more precise type argument","With a provisioner that checks it"],"answer":0,"explain":"validation { condition = length(var.name) < 10, error_message = \"...\" } — the error shows up at plan time."},
+{"id":"f-sensitive","level":2,"dom":"Variables","type":"qcm","q":"What does “sensitive = true” do on a variable or an output?","choices":["It hides the value on screen, not in the state","It hides the value on screen and in the state","It encrypts the value in the state","It deletes the value after the apply"],"answer":0,"explain":"<b>Full answer:<\/b> Hides the value in CLI/plan output — but it stays IN PLAIN TEXT in the state. sensitive = display masking only. To read a sensitive output: terraform output name (or -json)."},
+{"id":"f-init-upgrade","level":2,"dom":"CLI","type":"input","q":"Which terraform init option updates the providers to the latest versions allowed by the constraints?","accept":["-upgrade","init -upgrade","terraform init -upgrade"],"explain":"terraform init -upgrade re-evaluates the constraints and updates the lock file. Without it, init respects the existing lock file."},
+{"id":"f-plan-out","level":2,"dom":"CLI","type":"qcm","q":"In CI, how do you guarantee that the apply runs EXACTLY what the plan showed?","choices":["plan -out=myplan, then apply myplan","plan -refresh-only, then apply","plan, then apply -auto-approve","plan -target=myplan, then apply"],"answer":0,"explain":"The saved plan file is executed as is (no new confirmation). If the infrastructure changed in the meantime, the apply fails — by design."},
+{"id":"f-replace","level":2,"dom":"CLI","type":"input","q":"terraform taint is deprecated. Which modern option forces the REPLACEMENT of a resource on the next apply? terraform apply ____=address","accept":["-replace","apply -replace"],"explain":"terraform apply -replace=azurerm_linux_vm.web — plans a destroy+create of that specific resource."},
+{"id":"f-refreshonly","level":2,"dom":"CLI","type":"input","q":"terraform refresh is deprecated. Which plan option updates the state from reality WITHOUT proposing config changes? terraform plan ____","accept":["-refresh-only"],"explain":"terraform plan/apply -refresh-only — detects drift and syncs the state, without touching the infrastructure."},
+{"id":"f-state-list","level":2,"dom":"State","type":"input","q":"Which command lists all the resources present in the state?","accept":["terraform state list","state list"],"explain":"terraform state list. For the details of one resource: terraform state show &lt;address&gt;."},
+{"id":"f-state-mv","level":2,"dom":"State","type":"input","q":"Which command renames/moves a resource IN the state without destroying it (ancestor of the moved block)?","accept":["terraform state mv","state mv"],"explain":"terraform state mv old.address new.address. The modern declarative alternative: the moved {} block."},
+{"id":"f-state-rm","level":2,"dom":"State","type":"input","q":"Which command removes a resource from the state WITHOUT destroying it (Terraform stops managing it)?","accept":["terraform state rm","state rm"],"explain":"terraform state rm address — the real resource survives but becomes “unmanaged”. The opposite of an import."},
+{"id":"f-import","level":2,"dom":"State","type":"qcm","q":"How do you bring a manually created resource under Terraform (v1.5+)?","choices":["With an import block and its id","With a moved block and its id","With a data block and its id","With terraform state mv and its id"],"answer":0,"explain":"<b>Full answer:<\/b> An import { to = ..., id = \"...\" } block + plan/apply — or the terraform import command. The import block is declarative and can even generate the config with plan -generate-config-out. The older method: terraform import address id."},
+{"id":"f-moved","level":2,"dom":"State","type":"qcm","q":"What is the “moved { from = ..., to = ... }” block for?","choices":["Renaming a resource without recreating it","Moving a VM to another region","Moving the state to another backend","Moving a .tf file into a module"],"answer":0,"explain":"<b>Full answer:<\/b> Refactoring/renaming a resource or moving it into a module WITHOUT destroy/recreate. moved = a declarative rename, versioned in the code and applied on the next apply. Replaces state mv for refactorings."},
+{"id":"f-forceunlock","level":2,"dom":"State","type":"input","q":"A crash left the state locked. Which command releases the lock (with the lock ID)?","accept":["terraform force-unlock","force-unlock"],"explain":"terraform force-unlock &lt;LOCK_ID&gt; — only after checking that no run is actually in progress."},
+{"id":"f-ws-cmd","level":2,"dom":"Workspaces","type":"input","q":"Which command creates a new CLI workspace named “prod”?","accept":["terraform workspace new prod","workspace new prod","terraform workspace new"],"explain":"terraform workspace new prod (then select/list/show/delete). The initial workspace is called “default” and cannot be deleted."},
+{"id":"f-ws-interp","level":2,"dom":"Workspaces","type":"input","q":"Which HCL expression gives the name of the current workspace (e.g. to suffix resource names)?","accept":["terraform.workspace"],"explain":"name = \"app-${terraform.workspace}\" — allows a single config that varies per workspace."},
+{"id":"f-tflog","level":2,"dom":"Debug","type":"input","q":"Which environment variable turns on Terraform's detailed logs (TRACE, DEBUG, INFO, WARN, ERROR)?","accept":["TF_LOG"],"explain":"TF_LOG=TRACE (the most verbose) + TF_LOG_PATH=file.log to write to a file. TF_LOG_CORE / TF_LOG_PROVIDER to narrow it down."},
+{"id":"f-detailed-exit","level":2,"dom":"CLI","type":"qcm","q":"With terraform plan -detailed-exitcode, what does exit code 2 mean?","choices":["The plan succeeded, with changes","The plan succeeded, with no changes","The plan failed with an error","The plan waited for a lock"],"answer":0,"explain":"<b>Full answer:<\/b> The plan succeeded AND there are changes to apply. 0 = success with no changes, 1 = error, 2 = success with changes. Widely used in CI to detect drift."},
+{"id":"f-backend-lock","level":2,"dom":"State","type":"qcm","q":"Why is state locking crucial in a team?","choices":["It prevents two simultaneous writes","It prevents secrets from being read","It prevents manual changes","It prevents the backend's deletion"],"answer":0,"explain":"Two concurrent writes = a corrupted state. The azurerm backend locks with a lease on the blob; HCP Terraform locks natively."},
+{"id":"f-migrate","level":2,"dom":"State","type":"input","q":"You add a remote backend block to a config that already has a local state. Which option copies the state to the new backend? terraform init ____","accept":["-migrate-state","init -migrate-state"],"explain":"terraform init -migrate-state offers to copy the existing state. -reconfigure, on the contrary, ignores the old backend without migrating."},
+{"id":"f-count-foreach","level":2,"dom":"Meta-arguments","type":"qcm","q":"What is the difference between count and for_each?","choices":["count uses a number, for_each a stable key","for_each uses a number, count a stable key","count creates modules, for_each resources","count accepts a map, for_each a number"],"answer":0,"explain":"<b>Full answer:<\/b> count indexes by number (risk of recreation if the list changes); for_each indexes by map/set key (stable). Removing element 0 of a count shifts every index → cascading recreations. for_each = addressing by key, stable. They are mutually exclusive on the same block."},
+{"id":"f-foreach-types","level":2,"dom":"Meta-arguments","type":"qcm","q":"Which types of values does for_each accept?","choices":["A map or a set of strings","A list or a tuple","A number or a boolean","A string or a list"],"answer":0,"explain":"<b>Full answer:<\/b> A map or a set of strings (a list must go through toset()). for_each = var.my_map or toset(var.my_list). Inside the block: each.key and each.value."},
+{"id":"f-lifecycle","level":2,"dom":"Meta-arguments","type":"qcm","q":"What are the main arguments of the lifecycle block?","choices":["create_before_destroy, prevent_destroy, ignore_changes","depends_on, count, for_each, provider, provisioner","retry_on_failure, timeout, backoff, max_attempts","before_apply, after_apply, on_error"],"answer":0,"explain":"lifecycle controls the resource's life cycle: replace without downtime, forbid destruction, ignore attributes, force a linked replacement."},
+{"id":"f-dependson","level":2,"dom":"Meta-arguments","type":"qcm","q":"When should you use depends_on?","choices":["When a dependency appears in no reference","When a resource references another one's id","When you want resources created faster","When you want the next apply to skip a resource"],"answer":0,"explain":"<b>Full answer:<\/b> When a dependency exists but does NOT show through a reference (hidden dependency). References (a.id in b) already create implicit dependencies. depends_on = only for invisible links (e.g. an IAM role required before an action)."},
+{"id":"f-dynamic","level":2,"dom":"Config","type":"qcm","q":"What is a “dynamic” block for?","choices":["Generating repeated nested blocks","Generating resources based on a condition","Loading variables at run time","Computing an output after the apply"],"answer":0,"explain":"<b>Full answer:<\/b> Generating several repetitive nested blocks (e.g. ip_restriction) from a collection. dynamic \"ip_restriction\" { for_each = var.rules  content { ... } } — the for_each of inner blocks, not of resources."},
+{"id":"f-splat","level":2,"dom":"Expressions","type":"qcm","q":"What does the expression azurerm_subnet.subnets[*].id return?","choices":["The list of ids of all the subnets","The id of the first subnet only","The total number of subnets","A map of the subnets by name"],"answer":0,"explain":"<b>Full answer:<\/b> The list of ids of all the instances created with count. The splat operator [*] collects one attribute across all instances. With for_each: values(azurerm_subnet.subnets)[*].id."},
+{"id":"f-conditional","level":2,"dom":"Expressions","type":"qcm","q":"How do you create a resource ONLY if var.enabled is true?","choices":["count = var.enabled ? 1 : 0","if var.enabled { resource ... }","enabled = true in the block","when = var.enabled"],"answer":0,"explain":"HCL has no block-level “if”: a ternary on count (or for_each on an empty collection) is THE conditional pattern."},
+{"id":"f-functions","level":2,"dom":"Expressions","type":"qcm","q":"Which function reads a file's content and injects variables into it (e.g. a cloud-init script)?","choices":["templatefile()","file()","filebase64()","format()"],"answer":0,"explain":"templatefile = file() + ${port} interpolation in the template. file() reads it raw, without variables."},
+{"id":"f-lookup","level":2,"dom":"Expressions","type":"input","q":"Which function gets a value from a map, with a DEFAULT value if the key does not exist?","accept":["lookup"],"explain":"lookup(var.sizes, var.env, \"Standard_B1s\"). Without a default, var.sizes[var.env] is enough (but it fails if the key is missing)."},
+{"id":"f-reqprov","level":2,"dom":"Versions","type":"qcm","q":"Where do you declare a provider's source and version constraint?","choices":["In required_providers","In the provider block","In terraform.tfvars","In the backend block"],"answer":0,"explain":"<b>Full answer:<\/b> In terraform { required_providers { azurerm = { source = \"hashicorp/azurerm\", version = \"~&gt; 4.0\" } } }. required_providers (source + version) goes in the terraform block. The provider block only holds the configuration (features, region…)."},
+{"id":"f-reqversion","level":2,"dom":"Versions","type":"input","q":"Which argument of the terraform {} block requires a minimum version of Terraform ITSELF?","accept":["required_version"],"explain":"terraform { required_version = \">= 1.5.0\" } — not to be confused with required_providers."},
+{"id":"f-module-source","level":2,"dom":"Modules","type":"qcm","q":"Which source format references a module from the PUBLIC registry?","choices":["Azure/vnet/azurerm","azurerm/Azure/vnet","registry/vnet/Azure","./modules/vnet"],"answer":0,"explain":"<b>Full answer:<\/b> namespace/name/provider (e.g. Azure/vnet/azurerm) + the version argument. source = \"Azure/vnet/azurerm\", version = \"~> 4.0\". The version argument ONLY works with registries (not git/local)."},
+{"id":"f-module-out","level":2,"dom":"Modules","type":"input","q":"How do you reference the “vnet_id” output of the “network” module? (type the expression)","accept":["module.network.vnet_id"],"explain":"module.&lt;name&gt;.&lt;output&gt;. A child module's values are only visible through its outputs."},
+{"id":"f-module-naming","level":2,"dom":"Modules","type":"qcm","q":"What is the MANDATORY repo naming convention to publish a module on the registry?","choices":["terraform-azurerm-vnet","azurerm-terraform-vnet","module-vnet-azurerm","tf-module-vnet"],"answer":0,"explain":"<b>Full answer:<\/b> terraform-&lt;PROVIDER&gt;-&lt;NAME&gt; (e.g. terraform-azurerm-vnet) + semver tags. Public repo (or private registry), releases tagged x.y.z. A recurring question."},
+{"id":"f-provider-alias","level":2,"dom":"Config","type":"qcm","q":"How do you use the SAME provider with two configurations (e.g. two regions/subscriptions)?","choices":["With alias in a second provider block","With count in a single provider block","With a second required_providers block","With one workspace per region"],"answer":0,"explain":"<b>Full answer:<\/b> Two provider blocks, one of them with alias = \"west\", then provider = azurerm.west in the resource. provider \"azurerm\" { alias = \"west\" ... } and in the resource: provider = azurerm.west. Modules receive providers through the providers = {} argument."},
+{"id":"f-output-cmd","level":2,"dom":"CLI","type":"input","q":"Which command displays the outputs from the state (-json option for integrations)?","accept":["terraform output","output"],"explain":"terraform output [name] [-json] [-raw]. Handy in scripts: terraform output -raw public_ip."},
+{"id":"f-show","level":2,"dom":"CLI","type":"qcm","q":"What does “terraform show” do?","choices":["It displays the state or a saved plan","It displays a provider's documentation","It displays the list of workspaces","It displays the dependency graph"],"answer":0,"explain":"<b>Full answer:<\/b> Displays the readable content of the state or of a plan file (-json for machines). terraform show [myplan.tfplan] — human inspection or JSON (for plan analysis tools)."},
+{"id":"f-graph","level":2,"dom":"CLI","type":"input","q":"Which command exports the dependency graph (DOT/Graphviz format)?","accept":["terraform graph","graph"],"explain":"terraform graph | dot -Tpng > graph.png — visualizes the computed creation order."},
+{"id":"f-state-pull","level":2,"dom":"State","type":"input","q":"Which command downloads the REMOTE state and prints it as JSON to standard output?","accept":["terraform state pull","state pull"],"explain":"terraform state pull (and state push for the reverse — dangerous). Useful to back up or inspect a remote backend."},
+{"id":"f-cloud-block","level":2,"dom":"HCP Terraform","type":"qcm","q":"How do you connect a CLI configuration to HCP Terraform?","choices":["With a cloud block and terraform login","With an hcp provider block and terraform init","With a local backend block and an API key","With a module block and the private registry"],"answer":0,"explain":"<b>Full answer:<\/b> A cloud { organization = \"...\" workspaces { name = \"...\" } } block in terraform {} + terraform login. terraform login stores the API token; the cloud block ties the config to the organization/workspace. Runs can then execute remotely."},
+{"id":"f-hcp-state","level":2,"dom":"HCP Terraform","type":"qcm","q":"Where is the state stored when you use HCP Terraform?","choices":["In the workspace, encrypted and versioned","In the Git repo linked to the workspace","On the machine that runs the apply","In a bucket you create yourself"],"answer":0,"explain":"<b>Full answer:<\/b> In the HCP workspace, encrypted, versioned, with automatic locking. Each HCP workspace holds its own state: version history, native locking, access control per team."},
+{"id":"f-sentinel-levels","level":2,"dom":"HCP Terraform","type":"qcm","q":"What are the 3 enforcement levels of a Sentinel policy?","choices":["advisory, soft-mandatory, hard-mandatory","info, soft-warning, critical-stop","optional, recommended, required","audit, deny, block-mandatory"],"answer":0,"explain":"advisory = warns; soft-mandatory = blocks but an admin can override; hard-mandatory = always blocks."},
+{"id":"f-plan-symbols","level":2,"dom":"Workflow","type":"qcm","q":"In a plan's output, what does the “-/+” symbol in front of a resource mean?","choices":["A replacement of the resource","An in-place modification","A deletion, without recreation","A creation, without destruction"],"answer":0,"explain":"<b>Full answer:<\/b> A replacement: destruction, then creation. + create, - destroy, ~ modify in place, -/+ replace, <= read (data). Knowing how to read a plan = several exam questions."},
+{"id":"f-remote-state-ds","level":2,"dom":"State","type":"input","q":"Which data source reads the OUTPUTS from the state of ANOTHER Terraform configuration? data \"terraform_____\" ...","accept":["remote_state","terraform_remote_state"],"explain":"data \"terraform_remote_state\" \"net\" { backend = \"azurerm\" config = {...} } then data.terraform_remote_state.net.outputs.vnet_id."},
+{"id":"f-null-alt","level":2,"dom":"Config","type":"qcm","q":"Assigning “null” to an optional argument is the same as:","choices":["Not setting the argument","Setting the argument to zero","Setting the argument to an empty string","Removing the resource from the state"],"answer":0,"explain":"<b>Full answer:<\/b> Not setting it at all (the provider applies its default). null = “argument omitted”. Handy in ternaries: value != \"\" ? value : null."},
+{"id":"f-apply-target","level":2,"dom":"CLI","type":"qcm","q":"What is terraform apply -target=address for, and what is the recommendation?","choices":["Targeting a resource, in exceptional cases","Targeting a resource, on every deployment","Targeting a workspace, before an apply","Targeting a backend, during a migration"],"answer":0,"explain":"<b>Full answer:<\/b> Applying only one resource and its dependencies — EXCEPTIONAL use (debugging), not routine. -target creates inconsistent states when used routinely. HashiCorp: reserved for exceptional situations."},
+{"id":"f-tfplan-secret","level":2,"dom":"State","type":"qcm","q":"Can a saved plan file (plan -out) contain sensitive data?","choices":["Yes, protect it like the state","Yes, but only if exported as JSON","No, it only contains addresses","No, it is encrypted by default"],"answer":0,"explain":"<b>Full answer:<\/b> Yes — it embeds the values (secrets included): protect it like the state. The .tfplan contains the resolved config and the values. Same treatment as the state: don't commit it, protect it."},
+{"id":"s-team-state","level":3,"dom":"State","type":"qcm","q":"Two colleagues overwrote each other's local state and the infrastructure is inconsistent. What is the lasting fix?","choices":["A remote backend with locking","One state per developer, merged every evening","A state committed to Git","A state copied to a network share"],"answer":0,"explain":"<b>Full answer:<\/b> A shared remote backend WITH locking (azurerm, HCP Terraform…). Remote backend + locking = a single source of truth, never two concurrent writes. Git does not lock and exposes the secrets."},
+{"id":"s-secrets","level":3,"dom":"State","type":"qcm","q":"Your state contains database passwords. What is the right approach?","choices":["Encrypt the backend and limit access","Mark the variables as sensitive","Encode the passwords in base64","Delete the state after each apply"],"answer":0,"explain":"<b>Full answer:<\/b> Treat the state as a secret: backend encrypted at rest, restricted access, no Git commit. sensitive only hides the display. Real protection = a secured backend (encryption + RBAC) and the state kept out of Git. Base64 is not encryption."},
+{"id":"s-preventdestroy","level":3,"dom":"Lifecycle","type":"input","q":"Nobody should be able to destroy the prod database through Terraform, even by accident. Which lifecycle argument?","accept":["prevent_destroy"],"explain":"lifecycle { prevent_destroy = true } — any plan that would destroy it fails with an error."},
+{"id":"s-ignorechanges","level":3,"dom":"Lifecycle","type":"input","q":"An external tool modifies the tags on your resources, and every plan wants to “fix” them. Which lifecycle argument stops this loop?","accept":["ignore_changes"],"explain":"lifecycle { ignore_changes = [tags] } — Terraform stops watching that specific attribute."},
+{"id":"s-cbd","level":3,"dom":"Lifecycle","type":"input","q":"Replacing a critical resource must create the NEW one before destroying the old one (zero downtime). Which lifecycle argument?","accept":["create_before_destroy"],"explain":"create_before_destroy = true reverses the default destroy→create order. Watch out for name uniqueness constraints."},
+{"id":"s-corrupted","level":3,"dom":"CLI","type":"qcm","q":"A VM managed by Terraform is corrupted; its config has not changed. How do you recreate it cleanly?","choices":["With terraform apply -replace","With terraform apply -refresh-only","With terraform state rm","With terraform destroy"],"answer":0,"explain":"-replace plans the replacement of that single resource. Deleting it by hand would also work (drift), but it is less clean and riskier."},
+{"id":"s-adopt","level":3,"dom":"State","type":"qcm","q":"An old resource group was created in the portal. You want to manage it with Terraform WITHOUT recreating it. What do you do?","choices":["Import it with an import block","Read it with a data block","Move it with a moved block","Recreate it with a resource block"],"answer":0,"explain":"<b>Full answer:<\/b> Write the resource block + an import { to, id } block (or terraform import), then plan until there is zero diff. Import = adoption into the state. A data source only READS — it does not manage. After the import, iterate on the config until the plan is empty."},
+{"id":"s-rename","level":3,"dom":"State","type":"qcm","q":"You rename azurerm_storage_account.old to .main in the code. Without precautions, what will the next apply do?","choices":["Destroy the old one and create a new one","Rename the resource without recreating it","Change nothing in the infrastructure","Fail with a reference error"],"answer":0,"explain":"<b>Full answer:<\/b> Destroy the old one and create a new one — hence the moved { from, to } block to avoid it. Terraform thinks in addresses: new name = new resource. moved (or state mv) preserves the real object during refactoring."},
+{"id":"s-envs","level":3,"dom":"Workspaces","type":"qcm","q":"Same infrastructure in dev, staging and prod, with different sizes. What is the idiomatic approach?","choices":["A shared module and one state per environment","A shared module and a single state","A Git branch and one state per environment","A copy of the code and one state per environment"],"answer":0,"explain":"<b>Full answer:<\/b> A shared module + one state per environment (CLI workspaces or folders) + tfvars per env. The module holds the common logic; each env has its isolated state and its values (dev.tfvars…). Limited blast radius."},
+{"id":"s-policy","level":3,"dom":"HCP Terraform","type":"input","q":"The company wants to automatically BLOCK any run that deploys outside westeurope. Which HashiCorp tool (policy as code)?","accept":["Sentinel"],"explain":"A hard-mandatory Sentinel policy evaluated between plan and apply in HCP Terraform. (OPA is also supported.)"},
+{"id":"s-debug","level":3,"dom":"Debug","type":"qcm","q":"A provider fails with an obscure message. How do you get the details of the API calls?","choices":["With TF_LOG=TRACE","With TF_INPUT=DEBUG","With terraform plan -verbose","With terraform validate -json"],"answer":0,"explain":"<b>Full answer:<\/b> TF_LOG=TRACE (and TF_LOG_PATH for a file), then run the command again. TRACE shows the providers' requests/responses. TF_LOG_PROVIDER targets providers only."},
+{"id":"s-pr-plan","level":3,"dom":"HCP Terraform","type":"qcm","q":"The team wants to see the plan of each pull request BEFORE the merge, automatically. What is the native solution?","choices":["HCP Terraform linked to the Git repo","A Git hook on every workstation","A cron job that runs plan at night","An automatic apply after the merge"],"answer":0,"explain":"<b>Full answer:<\/b> HCP Terraform with VCS integration: speculative plans posted on PRs. HCP Terraform's VCS-driven workflow: a speculative (non-applicable) plan on each PR, apply on merge, with approvals."},
+{"id":"s-private-mod","level":3,"dom":"Modules","type":"qcm","q":"Share internal (non-public) modules with versioning across the whole company. Which solution?","choices":["HCP Terraform's private registry","The public registry, without documentation","A shared network folder","A single repo with all the configurations"],"answer":0,"explain":"The private registry provides discovery, generated docs and semver versioning — without exposing the code publicly."},
+{"id":"s-pin","level":3,"dom":"Versions","type":"qcm","q":"A surprise provider upgrade broke prod. How do you prevent it from happening again?","choices":["A ~> constraint and the lock file committed","A >= constraint and the lock file ignored","A “latest” version and a daily init","A provider copied into the repo"],"answer":0,"explain":"<b>Full answer:<\/b> A ~&gt; constraint in required_providers + commit .terraform.lock.hcl. The pessimistic constraint avoids major jumps; the lock file pins the exact versions for the whole team and the CI. Deliberate upgrade = init -upgrade."},
+{"id":"s-partial-backend","level":3,"dom":"State","type":"qcm","q":"You do NOT want to commit the backend key in the backend {} block. How do you provide it?","choices":["With terraform init -backend-config","With a var. variable in the backend block","With a value in terraform.tfvars","With an output marked sensitive"],"answer":0,"explain":"<b>Full answer:<\/b> Partial configuration: terraform init -backend-config=... (file or key=value). The backend block does NOT ACCEPT variables (trap!). The solution: a partial backend + -backend-config at init."},
+{"id":"s-output-share","level":3,"dom":"State","type":"qcm","q":"The “app” config needs the ID of the VNet created by the “network” config (separate states). What is the idiomatic solution?","choices":["Read the outputs with terraform_remote_state","Copy the ID into a tfvars file","Merge the two states","Read the state file with a provisioner"],"answer":0,"explain":"<b>Full answer:<\/b> data \"terraform_remote_state\" to read network's outputs (or a regular azurerm data source). terraform_remote_state exposes another config's outputs. Decoupled alternative: a data source that finds the resource by name/tags."},
+{"id":"s-drift-detect","level":3,"dom":"State","type":"qcm","q":"Every night in CI, check that NOBODY changed the infrastructure by hand — without changing anything. Which command?","choices":["terraform plan -detailed-exitcode","terraform apply -auto-approve","terraform validate -json","terraform state list"],"answer":0,"explain":"A nightly plan + exit code = a drift alert. HCP Terraform also offers managed health assessments (drift detection)."},
+{"id":"s-vm-size-map","level":3,"dom":"Expressions","type":"qcm","q":"The VM size depends on the environment (dev → B1s, prod → D4s). What is the idiomatic approach?","choices":["A map indexed by var.env","One main.tf file per environment","An if/else block around the resource","A size changed after the apply"],"answer":0,"explain":"size = var.sizes[var.env] (or lookup with a default). Per-environment configuration maps are a central pattern."},
+{"id":"s-upgrade-tf","level":3,"dom":"Versions","type":"qcm","q":"Your local binary is on 1.7, a colleague's is on 1.9: the two plans differ. How do you stabilize this?","choices":["Pin required_version","Pin required_providers","Commit the .terraform/ folder","Delete the lock file"],"answer":0,"explain":"<b>Full answer:<\/b> required_version in the terraform block + a version manager (tenv/tfenv) or the CI as the reference. required_version = \"~> 1.9.0\" makes non-compliant binaries fail — the team converges. The CI becomes the referee."},
+{"id":"s-count-shift","level":3,"dom":"Meta-arguments","type":"qcm","q":"You remove the 1st element of a list used with count = length(var.list). What will the plan propose?","choices":["Modify or recreate all the later ones","Delete only the first one","Change nothing in the resources","Fail on an invalid index"],"answer":0,"explain":"<b>Full answer:<\/b> Recreate/move ALL the following resources (the indexes shift). count[1] becomes count[0], etc. → cascading replacements. This is THE reason to prefer for_each (stable keys)."},
+{"id":"s-local-exec","level":3,"dom":"Config","type":"qcm","q":"You ABSOLUTELY must run a script after a resource is created (no alternative). Which option, while keeping good practices?","choices":["A local-exec provisioner","An external data block","An output that runs the script","A second terraform apply"],"answer":0,"explain":"<b>Full answer:<\/b> provisioner \"local-exec\" on the resource — knowing it is a non-idempotent last resort. local-exec/remote-exec exist for these edge cases. The exam expects you to know THAT it is possible AND that it is discouraged."},
+{"id":"s-relance-echec","level":3,"dom":"Workflow","type":"qcm","q":"An apply fails halfway (30 resources out of 50 created). What does the next apply do?","choices":["It creates only what is missing","It destroys everything, then starts over","It recreates the first thirty resources","It fails until the state is deleted"],"answer":0,"explain":"<b>Full answer:<\/b> It picks up where it stopped: the 30 are in the state, so it only creates the rest. Terraform is idempotent: resources already created (in the state) are kept; the plan only proposes what is missing. “Tainted”, partially created resources will be replaced."},
+{"id":"c-reqprov","level":2,"dom":"HCL — versions","type":"input","code":"terraform {\n  required_providers {\n    azurerm = {\n      source  = \"____/azurerm\"\n      version = \"~> 4.0\"\n    }\n  }\n}","q":"Complete the namespace of the official provider:","accept":["hashicorp"],"explain":"source = \"hashicorp/azurerm\" = registry.terraform.io/hashicorp/azurerm. Namespace + name, always."},
+{"id":"c-ref","level":2,"dom":"HCL — references","type":"qcm","code":"resource \"azurerm_resource_group\" \"rg\" {\n  name     = \"rg-app\"\n  location = \"westeurope\"\n}\n\nresource \"azurerm_storage_account\" \"st\" {\n  name                = \"stapp42\"\n  resource_group_name = ____\n  location            = azurerm_resource_group.rg.location\n}","q":"Complete the reference to the resource group's name:","choices":["azurerm_resource_group.rg.name","azurerm_resource_group.rg-app.name","var.azurerm_resource_group.rg.name","data.azurerm_resource_group.rg.name"],"answer":0,"explain":"Syntax: &lt;type&gt;.&lt;local_name&gt;.&lt;attribute&gt;. This reference also creates the implicit dependency (RG created before the storage account)."},
+{"id":"c-data","level":2,"dom":"HCL — data","type":"input","code":"data \"azurerm_client_config\" \"current\" {}\n\noutput \"tenant\" {\n  value = ____.azurerm_client_config.current.tenant_id\n}","q":"Complete the reference prefix of a data source:","accept":["data"],"explain":"Data sources are referenced with data.&lt;type&gt;.&lt;name&gt;.&lt;attr&gt; — the data prefix is the classic trap."},
+{"id":"c-vartype","level":2,"dom":"HCL — variables","type":"input","code":"variable \"environment\" {\n  ____        = string\n  description = \"Target environment\"\n  default     = \"dev\"\n}","q":"Complete the argument that constrains the type:","accept":["type"],"explain":"type = string/number/bool/list(...)/map(...)/object({...}). Always type your variables — good practice and an exam question."},
+{"id":"c-count-cond","level":2,"dom":"HCL — expressions","type":"input","code":"resource \"azurerm_public_ip\" \"pip\" {\n  count = var.expose_public ? 1 : ____\n  ...\n}","q":"Complete the ternary so that the resource is NOT created:","accept":["0","zero"],"explain":"count = condition ? 1 : 0 — the “conditional resource” pattern. Reference afterwards: azurerm_public_ip.pip[0]."},
+{"id":"c-foreach-each","level":2,"dom":"HCL — meta-arguments","type":"qcm","code":"resource \"azurerm_resource_group\" \"envs\" {\n  for_each = toset([\"dev\", \"staging\", \"prod\"])\n  name     = \"rg-${each.____}\"\n  location = \"westeurope\"\n}","q":"Complete it to get “dev”, “staging”, “prod”:","choices":["key","value only","index","item"],"answer":0,"explain":"With a set, each.key == each.value. With a map: each.key = the key, each.value = the value. (each.index does not exist!)"},
+{"id":"c-lifecycle","level":2,"dom":"HCL — lifecycle","type":"input","code":"resource \"azurerm_mssql_database\" \"prod\" {\n  ...\n  lifecycle {\n    ____ = true\n  }\n}","q":"Complete it to FORBID the destruction of this database:","accept":["prevent_destroy"],"explain":"prevent_destroy = true: any destructive plan fails. The 4 lifecycle arguments to know: create_before_destroy, prevent_destroy, ignore_changes, replace_triggered_by."},
+{"id":"c-dynamic","level":3,"dom":"HCL — dynamic","type":"input","code":"dynamic \"ip_restriction\" {\n  for_each = var.allowed_ips\n  ____ {\n    ip_address = ip_restriction.value\n  }\n}","q":"Complete the keyword that defines the body of each generated block:","accept":["content"],"explain":"dynamic \"name\" { for_each = ...  content { ... } }. Inside content, the iterator has the name of the block (ip_restriction.value)."},
+{"id":"c-module","level":2,"dom":"HCL — modules","type":"input","code":"module \"vnet\" {\n  ____    = \"Azure/vnet/azurerm\"\n  version = \"~> 4.0\"\n  resource_group_name = azurerm_resource_group.rg.name\n}","q":"Complete the argument that says where the module comes from:","accept":["source"],"explain":"source is mandatory (registry, git, local path). version only works with registry sources."},
+{"id":"c-output-sens","level":2,"dom":"HCL — outputs","type":"input","code":"output \"db_password\" {\n  value     = azurerm_key_vault_secret.pwd.value\n  ____ = true\n}","q":"Complete it to hide this value in the CLI output:","accept":["sensitive"],"explain":"Mandatory if the value comes from a sensitive source, otherwise you get an error. Reminder: the state still contains it in plain text."},
+{"id":"c-backend","level":2,"dom":"HCL — backend","type":"input","code":"terraform {\n  backend \"____\" {\n    resource_group_name  = \"rg-tfstate\"\n    storage_account_name = \"sttfstate42\"\n    container_name       = \"tfstate\"\n    key                  = \"prod.tfstate\"\n  }\n}","q":"Complete the backend type that stores the state in an Azure storage account:","accept":["azurerm"],"explain":"backend \"azurerm\" — state in a blob, with lease-based locking. Changing the backend requires terraform init (-migrate-state)."},
+{"id":"c-import","level":3,"dom":"HCL — import","type":"input","code":"import {\n  ____ = azurerm_resource_group.legacy\n  id = \"/subscriptions/xxx/resourceGroups/rg-legacy\"\n}","q":"Complete the argument that designates the target resource in the config:","accept":["to"],"explain":"import { to = address, id = \"real id\" } (Terraform 1.5+). Bonus: terraform plan -generate-config-out=gen.tf writes the config for you."},
+{"id":"c-moved","level":3,"dom":"HCL — moved","type":"input","code":"moved {\n  from = azurerm_storage_account.old\n  ____ = azurerm_storage_account.main\n}","q":"Complete the refactoring block:","accept":["to"],"explain":"moved { from, to }: the next apply updates the address in the state without touching the real resource."},
+{"id":"c-ws-interp","level":2,"dom":"HCL — workspaces","type":"input","code":"resource \"azurerm_resource_group\" \"rg\" {\n  name     = \"rg-app-${terraform.____}\"\n  location = \"westeurope\"\n}","q":"Complete it to insert the name of the current workspace:","accept":["workspace"],"explain":"terraform.workspace — “default” if no workspace was created. Allows a single multi-environment config."},
+{"id":"c-locals-ref","level":2,"dom":"HCL — locals","type":"qcm","code":"locals {\n  prefix = \"app-${var.env}\"\n}\n\nresource \"azurerm_resource_group\" \"rg\" {\n  name = \"${____.prefix}-rg\"\n}","q":"Complete the reference to the local value:","choices":["local","locals","var","this"],"answer":0,"explain":"Plural for the declaration (locals {}), singular for the reference (local.prefix) — a very common syntax trap."},
+{"id":"o-workflow","level":1,"dom":"Workflow","type":"order","q":"Put the core Terraform workflow in order (from scratch to deployed infrastructure).","steps":["Write the configuration (.tf)","terraform init — download providers and backend","terraform plan — preview the changes","terraform apply — execute the changes"],"explain":"Write → Init → Plan → Apply. validate/fmt fit in after init. destroy ends the life cycle."},
+{"id":"o-newprovider","level":2,"dom":"Workflow","type":"order","q":"Put in order: add a new provider to an existing config.","steps":["Declare the provider in required_providers","terraform init — download the plugin","terraform validate — check the config","terraform plan then apply"],"explain":"Any new provider/module requires an init before plan can work — otherwise “provider not installed”."},
+{"id":"o-migrate","level":3,"dom":"State","type":"order","q":"Put in order: migrate a local state to an azurerm backend.","steps":["Create the destination storage account and container","Add the backend \"azurerm\" block to the config","terraform init -migrate-state and confirm the copy","Check with terraform state list, then delete the local tfstate"],"explain":"The backend's infrastructure must exist BEFORE the init. The migration copies the state; always verify before cleaning up."},
+{"id":"o-import","level":3,"dom":"State","type":"order","q":"Put in order: adopt a manually created resource.","steps":["Write the matching resource block in the config","Add the import { to, id } block (or run terraform import)","terraform plan — compare config and reality","Adjust the config until the plan shows no changes"],"explain":"A successful import is not enough: as long as the plan proposes modifications, the config does not reflect reality."},
+{"id":"o-publish","level":3,"dom":"Modules","type":"order","q":"Put in order: publish a module on the registry.","steps":["Create the repo named terraform-<PROVIDER>-<NAME>","Structure the module (main.tf, variables.tf, outputs.tf, README)","Tag a semver release (v1.0.0)","Publish on the registry and consume it with source + version"],"explain":"The naming convention and the semver tag are MANDATORY for the registry — recurring questions."},
+{"id":"o-debug","level":2,"dom":"Debug","type":"order","q":"Put in order: properly debug a provider error.","steps":["Reproduce the error with a plan","Export TF_LOG=DEBUG (or TRACE)","Set TF_LOG_PATH to capture to a file","Analyze the logs and fix the problem"],"explain":"Levels: TRACE > DEBUG > INFO > WARN > ERROR. TRACE shows the raw API exchanges with the provider."},
+{"id":"csA-backend","level":3,"dom":"Case study","type":"qcm","scen":"A","q":"What is the FIRST improvement to put in place for the team?","choices":["A remote backend with locking","One state per developer","A state committed to Git","A shared workstation for all applies"],"answer":0,"explain":"<b>Full answer:<\/b> A remote backend with locking (azurerm or HCP Terraform) replacing the local states. Local state multiplied by 4 devs = guaranteed conflicts. Remote backend + locking is the prerequisite for any collaboration."},
+{"id":"csA-secrets","level":3,"dom":"Case study","type":"qcm","scen":"A","q":"How should you handle the DB secrets present in the state?","choices":["Encrypt the backend and limit access","Mark the variables as sensitive","Encode the secrets in base64","Commit the state to a private repo"],"answer":0,"explain":"<b>Full answer:<\/b> Backend encrypted at rest + restricted access (RBAC) + state out of Git + sensitive on the outputs. The state contains the secrets in plain text no matter what: it is the BACKEND that you secure. sensitive only protects the display."},
+{"id":"csA-envs","level":3,"dom":"Case study","type":"qcm","scen":"A","q":"How do you cleanly separate dev and prod?","choices":["One isolated state per environment","A single state with an is_prod boolean","A single state with name prefixes","One isolated state per developer"],"answer":0,"explain":"<b>Full answer:<\/b> Two isolated states (CLI workspaces or folders) + tfvars files per environment. One state per env = limited blast radius: breaking dev never touches prod. The tfvars hold the differences (sizes, SKUs)."},
+{"id":"csA-review","level":3,"dom":"Case study","type":"qcm","scen":"A","q":"How do you guarantee that no apply goes out without a review?","choices":["An HCP Terraform run with approval","A password on the deployment machine","An apply -auto-approve run by the CI","An instruction written in the README"],"answer":0,"explain":"<b>Full answer:<\/b> HCP Terraform in VCS mode: speculative plan on the PR, apply after the merge with approval. The VCS-driven workflow makes the PR mandatory: the plan is visible in the review, the apply is controlled and traced."},
+{"id":"csB-modules","level":3,"dom":"Case study","type":"qcm","scen":"B","q":"How do you distribute the standard patterns (VNet, AKS, storage) to all the teams?","choices":["Versioned modules in a private registry","Examples to copy from a wiki","Files shared in a Teams channel","Folders copied into each repo"],"answer":0,"explain":"Modules + private registry = reuse with semver versioning and auto-generated docs. Copy-paste diverges within a few weeks."},
+{"id":"csB-region","level":3,"dom":"Case study","type":"input","scen":"B","q":"The CISO requires any deployment outside Europe to be BLOCKED automatically, at the organization level. Which HashiCorp tool?","accept":["Sentinel"],"explain":"A hard-mandatory Sentinel policy in HCP Terraform: evaluated on every run, impossible for the teams to bypass."},
+{"id":"csB-legacy","level":3,"dom":"Case study","type":"input","scen":"B","q":"Dozens of old resources were created in the portal. Which feature brings them into Terraform without recreating them?","accept":["import","import block","bloc import","terraform import","l import"],"explain":"The import block (with -generate-config-out to generate the config in bulk) — the tool for gradual adoption."},
+{"id":"csB-refactor","level":3,"dom":"Case study","type":"input","scen":"B","q":"The new naming convention requires renaming resources IN the code without destroying anything. Which HCL block?","accept":["moved","bloc moved","moved block"],"explain":"moved { from, to } — declarative refactoring, reviewable in a PR, applied without destroy/recreate."}
+];
+
+/* ---------- Scénarios des études de cas ---------- */
+const SCENARIOS = {
+"A": {"title":"DevWeb team","text":"4 developers manage the Azure infrastructure of a web app with Terraform. Today: local state on each laptop, frequent conflicts, database passwords visible in the state, a single “environment” mixing dev and prod, and applies run without any review."},
+"B": {"title":"Company-wide standardization","text":"A company is standardizing its Azure deployments: reusable patterns for all teams, a security policy that forbids certain regions, old resources created by hand in the portal, and a large renaming ahead to follow the new naming convention."}
+};
+
+/* ---------- Labs express ---------- */
+const LABS = [
+{"id":"lab1","title":"Lab 1 · First apply: RG + storage on Azure","time":"≈ 30 min","obj":"Install Terraform, write a minimal azurerm config, go through init → plan → apply → destroy and inspect the state.","steps":["Install Terraform (winget install Hashicorp.Terraform) and check: terraform -version. Sign in: az login.","Create main.tf: terraform block + required_providers (azurerm ~> 4.0), provider \"azurerm\" { features {} }, an azurerm_resource_group and an azurerm_storage_account that references the RG.","terraform init — look at .terraform/ and .terraform.lock.hcl.","terraform fmt then terraform validate.","terraform plan — read every line: what does the + mean?","terraform apply → yes. Then inspect: terraform state list, terraform state show azurerm_resource_group.rg.","Change a tag → plan (~ symbol), delete the tag in the portal → plan (drift detected!).","terraform destroy to clean everything up."],"cli":"terraform init\nterraform fmt\nterraform validate\nterraform plan\nterraform apply\nterraform state list\nterraform state show azurerm_resource_group.rg\nterraform destroy","verif":"you can explain every symbol in the plan (+, ~, -/+) and you SAW the drift appear after your change in the portal."},
+{"id":"lab2","title":"Lab 2 · Variables, outputs, workspaces","time":"≈ 30 min","obj":"Parameterize the config with variables + tfvars, expose outputs, and run dev/prod with workspaces.","steps":["Add variable \"env\" (type string, validation: only dev or prod) and variable \"location\" (default westeurope).","Name the resources with \"${var.env}\" and a local.prefix computed in a locals block.","Create dev.tfvars and prod.tfvars with different values; test: terraform plan -var-file=prod.tfvars.","Test the precedence: TF_VAR_env=staging terraform plan → the validation must reject it!","Add an output \"rg_name\" and a sensitive output; see how the display differs, then terraform output -raw rg_name.","terraform workspace new dev, workspace new prod: one apply in each, then compare terraform state list between workspaces.","Destroy in EACH workspace (workspace select then destroy)."],"cli":"terraform plan -var-file=prod.tfvars\nterraform workspace new dev\nterraform workspace select prod\nterraform workspace list\nterraform output -raw rg_name\nterraform destroy","verif":"you saw two isolated states for the same config, and the variable validation block a forbidden value."},
+{"id":"lab3","title":"Lab 3 · Remote azurerm backend + migration","time":"≈ 30 min","obj":"Migrate the local state to an Azure blob with locking, and check the lock in real conditions.","steps":["Create (in the portal or with the az CLI) an RG rg-tfstate + storage account + tfstate container — OUTSIDE your Terraform config.","Add the backend \"azurerm\" block (resource_group_name, storage_account_name, container_name, key).","terraform init -migrate-state → confirm. Check that the blob exists and that terraform state list still works.","Delete the local terraform.tfstate, which is no longer needed.","Open 2 terminals: run terraform apply in the first one (stay on the confirmation), then terraform plan in the second → observe the LOCK error.","Test terraform init -reconfigure vs -migrate-state: understand the difference.","Clean up: destroy (rg-tfstate can stay for AZ-204!)."],"cli":"terraform init -migrate-state\nterraform state list\nterraform state pull\nterraform force-unlock <LOCK_ID>","verif":"you triggered and understood a state lock error, and your state lives in the blob (visible in the portal)."},
+{"id":"lab4","title":"Lab 4 · Import, moved, lifecycle","time":"≈ 35 min","obj":"Adopt a resource created in the portal, rename it without destroying it, and test the lifecycle protections.","steps":["Create a resource group rg-legacy BY HAND in the Azure portal.","Write the matching resource block + an import { to, id } block (the id: /subscriptions/&lt;subId&gt;/resourceGroups/rg-legacy).","terraform plan → observe “1 to import”. apply, then iterate until the plan is empty.","Rename the resource in the code (rg_legacy → rg_adopted): the plan shows destroy+create! Add a moved { from, to } block → plan again: no more destruction.","Add lifecycle { prevent_destroy = true } then try terraform destroy → expected error.","Remove prevent_destroy, test terraform apply -replace=... on a resource, observe the -/+.","Final destroy."],"cli":"terraform plan -generate-config-out=generated.tf\nterraform apply -replace=azurerm_resource_group.rg_adopted\nterraform state mv azurerm_resource_group.a azurerm_resource_group.b\nterraform destroy","verif":"import without recreation, rename without destruction (moved), and prevent_destroy did block you."}
+];
+
+/* =====================================================================
+   MOTEUR DU QUIZ
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const LS_ERRORS = "tf004-errors";
+
+const getErrors = () => { try { return JSON.parse(localStorage.getItem(LS_ERRORS)) || []; } catch { return []; } };
+const setErrors = a => localStorage.setItem(LS_ERRORS, JSON.stringify([...new Set(a)]));
+const getLabsDone = () => { try { return JSON.parse(localStorage.getItem("tf004-labs")) || []; } catch { return []; } };
+const setLabsDone = a => localStorage.setItem("tf004-labs", JSON.stringify([...new Set(a)]));
+
+/* =====================================================================
+   MOTEUR DE MAÎTRISE — répétition espacée (Leitner)
+   ===================================================================== */
+const LS_SRS = "tf004-srs";
+const BOX_DAYS = [0, 1, 2, 4, 8, 16, 30];
+const NEW_CAP = 8;
+const DAY = 86400000;
+
+const getSrs = () => { try { return JSON.parse(localStorage.getItem(LS_SRS)) || {}; } catch { return {}; } };
+const setSrs = o => localStorage.setItem(LS_SRS, JSON.stringify(o));
+const srsOf = (srs, id) => srs[id] || { box: 0, due: 0, seen: 0, lapses: 0, danger: false, reco: false, lastMs: 0 };
+
+function minReasonMs(q) {
+  const len = (q.q || "").length + (q.code || "").length;
+  return Math.max(2000, Math.min(6000, 1200 + 20 * len));
+}
+
+function srsApply(q, ok, conf, ms, isReveal) {
+  const srs = getSrs();
+  const s = { ...srsOf(srs, q.id) };
+  const before = s.box;
+  s.seen++;
+  s.lastMs = ms;
+  s.reco = !!(ok && !isReveal && s.seen >= 2 && ms < minReasonMs(q));
+  if (isReveal || !ok) {
+    if (before >= 3) s.lapses++;
+    s.box = 0;
+    s.danger = !isReveal && before >= 3;
+  } else {
+    s.box = Math.min(6, s.box + 1);
+    s.danger = false;
+  }
+  s.due = Date.now() + BOX_DAYS[s.box] * DAY;
+  srs[q.id] = s;
+  setSrs(srs);
+  return s;
+}
+
+function buildMaitrise(n) {
+  const srs = getSrs(), now = Date.now();
+  const danger = [], due = [], fresh = [], future = [];
+  QUESTIONS.forEach(q => {
+    const s = srs[q.id];
+    if (!s) { fresh.push(q); return; }
+    if (s.danger) danger.push(q);
+    else if (s.due <= now) due.push(q);
+    else future.push({ q, due: s.due });
+  });
+  const out = [...shuffle(danger), ...shuffle(due)];
+  if (out.length < n) out.push(...shuffle(fresh).slice(0, Math.min(NEW_CAP, n - out.length)));
+  if (out.length < n) {
+    future.sort((a, b) => a.due - b.due);
+    out.push(...future.slice(0, n - out.length).map(x => x.q));
+  }
+  return out.slice(0, n);
+}
+
+function srsStats() {
+  const srs = getSrs(), now = Date.now();
+  let croyances = 0, due = 0, mastered = 0, reco = 0, vus = 0;
+  Object.values(srs).forEach(s => {
+    vus++;
+    if (s.danger) croyances++;
+    else if (s.due <= now) due++;
+    if (s.box >= 5) mastered++;
+    if (s.reco) reco++;
+  });
+  return { croyances, due, mastered, reco, nouveaux: QUESTIONS.length - vus };
+}
+
+function refreshDash() {
+  const s = srsStats();
+  $("dCroyances").textContent = s.croyances;
+  $("dDue").textContent = s.due;
+  $("dMastered").textContent = s.mastered;
+  $("dReco").textContent = s.reco;
+  $("dNew").textContent = s.nouveaux;
+  $("nmaitrise").textContent = (s.croyances + s.due) > 0
+    ? (s.croyances + s.due) + " waiting"
+    : (s.nouveaux > 0 ? "new" : "up to date");
+  let note;
+  if (s.croyances > 0)
+    note = "" + s.croyances + " mastered question(s) you got wrong again — fix these first.";
+  else if (s.due > 0)
+    note = "" + s.due + " question(s) due. Now is the right time to review them.";
+  else if (s.nouveaux > 0)
+    note = "Nothing to review: the next session will introduce up to " + Math.min(NEW_CAP, s.nouveaux) + " new questions.";
+  else
+    note = "The whole question bank is scheduled. Come back when questions are due.";
+  $("dNote").textContent = note;
+}
+
+function recordAndFlag(q, ok, conf, isReveal) {
+  const ms = Date.now() - (session.startedAt || Date.now());
+  const s = srsApply(q, ok, conf, ms, isReveal);
+
+  let html = "";
+  if (s.danger) {
+    html += '<div class="srs-flag danger">You got a question wrong that you had already mastered — ' +
+            'the kind of mistake that costs points without warning. It will come back first until you get it right.</div>';
+  }
+  if (s.reco) {
+    html += '<div class="srs-flag reco">Answered in ' + (ms / 1000).toFixed(1) + ' s: too fast to have thought it through. ' +
+            'You probably recognized the question instead of reasoning — progress is slowed down on purpose.</div>';
+  }
+  const j = BOX_DAYS[s.box];
+  html += '<p class="srs-next">Next review: ' +
+          (j === 0 ? "next session" : j === 1 ? "tomorrow" : "in " + j + " days") +
+          " · stage " + s.box + "/6</p>";
+  return html;
+}
+
+const escHtml = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeReg = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const norm = s => (s || "").toLowerCase()
+  .normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .replace(/[^a-z0-9]+/g, " ").trim();
+
+function isCorrect(user, accepts) {
+  const u = norm(user);
+  if (!u) return false;
+  return accepts.some(a => {
+    const v = norm(a);
+    if (!v) return false;
+    if (u === v) return true;
+    return new RegExp("(^| )" + escapeReg(v) + "( |$)").test(u);
+  });
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let session = null;
+
+let pickCount = 20;
+$("countSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  pickCount = parseInt(b.dataset.n, 10);
+  [...$("countSeg").children].forEach(x => x.classList.toggle("on", x === b));
+});
+
+function poolFor(mode) {
+  if (mode === "mix") return QUESTIONS;
+  if (mode === "err") { const errs = getErrors(); return QUESTIONS.filter(q => errs.includes(q.id)); }
+  if (mode === "code") return QUESTIONS.filter(q => q.code);
+  if (mode === "cas") return QUESTIONS.filter(q => q.scen || q.type === "order");
+  return QUESTIONS.filter(q => q.level === Number(mode));
+}
+
+function buildExamBlanc() {
+  const orders = shuffle(QUESTIONS.filter(q => q.type === "order")).slice(0, 4);
+  const codes = shuffle(QUESTIONS.filter(q => q.code && !q.scen)).slice(0, 8);
+  const others = shuffle(QUESTIONS.filter(q => !q.scen && q.type !== "order" && !q.code && q.level >= 2)).slice(0, 20);
+  const list = shuffle([...orders, ...codes, ...others]);
+  const groups = {};
+  QUESTIONS.filter(q => q.scen).forEach(q => (groups[q.scen] = groups[q.scen] || []).push(q));
+  shuffle(Object.values(groups)).forEach(g => list.push(...g));
+  return list;
+}
+
+function refreshCounts() {
+  $("n1").textContent = QUESTIONS.filter(q => q.level === 1).length + " q";
+  $("n2").textContent = QUESTIONS.filter(q => q.level === 2).length + " q";
+  $("n3").textContent = QUESTIONS.filter(q => q.level === 3).length + " q";
+  $("ncode").textContent = poolFor("code").length + " q";
+  $("ncas").textContent = poolFor("cas").length + " q";
+  $("nblanc").textContent = "≈ 40 q";
+  $("nmix").textContent = QUESTIONS.length + " q";
+  $("nerr").textContent = poolFor("err").length + " q";
+  $("nlabs").textContent = getLabsDone().length + " / " + LABS.length;
+  refreshDash();
+}
+
+document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => {
+  const mode = b.dataset.mode;
+  if (mode === "labs") { renderLabs(); show("labs"); return; }
+  let list;
+  if (mode === "maitrise") {
+    list = buildMaitrise(pickCount === 0 ? QUESTIONS.length : pickCount);
+    if (!list.length) { alert("Nothing to review right now — come back later!"); return; }
+  } else if (mode === "blanc") {
+    list = buildExamBlanc();
+  } else {
+    const pool = poolFor(mode);
+    if (!pool.length) { alert("No mistakes recorded yet — take a quiz first!"); return; }
+    list = shuffle(pool).slice(0, pickCount === 0 ? pool.length : pickCount);
+  }
+  session = { mode, list, idx: 0, score: 0, streak: 0, wrongIds: [], selectedChoice: null, answered: false };
+  show("quiz"); renderQuestion();
+}));
+
+function show(name) {
+  ["home", "quiz", "end", "labs"].forEach(n =>
+    $("screen-" + n).classList.toggle("hidden", n !== name));
+  if (name === "home") refreshCounts();
+  /* Série et score appartiennent à la session en cours : on les remet à jour à chaque
+     ouverture et on les masque ailleurs, sinon ceux de la session précédente restent affichés. */
+  document.querySelector(".stats").classList.toggle("hidden", name !== "quiz");
+  if (name === "quiz") { $("score").textContent = session.score; $("streak").textContent = session.streak; }
+}
+
+function renderLabs() {
+  const done = getLabsDone();
+  const list = $("labsList");
+  list.innerHTML = "";
+  LABS.forEach(l => {
+    const d = document.createElement("details");
+    d.className = "lab" + (done.includes(l.id) ? " done" : "");
+    const cliSafe = l.cli.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    d.innerHTML =
+      "<summary>" + l.title +
+      ' <span class="lab-time">' + l.time + "</span></summary>" +
+      '<p class="lab-obj"><b>Goal:</b> ' + l.obj + "</p>" +
+      "<ol>" + l.steps.map(s => "<li>" + s + "</li>").join("") + "</ol>" +
+      '<pre class="qcode">' + cliSafe + "</pre>" +
+      '<p class="lab-verif"><b>You passed this lab if:</b> ' + l.verif + "</p>" +
+      '<button class="btn ghost lab-toggle">' + (done.includes(l.id) ? "Mark as not done" : "Mark as done") + "</button>";
+    d.querySelector(".lab-toggle").addEventListener("click", () => {
+      const cur = getLabsDone();
+      setLabsDone(cur.includes(l.id) ? cur.filter(x => x !== l.id) : [...cur, l.id]);
+      renderLabs();
+    });
+    list.appendChild(d);
+  });
+}
+
+function renderQuestion() {
+  const q = session.list[session.idx];
+  session.answered = false; session.selectedChoice = null;
+  $("qLevel").textContent = "Level " + q.level;
+  $("qLevel").className = "pill lv" + q.level;
+  $("qDom").textContent = q.dom;
+  $("qCount").textContent = (session.idx + 1) + " / " + session.list.length;
+  $("qBar").style.width = (session.idx / session.list.length * 100) + "%";
+  $("qText").textContent = q.q;
+  $("qFeedback").innerHTML = "";
+  $("btnReveal").classList.remove("hidden");
+  $("btnNext").classList.add("hidden");
+
+  $("btnValidate").classList.remove("hidden");
+  session.startedAt = Date.now();
+
+  const scen = q.scen && SCENARIOS[q.scen];
+  $("qScenario").innerHTML = scen
+    ? '<div class="scenario"><div class="sc-title">Case study — ' + scen.title + "</div><p>" + scen.text + "</p></div>"
+    : "";
+
+  const zone = $("qInputZone");
+  zone.innerHTML = "";
+  if (q.code) {
+    const pre = document.createElement("pre");
+    pre.className = "qcode";
+    pre.textContent = q.code;
+    zone.appendChild(pre);
+  }
+  if (q.type === "input") {
+    const inp = document.createElement("input");
+    inp.type = "text"; inp.id = "answerInput";
+    inp.placeholder = "Type your answer…";
+    inp.autocomplete = "off"; inp.spellcheck = false;
+    zone.appendChild(inp);
+    inp.focus();
+  } else if (q.type === "order") {
+    session.orderPick = [];
+    session.orderShuffled = shuffle(q.steps);
+    const wrap = document.createElement("div");
+    wrap.innerHTML = '<p class="order-hint">Click the steps in the right order (click a chosen step again to remove it):</p>' +
+      '<div class="order-list" id="orderPicked"></div><div class="order-list" id="orderAvail"></div>';
+    zone.appendChild(wrap);
+    renderOrder(q);
+  } else {
+    const div = document.createElement("div");
+    div.className = "choices";
+    shuffle(q.choices.map((c, i) => ({ c, i }))).forEach(({ c, i }) => {
+      const btn = document.createElement("button");
+      btn.className = "choice"; btn.textContent = c; btn.dataset.orig = i;
+      btn.addEventListener("click", () => {
+        if (session.answered) return;
+        session.selectedChoice = i;
+        div.querySelectorAll(".choice").forEach(x => x.classList.toggle("sel", x === btn));
+      });
+      div.appendChild(btn);
+    });
+    zone.appendChild(div);
+  }
+}
+
+function renderOrder(q) {
+  const picked = $("orderPicked"), avail = $("orderAvail");
+  picked.innerHTML = ""; avail.innerHTML = "";
+  session.orderPick.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "order-item picked";
+    b.textContent = (i + 1) + ". " + s;
+    b.addEventListener("click", () => {
+      if (session.answered) return;
+      session.orderPick = session.orderPick.filter(x => x !== s);
+      renderOrder(q);
+    });
+    picked.appendChild(b);
+  });
+  session.orderShuffled.filter(s => !session.orderPick.includes(s)).forEach(s => {
+    const b = document.createElement("button");
+    b.className = "order-item";
+    b.textContent = s;
+    b.addEventListener("click", () => {
+      if (session.answered) return;
+      session.orderPick.push(s);
+      renderOrder(q);
+    });
+    avail.appendChild(b);
+  });
+}
+
+function validate(conf) {
+  if (session.answered) return;
+  const q = session.list[session.idx];
+  let ok;
+  if (q.type === "input") {
+    const val = $("answerInput").value;
+    if (!val.trim()) { $("answerInput").focus(); return; }
+    ok = isCorrect(val, q.accept);
+    $("answerInput").disabled = true;
+  } else if (q.type === "order") {
+    if (session.orderPick.length !== q.steps.length) return;
+    ok = q.steps.every((s, i) => session.orderPick[i] === s);
+    document.querySelectorAll(".order-item").forEach(b => b.disabled = true);
+  } else {
+    if (session.selectedChoice === null) return;
+    ok = session.selectedChoice === q.answer;
+    document.querySelectorAll(".choice").forEach(btn => {
+      const i = Number(btn.dataset.orig);
+      btn.disabled = true;
+      if (i === q.answer) btn.classList.add("good");
+      else if (i === session.selectedChoice) btn.classList.add("bad");
+    });
+  }
+  session.answered = true;
+  const srsHtml = recordAndFlag(q, ok, conf || 2, false);
+
+  const errs = getErrors();
+  if (ok) {
+    session.score++; session.streak++;
+    setErrors(errs.filter(id => id !== q.id));
+  } else {
+    session.streak = 0;
+    session.wrongIds.push(q.id);
+    setErrors([...errs, q.id]);
+  }
+  $("score").textContent = session.score;
+  $("streak").textContent = session.streak;
+
+  const goodAnswer = q.type === "input" ? escHtml(q.accept[0])
+    : q.type === "order" ? q.steps.map((s, i) => (i + 1) + ". " + escHtml(s)).join("<br>")
+    : escHtml(q.choices[q.answer]);
+  const fb = document.createElement("div");
+  fb.className = "feedback " + (ok ? "ok" : "ko");
+  fb.innerHTML =
+    '<div class="verdict">' + (ok ? "Correct!" : "Not quite") + "</div>" +
+    (ok ? "" : '<p class="rep">Expected answer: <b>' + goodAnswer + "</b></p>") +
+    '<p class="exp">' + q.explain + "</p>" + srsHtml;
+  $("qFeedback").innerHTML = "";
+  $("qFeedback").appendChild(fb);
+
+  $("btnValidate").classList.add("hidden");
+  $("btnReveal").classList.add("hidden");
+  $("btnNext").classList.remove("hidden");
+  $("btnNext").focus();
+  $("qBar").style.width = ((session.idx + 1) / session.list.length * 100) + "%";
+}
+
+function reveal() {
+  if (session.answered) return;
+  const q = session.list[session.idx];
+  session.answered = true;
+  const srsHtml = recordAndFlag(q, false, 1, true);
+
+  if (q.type === "input") {
+    $("answerInput").disabled = true;
+  } else if (q.type === "order") {
+    document.querySelectorAll(".order-item").forEach(b => b.disabled = true);
+  } else {
+    document.querySelectorAll(".choice").forEach(btn => {
+      btn.disabled = true;
+      if (Number(btn.dataset.orig) === q.answer) btn.classList.add("good");
+    });
+  }
+
+  session.streak = 0;
+  session.wrongIds.push(q.id);
+  setErrors([...getErrors(), q.id]);
+  $("streak").textContent = session.streak;
+
+  const goodAnswer = q.type === "input" ? escHtml(q.accept[0])
+    : q.type === "order" ? q.steps.map((s, i) => (i + 1) + ". " + escHtml(s)).join("<br>")
+    : escHtml(q.choices[q.answer]);
+  const fb = document.createElement("div");
+  fb.className = "feedback info";
+  fb.innerHTML =
+    '<div class="verdict">Answer</div>' +
+    '<p class="rep">The correct answer was: <b>' + goodAnswer + "</b></p>" +
+    '<p class="exp">' + q.explain + "</p>" + srsHtml;
+  $("qFeedback").innerHTML = "";
+  $("qFeedback").appendChild(fb);
+
+  $("btnValidate").classList.add("hidden");
+  $("btnReveal").classList.add("hidden");
+  $("btnNext").classList.remove("hidden");
+  $("btnNext").focus();
+  $("qBar").style.width = ((session.idx + 1) / session.list.length * 100) + "%";
+}
+
+function next() {
+  if (session.idx + 1 < session.list.length) { session.idx++; renderQuestion(); }
+  else endSession();
+}
+
+function endSession() {
+  const total = session.list.length, s = session.score;
+  const pct = Math.round(s / total * 100);
+  $("endScore").textContent = s + " / " + total;
+  let v;
+  if (pct >= 90) v = "Ready for the certification — keep it up!";
+  else if (pct >= 70) v = "Above the passing score (~70%) — keep consolidating!";
+  else if (pct >= 50) v = "On the right track — replay your mistakes.";
+  else v = "Practice makes perfect… play this set again!";
+  $("endVerdict").textContent = v;
+
+  $("endDetail").textContent = pct + "% correct · " +
+    (total - s) + " mistake(s) added to “Replay my mistakes” (" + getErrors().length + " in total)";
+  $("btnReplayErrors").style.display = getErrors().length ? "" : "none";
+  show("end");
+}
+
+$("btnValidate").addEventListener("click", () => validate(2));
+$("btnReveal").addEventListener("click", reveal);
+$("btnNext").addEventListener("click", next);
+$("btnQuit").addEventListener("click", () => show("home"));
+$("btnHome").addEventListener("click", () => show("home"));
+$("btnLabsHome").addEventListener("click", () => show("home"));
+$("btnReplayErrors").addEventListener("click", () => {
+  const pool = poolFor("err");
+  if (!pool.length) { show("home"); return; }
+  session = { mode: "err", list: shuffle(pool), idx: 0, score: 0, streak: 0, wrongIds: [], selectedChoice: null, answered: false };
+  show("quiz"); renderQuestion();
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || $("screen-quiz").classList.contains("hidden")) return;
+  /* La barre latérale et les autres boutons gardent leur comportement natif. */
+  if (e.target.closest(".csl-side, .csl-topbar, a")) return;
+  const b = e.target.closest("button");
+  if (b && b.id !== "btnValidate" && b.id !== "btnNext" && !b.classList.contains("sel")) return;
+  /* La validation donne le focus à « Question suivante » : sans preventDefault, la même
+     frappe activait ce bouton et la correction disparaissait avant d'avoir été lue. */
+  e.preventDefault();
+  if (e.repeat) return;
+  if (session && session.answered) next(); else validate(2);
+});
+
+refreshCounts();
+show("home");
+</script>
+
+<!--CSL:FOOT-->
+<script src="../../assets/shell.js?v=c6adb083" data-csl-root="../../" data-csl-index="../../assets/recherche.js?v=a5160098"></script>
+<script>
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
+  addEventListener("load",()=>navigator.serviceWorker.register("../../sw.js").catch(()=>{}));
+}
+</script>
+<!--/CSL:FOOT-->
+</body>
+</html>
