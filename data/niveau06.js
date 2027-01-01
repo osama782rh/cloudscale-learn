@@ -87,7 +87,7 @@ window.QBANK = (window.QBANK || []).concat([
   explain:"1) L'instance a-t-elle une IP publique/EIP ? 2) Route table du subnet : <code>0.0.0.0/0 → igw</code> ? 3) SG entrant : port 22 depuis ton IP ? 4) NACL : allow entrant sur 22 ET sortant sur les ports éphémères ? 5) L'instance est-elle passée en running avec ses status checks OK ? 6) sshd démarré (console série / Session Manager) ? 7) Bonne clé et bon utilisateur (ec2-user vs ubuntu) ?" },
 
 { id:"n6-aws-02", lvl:6, dom:"AWS",
-  q:"Vos coûts AWS ont doublé ce mois-ci. Comment identifies-tu la cause ?",
+  q:"Tes coûts AWS ont doublé ce mois-ci. Comment identifies-tu la cause ?",
   accept:["cost explorer","tags","par service","anomaly detection","cur"],
   explain:"Cost Explorer avec regroupement par service, puis par usage type et par tag/compte pour isoler l'équipe. Cost Anomaly Detection pour la date de bascule. Suspects classiques : transfert de données sortant et inter-AZ, NAT Gateway au Go, volumes EBS et snapshots orphelins, logs CloudWatch en rétention infinie, instances oubliées en dev, S3 sans lifecycle. Ensuite : tags obligatoires par policy et budgets avec alertes." },
 
