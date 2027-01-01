@@ -40,7 +40,7 @@
   .esp li a:hover{background:var(--surface2);color:var(--accent)}
   .esp li .n{margin-left:auto;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
 
-  /* Accès direct aux douze examens */
+  /* Accès direct aux treize examens */
   .exams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
   .exams a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;align-content:center;gap:0 10px;padding:12px 16px;border:1px solid var(--border);border-radius:10px;
     background:var(--surface);color:var(--ink);text-decoration:none}
@@ -57,7 +57,7 @@
 <link rel="stylesheet" href="assets/shell.css?v=a52c39d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg">
-<script src="assets/data.js?v=1226eff7"></script>
+<script src="assets/data.js?v=e02aee93"></script>
 <!--/CSL:HEAD-->
 </head>
 <body>
@@ -78,7 +78,7 @@
   <h2 class="sh">Explorer le site</h2>
   <div class="espaces" id="espaces" style="margin-top:16px"></div>
 
-  <h2 class="sh">Les douze simulateurs d'examen</h2>
+  <h2 class="sh">Les treize simulateurs d'examen</h2>
   <p class="shd">Des niveaux progressifs, une répétition espacée et un examen blanc pondéré. La CKA, toute en pratique, se travaille en tapant de vraies commandes.</p>
   <div class="exams" id="exams"></div>
 
@@ -145,7 +145,7 @@ $("#exams").innerHTML = window.CSL_FAMILLES.flatMap(f => CERTIFS.filter(c => c.f
 }).join("");
 </script>
 <!--CSL:FOOT-->
-<script src="assets/shell.js?v=c6adb083" data-csl-root="./" data-csl-index="assets/recherche.js?v=696b3d36"></script>
+<script src="assets/shell.js?v=c6adb083" data-csl-root="./" data-csl-index="assets/recherche.js?v=533b9c51"></script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
   addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

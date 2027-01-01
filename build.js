@@ -59,9 +59,9 @@ const DOMAINES = [
    dont les questions et les labs sont comptés sur place. `externe:"<clé>"` avec
    une `url` reste possible pour une certification servie par trainer.html.
    `court` est le nom affiché dans le menu, `cours` l'adresse du cours associé.
-   `avis` signale un examen retiré ou sur le point de l'être : `titre` (avec la date), `texte`
-   et `liens` officiels. Le titre et le premier lien s'affichent sur certifications.html,
-   l'avis entier en tête du simulateur.
+   `avis` signale un examen retiré, sur le point de l'être ou tout récent : `titre`, `texte`
+   et `liens` officiels. Le titre, `resume` et le premier lien s'affichent sur
+   certifications.html, l'avis entier en tête du simulateur.
    Le rédiger pour qu'il reste juste avant comme après la date.
    ============================================================ */
 const CERTIFS = [
@@ -94,9 +94,20 @@ const CERTIFS = [
     examen:"40 à 60 questions · ~150 min · 700/1000 requis",
     desc:"Pipelines, IaC, stratégie de branches, artefacts, sécurité de la chaîne et observabilité.",
     avis:{ titre:"Retrait de l'examen le 1er février 2027",
-      texte:"L'examen, la certification et son renouvellement s'arrêtent à cette date : si tu vises l'AZ-400, passe-le avant. Les questions restent ici pour apprendre. Microsoft a annoncé en octobre 2026 un nouvel examen, l'AZ-401 (Agentic DevOps Engineer Expert), d'abord en bêta. Vérifie où il en est sur sa page officielle.",
+      texte:"L'examen, la certification et son renouvellement s'arrêtent à cette date : si tu vises l'AZ-400, passe-le avant. Les questions restent ici pour apprendre. Microsoft a annoncé en octobre 2026 un nouvel examen, l'AZ-401 (Agentic DevOps Engineer Expert). Son simulateur est déjà ici.",
       liens:[["Examens retirés, chez Microsoft","https://learn.microsoft.com/en-us/credentials/retired-certification-exams"],
-             ["Page officielle de l'AZ-401","https://learn.microsoft.com/en-us/credentials/certifications/exams/az-401/"]] } },
+             ["Simulateur AZ-401","../az401/index.html"]] } },
+
+  /* `reprend` : ces questions viennent d'un autre simulateur, le total du site ne les compte qu'une fois. */
+  { id:"az401", famille:"azure", reprend:"az400",
+    code:"AZ-401", court:"Agentic DevOps", titre:"Agentic DevOps Engineer Expert", domaines:5,
+    examen:"40 à 60 questions · ~100 min · 700/1000 requis",
+    desc:"La suite de l'AZ-400 : pipelines, sécurité et supervision, avec les agents IA en plus — GitHub Copilot, MCP, Agentic Workflows, Azure SRE Agent.",
+    avis:{ titre:"Examen récent, en anglais seulement",
+      texte:"Microsoft l'a annoncé en octobre 2026, d'abord en bêta. Sa page ne dit pas encore clairement si la bêta est finie : vérifie-la avant de réserver. Le nombre de questions et la durée affichés ici sont ceux de la plupart des examens Microsoft.",
+      liens:[["Page officielle de l'AZ-401","https://learn.microsoft.com/en-us/credentials/certifications/exams/az-401/"],
+             ["Guide d'étude","https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-401"]],
+      resume:"Vérifie sur sa page s'il est sorti de bêta avant de réserver." } },
 
   { id:"clf", famille:"aws",
     code:"CLF-C02", court:"Cloud Practitioner", titre:"AWS Cloud Practitioner", domaines:4,
@@ -116,7 +127,7 @@ const CERTIFS = [
   { id:"terraform", famille:"hashi", cours:"trainer.html#/course/tf/Cours",
     code:"HCTA-004", court:"Terraform Associate", titre:"HashiCorp Terraform Associate", domaines:9,
     examen:"57 questions · 60 min · closed book",
-    desc:"Langage, état, modules et patrons multi-environnements. Un cours avancé complète le simulateur pour l'IaC de l'AZ-400." },
+    desc:"Langage, état, modules et patrons multi-environnements. Un cours avancé complète le simulateur pour l'IaC de l'AZ-401." },
 
   { id:"pl300", famille:"fabric",
     code:"PL-300", court:"Power BI Data Analyst", titre:"Microsoft Power BI Data Analyst", domaines:4,
@@ -190,24 +201,27 @@ if (existe("assets", "trainer-counts.json")) {
    sans exécuter le HTML.
    ============================================================ */
 function statistiques(html) {
-  const compte = (nom) => {
+  const releve = (nom) => {
     const debut = html.indexOf("const " + nom + " = [");
-    if (debut === -1) return 0;
+    if (debut === -1) return [];
     let i = html.indexOf("[", debut), profondeur = 0, fin = -1;
     for (let j = i; j < html.length; j++) {
       const c = html[j];
       if (c === "[") profondeur++;
       else if (c === "]") { profondeur--; if (profondeur === 0) { fin = j; break; } }
     }
-    if (fin === -1) return 0;
-    return (html.slice(i, fin).match(/(?:^|[\s{,])id\s*:\s*["']/g) || []).length;
+    if (fin === -1) return [];
+    return html.slice(i, fin).match(/(?:^|[\s{,])id\s*:\s*["'][^"']+/g) || [];
   };
-  return { questions: compte("QUESTIONS"), labs: compte("LABS") };
+  const ids = releve("QUESTIONS").map(m => m.replace(/^[\s\S]*["']/, ""));
+  return { questions: ids.length, labs: releve("LABS").length, ids };
 }
 
 const rapportCertifs = [];
 const CATALOGUE = [];
 
+const idsParCertif = {};
+let repetees = 0;
 CERTIFS.forEach(c => {
   const base = {
     id: c.id, code: c.code, court: c.court, titre: c.titre, desc: c.desc, famille: c.famille,
@@ -234,7 +248,10 @@ CERTIFS.forEach(c => {
   const srs = (html.match(/LS_SRS = "([^"]+)"/) || [])[1];
   if (!srs) console.warn("  ! progression introuvable dans certifs/" + c.id);
 
-  rapportCertifs.push({ id: c.id, ...s, ko: Math.round(html.length / 1024) });
+  idsParCertif[c.id] = new Set(s.ids);
+  if (c.reprend) repetees += s.ids.filter(id => idsParCertif[c.reprend].has(id)).length;
+
+  rapportCertifs.push({ id: c.id, questions: s.questions, labs: s.labs, ko: Math.round(html.length / 1024) });
   CATALOGUE.push(Object.assign(base, {
     questions: s.questions, labs: s.labs, srs, url: "certifs/" + c.id + "/index.html"
   }));
@@ -252,7 +269,7 @@ const COMPTEURS = {
   cours: FICHES.length + CERTIF.length,
   labs: LABS.length,
   certifs: CATALOGUE.length,
-  certifsQuestions: CATALOGUE.reduce((n, c) => n + c.questions, 0),
+  certifsQuestions: CATALOGUE.reduce((n, c) => n + c.questions, 0) - repetees,
   vocab: GLOSSAIRE.TERMES.filter(t => t.quiz !== false).length,
   trainer: TRAINER.total,
   tf: TRAINER.tf

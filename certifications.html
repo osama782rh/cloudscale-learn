@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="assets/shell.css?v=a52c39d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg">
-<script src="assets/data.js?v=1226eff7"></script>
+<script src="assets/data.js?v=e02aee93"></script>
 <!--/CSL:HEAD-->
 </head>
 <body>
@@ -71,7 +71,7 @@ function carte(c) {
     <header><span class="pt" data-fam="${c.famille}"></span>${esc(nomFamille(c.famille))}</header>
     <h2><a href="${esc(c.url)}"><b>${esc(c.code)}</b> ${esc(c.titre)}</a></h2>
     <p>${esc(c.desc)}</p>
-    ${c.avis ? `<p class="avis"><b>${esc(c.avis.titre)}.</b> Les questions restent utiles pour apprendre.
+    ${c.avis ? `<p class="avis"><b>${esc(c.avis.titre)}.</b> ${esc(c.avis.resume || "Les questions restent utiles pour apprendre.")}
       <a href="${esc(c.avis.liens[0][1])}" target="_blank" rel="noopener">${esc(c.avis.liens[0][0])}</a></p>` : ""}
     <div class="etat">${p.vues ? `${p.vues} vue${p.vues > 1 ? "s" : ""} sur ${p.total}, ${p.acquises} ancrée${p.acquises > 1 ? "s" : ""}, ${p.aRevoir} à revoir` : contenu}</div>
     ${p.vues ? `<div class="bar"><i style="width:${Math.max(Math.round(p.vues / p.total * 100), 2)}%"></i></div>` : ""}
@@ -101,7 +101,7 @@ $("#t-examens").innerHTML =
   </tr>`).join("") + "</tbody>";
 </script>
 <!--CSL:FOOT-->
-<script src="assets/shell.js?v=c6adb083" data-csl-root="./" data-csl-index="assets/recherche.js?v=696b3d36"></script>
+<script src="assets/shell.js?v=c6adb083" data-csl-root="./" data-csl-index="assets/recherche.js?v=533b9c51"></script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
   addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

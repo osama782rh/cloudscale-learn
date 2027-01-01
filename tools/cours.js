@@ -24,14 +24,15 @@ const PARCOURS = [
       ["Examen blanc", "certifs/terraform/index.html", "Simulateur Terraform Associate"]
     ]},
   { n: 3, titre: "Azure en profondeur", duree: "3 à 4 semaines", couleur: "azure",
-    quoi: "AZ-104 d'abord (l'administration), puis AZ-305 (la conception). L'AZ-400 (la chaîne de livraison) est retiré le 1er février 2027.",
+    quoi: "AZ-104 d'abord (l'administration), puis AZ-305 (la conception). Ensuite l'AZ-401 (la chaîne de livraison et les agents), qui remplace l'AZ-400, retiré le 1er février 2027.",
     faire: [
       ["Lire", "etude.html#azure", "Fiche Azure"],
       ["S'entraîner", "certifs/az104/index.html", "AZ-104 : 3 niveaux + 10 labs"],
       ["Visualiser", "landing-zone.html#azure", "Plan interactif de la landing zone Azure"],
       ["Concevoir", "trainer.html#/course/az/Cours", "Cours AZ-305 par domaine d'examen"],
       ["Approfondir", "trainer.html#/course/az/Approfondissement", "Calculs de SLA, critères de décision"],
-      ["Examen blanc", "certifs/az305/index.html", "AZ-305 : 3 niveaux + 8 labs"]
+      ["Examen blanc", "certifs/az305/index.html", "AZ-305 : 3 niveaux + 8 labs"],
+      ["Aller plus loin", "certifs/az401/index.html", "AZ-401 : DevOps et agents IA, 3 niveaux + 8 labs"]
     ]},
   { n: 4, titre: "Google Cloud et la culture SRE", duree: "3 à 4 semaines", couleur: "gcp",
     quoi: "Le PCDE est autant un examen de SRE que de Google Cloud : SLO, budget d'erreur, incidents.",

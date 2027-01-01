@@ -17,7 +17,7 @@
  *    (`shell.js?v=1a2b3c4d`) : une page neuve ne peut donc pas recevoir la
  *    coquille du déploiement précédent.
  */
-const VERSION = "cloudscale-aff67c71";
+const VERSION = "cloudscale-9da3b6e9";
 
 const FICHIERS = [
   "./",
@@ -39,10 +39,10 @@ const FICHIERS = [
   "./assets/page.css?v=c4c4b519",
   "./assets/simulateur.css?v=dc6eb3b1",
   "./assets/shell.js?v=c6adb083",
-  "./assets/data.js?v=1226eff7",
+  "./assets/data.js?v=e02aee93",
   "./assets/anglais.js?v=fa16a3f1",
   "./assets/progression.js?v=35e9f457",
-  "./assets/recherche.js?v=696b3d36",
+  "./assets/recherche.js?v=533b9c51",
   "./manifest.webmanifest",
   "./icone.svg"
 ];
