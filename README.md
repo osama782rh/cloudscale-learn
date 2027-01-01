@@ -39,6 +39,9 @@ DP-600 et PL-300 en sont dérivés par `node tools/make-certif.js`, qui n'y remp
 est propre à une certification : questions, études de cas, labs, domaines officiels,
 pondérations et textes d'en-tête. Le contenu de chacune vit dans `tools/banque-<id>.js`.
 
+Version anglaise : Terraform Associate (`certifs/terraform/index-en.html`), par le bouton
+« English » en haut de la page. La progression est commune aux deux langues.
+
 ### Quiz
 
 | Page | Contenu |
@@ -114,14 +117,17 @@ node audit.js              # trous de couverture et longueur des réponses, banq
 | Plan de travail, labs, ressources externes | `tools/cours.js` |
 | Menu, fil d'Ariane, liens « Voir aussi » | `tools/navigation.js` |
 | Contenu de la recherche | `tools/recherche.js` |
+| Traduction anglaise d'un simulateur | `en/certifs/<id>.js` |
+| Boutons et messages des simulateurs en anglais | `en/interface.js` |
+| Menu et recherche en anglais | `en/coquille.js` |
 | Comportement du menu et de la recherche | `assets/shell.js` |
 | Couleurs | `assets/theme.css` |
 | Catalogue des certifications | `build.js` (constante `CERTIFS`) |
 | Éditeurs | `tools/navigation.js` (constante `FAMILLES`), couleur dans `assets/theme.css` |
 | Gabarits de pages | `src/*.html` |
 
-**Généré, à ne pas éditer à la main** : les `.html` de la racine, `assets/data.js`,
-`assets/recherche.js`, `assets/trainer-counts.json` et la section `FICHIERS` de `sw.js`.
+**Généré, à ne pas éditer à la main** : les `.html` de la racine, `certifs/*/index-en.html`,
+`assets/data.js`, `assets/anglais.js`, `assets/recherche.js`, `assets/trainer-counts.json` et la section `FICHIERS` de `sw.js`.
 Les simulateurs `certifs/*/index.html` sont éditables, mais `build.js` y réinjecte
 la barre latérale entre les marqueurs `<!--CSL:HEAD-->` et `<!--CSL:FOOT-->`.
 Exceptions : `certifs/az305/`, `certifs/gcp-devops/`, `certifs/dp600/` et `certifs/pl300/`
@@ -134,6 +140,15 @@ forme et de taille proche, avec des distracteurs plausibles (service voisin, val
 définition inversée), et mettre la justification dans l'explication.
 `node verifier.js` signale toute bonne réponse qui atteint 1,3 fois le plus long distracteur,
 dans les QCM, les simulateurs et l'entraîneur (seuil dans `tools/biais.js`).
+
+### Traduire un simulateur en anglais
+
+Créer `en/certifs/<id>.js` sur le modèle de `en/certifs/terraform.js`, puis lancer `node build.js` :
+la page `certifs/<id>/index-en.html` et le bouton de langue apparaissent tout seuls.
+Seuls les textes sont traduits. Le moteur, les niveaux et les bonnes réponses viennent de la page
+française, donc `choices` et `steps` gardent le même ordre qu'elle. Une question ajoutée ou
+supprimée en français doit l'être aussi dans la traduction : le build s'arrête tant qu'un texte
+manque ou reste en français (`tools/anglais.js`).
 
 ### Progression
 

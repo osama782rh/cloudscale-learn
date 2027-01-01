@@ -16,17 +16,22 @@ function banqueQcm() {
   return (fenetre.QCM || []).map(q => ({ src: "qcm", id: q.id, choix: q.choix, bonne: q.bonne }));
 }
 
-/* Les simulateurs déclarent « const QUESTIONS = [ … ] » dans leur page. */
-function banqueCertif(id) {
-  const html = fs.readFileSync(path.join(racine, "certifs", id, "index.html"), "utf8");
+/* Les simulateurs déclarent « const QUESTIONS = [ … ] » dans leur page.
+   La version anglaise est mesurée à part : une traduction peut allonger une réponse. */
+function banquesCertif(id) {
+  const anglais = fs.existsSync(path.join(racine, "certifs", id, "index-en.html"));
+  return [...banqueCertif(id, "index.html", id), ...(anglais ? banqueCertif(id, "index-en.html", id + " (anglais)") : [])];
+}
+function banqueCertif(id, page, src) {
+  const html = fs.readFileSync(path.join(racine, "certifs", id, page), "utf8");
   const debut = html.indexOf("[", html.indexOf("const QUESTIONS = ["));
   for (let fin = html.indexOf("\n]", debut); fin > 0; fin = html.indexOf("\n]", fin + 1)) {
     try {
       return vm.runInNewContext("(" + html.slice(debut, fin + 2) + ")")
-        .filter(q => q.choices).map(q => ({ src: id, id: q.id, choix: q.choices, bonne: q.answer }));
+        .filter(q => q.choices).map(q => ({ src, id: q.id, choix: q.choices, bonne: q.answer }));
     } catch (e) { /* pas encore la bonne accolade */ }
   }
-  throw new Error("QUESTIONS introuvable dans certifs/" + id);
+  throw new Error("QUESTIONS introuvable dans certifs/" + id + "/" + page);
 }
 
 /* L'entraîneur est relu dans ses fichiers Markdown : une seule bonne réponse, sinon on passe. */
@@ -46,7 +51,7 @@ function banqueEntraineur() {
 
 function mesurer() {
   const questions = [...banqueQcm(),
-    ...fs.readdirSync(path.join(racine, "certifs")).flatMap(banqueCertif), ...banqueEntraineur()];
+    ...fs.readdirSync(path.join(racine, "certifs")).flatMap(banquesCertif), ...banqueEntraineur()];
   const groupes = {}, aReprendre = [];
   for (const q of questions) {
     const L = q.choix.map(longueur), b = L[q.bonne], max = Math.max(...L.filter((_, i) => i !== q.bonne));

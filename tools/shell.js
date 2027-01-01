@@ -57,8 +57,9 @@ function marquerRacine(html, famille) {
  * @param {number} depth    profondeur du fichier par rapport à la racine du site
  *                          (0 pour index.html, 2 pour certifs/az104/index.html)
  * @param {string} famille  éditeur de la page (azure, aws…), facultatif
+ * @param {object} autre    même page dans l'autre langue : { lang: "en", href: "index-en.html" }, facultatif
  */
-function injectShell(html, depth = 0, famille = "") {
+function injectShell(html, depth = 0, famille = "", autre = null) {
   const p = "../".repeat(depth);
 
   const head = [
@@ -67,7 +68,9 @@ function injectShell(html, depth = 0, famille = "") {
     `<link rel="stylesheet" href="${p}assets/${version("shell.css")}">`,
     `<link rel="manifest" href="${p}manifest.webmanifest">`,
     `<link rel="icon" href="${p}icone.svg">`,
-    `<script src="${p}assets/${version("data.js")}"></script>`
+    ...(autre ? [`<link rel="alternate" hreflang="${autre.lang}" href="${autre.href}">`] : []),
+    `<script src="${p}assets/${version("data.js")}"></script>`,
+    ...(/<html[^>]*\slang="en"/.test(html) ? [`<script src="${p}assets/${version("anglais.js")}"></script>`] : [])
   ].join("\n");
 
   const foot = [

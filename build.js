@@ -7,8 +7,10 @@
  * Ce qui est produit :
  *   assets/data.js          navigation, compteurs et catalogue de certifications
  *   assets/recherche.js     index de la recherche du site
+ *   assets/anglais.js       textes du menu pour les pages en anglais
  *   *.html à la racine      depuis src/
  *   certifs/<id>/index.html et trainer.html               complétés par la coquille
+ *   certifs/<id>/index-en.html   version anglaise, si en/certifs/<id>.js existe
  *   sw.js                   VERSION recalculée à partir du contenu généré
  *
  * Les sources : data/ et qcm/ (questions), fiches/ (fiches d'étude),
@@ -27,6 +29,7 @@ const { construireIndex } = require("./tools/recherche.js");
 const { DOCS } = require("./tools/documentation.js");
 const { PARCOURS, CERTIF, LABS, EXTERNE } = require("./tools/cours.js");
 const GLOSSAIRE = require("./tools/glossaire.js");
+const ANGLAIS = require("./tools/anglais.js");
 
 const sansTrainer = process.argv.includes("--no-trainer");
 const lire = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
@@ -245,6 +248,9 @@ const COMPTEURS = {
 CATALOGUE.forEach(c => { COMPTEURS[c.id] = c.questions; });
 
 const NAV = construireNavigation(CATALOGUE, DOCS);
+
+/* Pages qui existent aussi en anglais : la coquille y renvoie depuis une page anglaise. */
+const PAGES_EN = ["landing-zone.html", ...CATALOGUE.filter(c => ANGLAIS.disponible(c.id)).map(c => c.url)];
 const INDEX_RECHERCHE = construireIndex({ racine: root, nav: NAV, docs: DOCS, fiches: FICHES, certif: CERTIF, labs: LABS,
   externe: EXTERNE, glossaire: GLOSSAIRE, domaines: DOMAINES, catalogue: CATALOGUE });
 
@@ -255,17 +261,29 @@ ecrire("assets/data.js",
   "window.CSL_FAMILLES = " + JSON.stringify(FAMILLES) + ";\n" +
   "window.CSL_NAV = " + JSON.stringify(NAV) + ";\n" +
   "window.CSL_LIENS = " + JSON.stringify(LIENS) + ";\n" +
-  "window.CSL_FAMILLE_DE = " + JSON.stringify(FAMILLE_DE) + ";\n");
+  "window.CSL_FAMILLE_DE = " + JSON.stringify(FAMILLE_DE) + ";\n" +
+  "window.CSL_EN = " + JSON.stringify(PAGES_EN) + ";\n");
 
 ecrire("assets/recherche.js",
   "/* Généré par build.js — ne pas éditer à la main. */\n" +
   "window.CSL_RECHERCHE = [\n" + INDEX_RECHERCHE.map(e => JSON.stringify(e)).join(",\n") + "\n];\n");
 
+const COQUILLE_EN = require("./en/coquille.js");
+ecrire("assets/anglais.js",
+  "/* Généré par build.js — ne pas éditer à la main. */\n" +
+  "window.CSL_TEXTES = " + JSON.stringify(COQUILLE_EN) + ";\n");
+
 /* La coquille est injectée dans les simulateurs une fois ces deux fichiers écrits :
    chaque page les appelle avec leur empreinte. */
+const anglaises = [];
 CATALOGUE.filter(c => c.srs).forEach(c => {
-  const f = path.join("certifs", c.id, "index.html");
-  ecrire(f, injectShell(lire(f), 2, c.famille));
+  const f = path.join("certifs", c.id, "index.html"), en = ANGLAIS.disponible(c.id);
+  const html = lire(f);
+  ecrire(f, injectShell(html, 2, c.famille, en && { lang: "en", href: "index-en.html" }));
+  if (!en) return;
+  ecrire(path.join("certifs", c.id, "index-en.html"),
+    injectShell(ANGLAIS.traduireSimulateur(c.id, html), 2, c.famille, { lang: "fr", href: "index.html" }));
+  anglaises.push(c.code);
 });
 
 /* ============================================================
@@ -324,7 +342,7 @@ if (existe("trainer.html")) {
    8. Service worker : VERSION dérivée du contenu généré
    ============================================================ */
 const PRECACHE = ["./", ...[...PAGES, "trainer.html"].map(p => "./" + p),
-  ...["theme.css", "shell.css", "page.css", "simulateur.css", "shell.js", "data.js", "progression.js", "recherche.js"]
+  ...["theme.css", "shell.css", "page.css", "simulateur.css", "shell.js", "data.js", "anglais.js", "progression.js", "recherche.js"]
     .map(f => "./assets/" + version(f)),
   "./manifest.webmanifest", "./icone.svg"];
 
@@ -378,8 +396,14 @@ const adresses = [
   ...INDEX_RECHERCHE.map(e => e[3]).filter(u => !/^https?:/.test(u))
 ];
 const mortes = [...new Set(adresses.filter(u => !existe(u.split("#")[0])))];
+const sansAnglais = [...new Set([
+  ...NAV.flatMap(e => [e.desc, ...[e, ...(e.items || []), ...(e.groupes || []).flatMap(g => [g, ...g.items])].map(x => x.label)]),
+  ...Object.values(LIENS).flat().map(l => l.label)
+])].filter(s => !COQUILLE_EN[s] && ANGLAIS.enFrancais(s));
+if (sansAnglais.length) console.warn("\n  ! menu sans traduction anglaise (en/coquille.js) : " + sansAnglais.join(", "));
 if (mortes.length) { console.error("\nAdresses introuvables : " + mortes.join(", ")); process.exitCode = 1; }
 
-console.log(`\nRecherche : ${INDEX_RECHERCHE.length} entrées, ${(fs.statSync(path.join(root, "assets/recherche.js")).size / 1024).toFixed(0)} Ko`);
+console.log(`\nEn anglais : ${anglaises.join(", ") || "aucun simulateur"}`);
+console.log(`Recherche : ${INDEX_RECHERCHE.length} entrées, ${(fs.statSync(path.join(root, "assets/recherche.js")).size / 1024).toFixed(0)} Ko`);
 console.log(`Total : ${QCM.length} QCM, ${LIBRE.length} réponses libres, ${COMPTEURS.certifsQuestions} questions de certification,`);
 console.log(`        ${FICHES.length} fiches, ${COMPTEURS.docs} références de documentation, ${CATALOGUE.length} certifications.`);
