@@ -119,7 +119,7 @@ window.QCM = (window.QCM || []).concat([
   q:"Quelle est la différence entre un proxy et un reverse proxy ?",
   choix:["Le proxy représente les clients, le reverse proxy les serveurs","Le proxy représente les serveurs, le reverse proxy les clients","Le proxy travaille en L4, le reverse proxy uniquement en L7","Le proxy met en cache, le reverse proxy ne fait que chiffrer"],
   bonne:0,
-  explain:"<b>Réponse complète :</b> Le proxy est côté client pour le trafic sortant ; le reverse proxy est côté serveur pour le trafic entrant. Le proxy d'entreprise (sortant, filtrage, inspection TLS) est obligatoire en banque — pensez à <code>HTTP_PROXY</code>/<code>NO_PROXY</code> et à la CA interne dans les conteneurs." },
+  explain:"<b>Réponse complète :</b> Le proxy est côté client pour le trafic sortant ; le reverse proxy est côté serveur pour le trafic entrant. Le proxy d'entreprise (sortant, filtrage, inspection TLS) est obligatoire en banque — pense à <code>HTTP_PROXY</code>/<code>NO_PROXY</code> et à la CA interne dans les conteneurs." },
 
 { id:"c5-21", lvl:5, dom:"Réseau",
   q:"Deux VPC sont peerés mais A ne joint pas C via B. Pourquoi ?",

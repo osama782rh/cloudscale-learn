@@ -152,7 +152,7 @@ window.QCM = (window.QCM || []).concat([
   explain:"<b>Réponse complète :</b> IP publique → route vers l'IGW → SG entrant 22 → NACL dans les deux sens → statut de l'instance → sshd. Un timeout oriente vers SG/NACL/route ; un « connection refused » signifie que le chemin est bon mais que sshd n'écoute pas." },
 
 { id:"c6-26", lvl:6, dom:"AWS",
-  q:"Vos coûts AWS ont doublé. Quels suspects regardes-tu en priorité ?",
+  q:"Tes coûts AWS ont doublé. Quels suspects regardes-tu en priorité ?",
   choix:["Le transfert de données, les volumes orphelins, les logs","Le nombre d'utilisateurs, de rôles et de politiques IAM","Le nombre de VPC, de subnets et de Security Groups","Le nombre de buckets S3 et de stacks CloudFormation"],
   bonne:0,
   explain:"<b>Réponse complète :</b> Transfert de données (inter-AZ, NAT Gateway au Go), volumes et snapshots orphelins, rétention CloudWatch. Cost Explorer groupé par service puis par tag/compte, plus Cost Anomaly Detection pour la date de bascule. Prérequis : un tagging obligatoire imposé par policy." },
