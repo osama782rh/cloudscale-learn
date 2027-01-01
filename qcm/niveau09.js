@@ -143,7 +143,7 @@ window.QCM = (window.QCM || []).concat([
   q:"Comment garantir la réversibilité d'un déploiement au sens réglementaire ?",
   choix:["Un rollback automatisé, testé et chronométré","Une procédure détaillée, signée par le responsable","Une sauvegarde complète avant chaque déploiement","Une fenêtre de déploiement en présence de l'éditeur"],
   bonne:0,
-  explain:"<b>Réponse complète :</b> Une procédure de rollback automatisée, TESTÉE régulièrement et chronométrée. L'auditeur ne demandera pas si vous POUVEZ revenir en arrière : il demandera quand vous l'avez démontré pour la dernière fois." },
+  explain:"<b>Réponse complète :</b> Une procédure de rollback automatisée, TESTÉE régulièrement et chronométrée. L'auditeur ne demandera pas si tu PEUX revenir en arrière : il demandera quand tu l'as démontré pour la dernière fois." },
 
 { id:"c9-25", lvl:9, dom:"CI/CD",
   q:"Quelle stratégie de versionnement pour une plateforme partagée par 15 équipes ?",
