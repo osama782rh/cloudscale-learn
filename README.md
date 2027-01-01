@@ -43,8 +43,8 @@ L'AZ-401 succède à l'AZ-400. Sa banque contient les questions nouvelles, et li
 `certifs/az400/index.html` celles qui restent au programme : après une correction de l'AZ-400,
 relance `node tools/make-certif.js`.
 
-Version anglaise : Terraform Associate (`certifs/terraform/index-en.html`), par le bouton
-« English » en haut de la page. La progression est commune aux deux langues.
+Version anglaise : AZ-104, AZ-305 et Terraform Associate (`certifs/<id>/index-en.html`), par le
+bouton « English » en haut de la page. La progression est commune aux deux langues.
 
 ### Quiz
 
