@@ -24,7 +24,7 @@ fil d'Ariane rappelle où l'on se trouve, avec des liens « Voir aussi » vers l
 
 | Éditeur | Certifications |
 |---------|----------------|
-| Microsoft Azure | AZ-900, AZ-104, AZ-204, AZ-305, AZ-400 |
+| Microsoft Azure | AZ-900, AZ-104, AZ-305, AZ-204 (examen retiré le 31 juillet 2026), AZ-400 (retrait le 1er février 2027) |
 | Amazon Web Services | CLF-C02, DOP-C02 |
 | Google Cloud | PCDE (Professional Cloud DevOps Engineer) |
 | Microsoft Fabric & Power BI | PL-300 (Power BI Data Analyst), DP-600 (Fabric Analytics Engineer) |
@@ -123,6 +123,7 @@ node audit.js              # trous de couverture et longueur des réponses, banq
 | Comportement du menu et de la recherche | `assets/shell.js` |
 | Couleurs | `assets/theme.css` |
 | Catalogue des certifications | `build.js` (constante `CERTIFS`) |
+| Avis daté sur un examen retiré | champ `avis` de `CERTIFS` : résumé sur `certifications.html`, entier en tête du simulateur |
 | Éditeurs | `tools/navigation.js` (constante `FAMILLES`), couleur dans `assets/theme.css` |
 | Gabarits de pages | `src/*.html` |
 

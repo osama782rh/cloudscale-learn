@@ -6,11 +6,11 @@
 ## Table des matières
 
 1. [Présentation de l'examen](#1-présentation-de-lexamen)
-2. [Domaine 1 - Bootstrapping de l'organisation](#2-domaine-1---bootstrapping-de-lorganisation-15-)
-3. [Domaine 2 - CI/CD](#3-domaine-2---pipelines-cicd-25-)
-4. [Domaine 3 - SRE](#4-domaine-3---pratiques-sre-23-)
-5. [Domaine 4 - Supervision](#5-domaine-4---supervision-21-)
-6. [Domaine 5 - Performance et coût](#6-domaine-5---optimisation-des-performances-16-)
+2. [Domaine 1 - Bootstrapping de l'organisation](#2-domaine-1---bootstrapping-de-lorganisation-18-)
+3. [Domaine 2 - CI/CD](#3-domaine-2---pipelines-cicd-30-)
+4. [Domaine 3 - SRE](#4-domaine-3---pratiques-sre-18-)
+5. [Domaine 4 - Observabilité](#5-domaine-4---observabilité-22-)
+6. [Domaine 5 - Performance et coût](#6-domaine-5---performance-et-coût-12-)
 7. [Aide-mémoire gcloud et exemples](#7-aide-mémoire)
 8. [Pièges classiques et conseils](#8-pièges-classiques-et-conseils)
 
@@ -24,9 +24,26 @@ Cet examen valide la capacité à **construire des pipelines de livraison, opér
 
 Le vocabulaire **SRE de Google** (SLI, SLO, error budget, toil, postmortem sans blâme) est au cœur de l'examen. Les réponses qui suivent la philosophie SRE de Google sont presque toujours les bonnes.
 
+### Ce que le guide du 23 novembre 2026 ajoute
+
+Les pourcentages de ce cours suivent le [guide officiel](https://services.google.com/fh/files/misc/112326_professional_cloud_devops_engineer_exam_guide_english.pdf) en vigueur depuis cette date. Il ajoute surtout les agents IA, le machine learning et le coût des modèles :
+
+| Sujet | À retenir | Dom. |
+|-------|-----------|------|
+| [Gemini Cloud Assist](https://docs.cloud.google.com/cloud-assist/overview) | Assistant IA intégré à Google Cloud : conception, commandes, recherche de cause. On vérifie toujours sa réponse. | 1 et 4 |
+| [Serveurs MCP](https://docs.cloud.google.com/mcp/overview) | Protocole qui relie une application IA à des outils. L'appel exige `roles/mcp.toolUser` **et** les droits sur la ressource. | 1 |
+| [GKE Agent Sandbox](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/agent-sandbox) | Isole du noyau (gVisor ou micro-VM) le code écrit par une IA. | 1 |
+| [Application Design Center](https://docs.cloud.google.com/application-design-center/docs/overview) | Catalogue de modèles d'application approuvés, déployés en libre-service. | 1 |
+| [Provisioned Throughput](https://docs.cloud.google.com/gemini/platform/models/consumption-options/provisioned-throughput) | Débit réservé sur un modèle, à prix fixe. Par défaut, le surplus est facturé à l'usage. | 1 et 5 |
+| [CI/CD pour le ML](https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning) | On teste aussi les données et les modèles. CT = réentraînement automatique. | 2 |
+| [Parameter Manager](https://docs.cloud.google.com/secret-manager/parameter-manager/docs/overview) | Configuration en YAML, JSON ou texte, avec des références vers Secret Manager. Pas de rotation. | 2 |
+| [Dynamic Workload Scheduler](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws) | Flex-start : GPU ou TPU quand la capacité se libère, 7 jours au plus. Mode calendrier : date fixée, 90 jours au plus. | 3 |
+| [Moniteurs synthétiques](https://docs.cloud.google.com/monitoring/uptime-checks/introduction) | Rejouent un parcours complet, là où l'uptime check envoie une requête. | 4 |
+| Coût en jetons | [Cache de contexte](https://docs.cloud.google.com/gemini/platform/models/capabilities/context-caching) pour ce qui se répète, [inférence par lots](https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference) pour ce qui peut attendre. | 5 |
+
 ---
 
-## 2. Domaine 1 - Bootstrapping de l'organisation (~15 %)
+## 2. Domaine 1 - Bootstrapping de l'organisation (~18 %)
 
 ### 2.1 Hiérarchie des ressources
 
@@ -128,7 +145,7 @@ Pour conserver plus longtemps ou centraliser : **sink agrégé** au niveau organ
 
 ---
 
-## 3. Domaine 2 - Pipelines CI/CD (~25 %)
+## 3. Domaine 2 - Pipelines CI/CD (~30 %)
 
 ### 3.1 Vue d'ensemble
 
@@ -304,7 +321,7 @@ Ajouter : analyse statique / SAST, scan de dépendances, scan d'images, tests de
 
 ---
 
-## 4. Domaine 3 - Pratiques SRE (~23 %)
+## 4. Domaine 3 - Pratiques SRE (~18 %)
 
 ### 4.1 Vocabulaire fondamental
 
@@ -425,7 +442,7 @@ Outils : snapshots planifiés, Backup and DR Service, réplication Cloud Storage
 
 ---
 
-## 5. Domaine 4 - Supervision (~21 %)
+## 5. Domaine 4 - Observabilité (~22 %)
 
 ### 5.1 Les piliers de l'observabilité
 
@@ -523,7 +540,7 @@ Règle d'or : métriques (*qu'est-ce qui ne va pas ?*) -> traces (*ou ?*) -> log
 
 ---
 
-## 6. Domaine 5 - Optimisation des performances (~16 %)
+## 6. Domaine 5 - Performance et coût (~12 %)
 
 ### 6.1 Démarche
 

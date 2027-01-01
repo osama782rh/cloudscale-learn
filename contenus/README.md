@@ -54,11 +54,13 @@ Volume total : GCP 37 + 32 questions, AZ-305 42 + 34 questions (+ 2 études de c
 ## Domaines d'examen
 
 ### GCP Professional Cloud DevOps Engineer
-1. Bootstrapping d'une organisation Google Cloud pour le DevOps (~15 %)
-2. Construction et implémentation de pipelines CI/CD (~25 %)
-3. Pratiques SRE appliquées à un service (~23 %)
-4. Stratégies de supervision d'un service (~21 %)
-5. Optimisation des performances d'un service (~16 %)
+1. Bootstrapping d'une organisation Google Cloud pour le DevOps (~18 %)
+2. Construction et maintenance de pipelines CI/CD, y compris pour le ML (~30 %)
+3. Pratiques SRE (~18 %)
+4. Observabilité et dépannage (~22 %)
+5. Performance et coût (~12 %)
+
+Pourcentages du guide officiel en vigueur depuis le 23 novembre 2026.
 
 ### AZ-305
 1. Concevoir des solutions d'identité, de gouvernance et de supervision (25-30 %)

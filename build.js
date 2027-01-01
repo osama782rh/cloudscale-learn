@@ -59,6 +59,10 @@ const DOMAINES = [
    dont les questions et les labs sont comptés sur place. `externe:"<clé>"` avec
    une `url` reste possible pour une certification servie par trainer.html.
    `court` est le nom affiché dans le menu, `cours` l'adresse du cours associé.
+   `avis` signale un examen retiré ou sur le point de l'être : `titre` (avec la date), `texte`
+   et `liens` officiels. Le titre et le premier lien s'affichent sur certifications.html,
+   l'avis entier en tête du simulateur.
+   Le rédiger pour qu'il reste juste avant comme après la date.
    ============================================================ */
 const CERTIFS = [
   { id:"az900", famille:"azure",
@@ -74,7 +78,11 @@ const CERTIFS = [
   { id:"az204", famille:"azure",
     code:"AZ-204", court:"Developer", titre:"Azure Developer Associate", domaines:5,
     examen:"40 à 60 questions · ~120 min · 700/1000 requis",
-    desc:"App Service, Functions, conteneurs, Cosmos DB, Key Vault, Service Bus, Event Grid et APIM." },
+    desc:"App Service, Functions, conteneurs, Cosmos DB, Key Vault, Service Bus, Event Grid et APIM.",
+    avis:{ titre:"Examen retiré le 31 juillet 2026",
+      texte:"Tu ne peux plus passer l'AZ-204 ni renouveler cette certification. Les questions restent ici, car elles servent toujours à apprendre le développement sur Azure. Pearson VUE, qui fait passer les examens Microsoft, cite comme nouvelle certification liée Azure AI Cloud Developer Associate (examen AI-200).",
+      liens:[["Examens retirés, chez Microsoft","https://learn.microsoft.com/en-us/credentials/retired-certification-exams"],
+             ["Nouvelles certifications, chez Pearson VUE","https://www.pearsonvue.com/us/en/microsoft/updates.html"]] } },
 
   { id:"az305", famille:"azure", cours:"trainer.html#/course/az/Cours",
     code:"AZ-305", court:"Solutions Architect", titre:"Designing Azure Infrastructure Solutions", domaines:4,
@@ -84,7 +92,11 @@ const CERTIFS = [
   { id:"az400", famille:"azure",
     code:"AZ-400", court:"DevOps Engineer", titre:"Azure DevOps Engineer Expert", domaines:5,
     examen:"40 à 60 questions · ~150 min · 700/1000 requis",
-    desc:"Pipelines, IaC, stratégie de branches, artefacts, sécurité de la chaîne et observabilité." },
+    desc:"Pipelines, IaC, stratégie de branches, artefacts, sécurité de la chaîne et observabilité.",
+    avis:{ titre:"Retrait de l'examen le 1er février 2027",
+      texte:"L'examen, la certification et son renouvellement s'arrêtent à cette date : si tu vises l'AZ-400, passe-le avant. Les questions restent ici pour apprendre. Microsoft a annoncé en octobre 2026 un nouvel examen, l'AZ-401 (Agentic DevOps Engineer Expert), d'abord en bêta. Vérifie où il en est sur sa page officielle.",
+      liens:[["Examens retirés, chez Microsoft","https://learn.microsoft.com/en-us/credentials/retired-certification-exams"],
+             ["Page officielle de l'AZ-401","https://learn.microsoft.com/en-us/credentials/certifications/exams/az-401/"]] } },
 
   { id:"clf", famille:"aws",
     code:"CLF-C02", court:"Cloud Practitioner", titre:"AWS Cloud Practitioner", domaines:4,
@@ -98,8 +110,8 @@ const CERTIFS = [
 
   { id:"gcp-devops", famille:"gcp", cours:"trainer.html#/course/gcp/Cours",
     code:"PCDE", court:"Cloud DevOps Engineer", titre:"Google Cloud Professional Cloud DevOps Engineer", domaines:5,
-    examen:"~50 questions · 120 min · niveau Professional",
-    desc:"SRE et budgets d'erreur, CI/CD sur Cloud Build et Cloud Deploy, GKE, Cloud Logging et Monitoring, gestion d'incidents." },
+    examen:"50 à 60 questions · 120 min · niveau Professional",
+    desc:"SRE et budgets d'erreur, CI/CD sur Cloud Build et Cloud Deploy, GKE, observabilité, agents IA et coût des modèles. Pondération du guide officiel du 23 novembre 2026." },
 
   { id:"terraform", famille:"hashi", cours:"trainer.html#/course/tf/Cours",
     code:"HCTA-004", court:"Terraform Associate", titre:"HashiCorp Terraform Associate", domaines:9,
@@ -199,7 +211,7 @@ const CATALOGUE = [];
 CERTIFS.forEach(c => {
   const base = {
     id: c.id, code: c.code, court: c.court, titre: c.titre, desc: c.desc, famille: c.famille,
-    examen: c.examen, domaines: c.domaines, cours: c.cours
+    examen: c.examen, domaines: c.domaines, cours: c.cours, avis: c.avis
   };
 
   if (c.externe) {
@@ -273,12 +285,23 @@ ecrire("assets/anglais.js",
   "/* Généré par build.js — ne pas éditer à la main. */\n" +
   "window.CSL_TEXTES = " + JSON.stringify(COQUILLE_EN) + ";\n");
 
+/* L'avis du catalogue se pose en tête de l'accueil du simulateur, et disparaît avec lui. */
+function poserAvis(html, avis) {
+  html = html.replace(/<!--CSL:AVIS-->[\s\S]*?<!--\/CSL:AVIS-->\n/, "");
+  if (!avis) return html;
+  const liens = avis.liens.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(" · ");
+  const bloc = `<!--CSL:AVIS-->\n    <div class="avis" role="note"><b>${avis.titre}</b>\n      <p>${avis.texte}</p>\n      <p>${liens}</p></div>\n<!--/CSL:AVIS-->\n`;
+  const accueil = /<div id="screen-home"[^>]*>\n/;
+  if (!accueil.test(html)) throw new Error("accueil du simulateur introuvable : l'avis ne peut pas être posé");
+  return html.replace(accueil, m => m + bloc);
+}
+
 /* La coquille est injectée dans les simulateurs une fois ces deux fichiers écrits :
    chaque page les appelle avec leur empreinte. */
 const anglaises = [];
 CATALOGUE.filter(c => c.srs).forEach(c => {
   const f = path.join("certifs", c.id, "index.html"), en = ANGLAIS.disponible(c.id);
-  const html = lire(f);
+  const html = poserAvis(lire(f), c.avis);
   ecrire(f, injectShell(html, 2, c.famille, en && { lang: "en", href: "index-en.html" }));
   if (!en) return;
   ecrire(path.join("certifs", c.id, "index-en.html"),

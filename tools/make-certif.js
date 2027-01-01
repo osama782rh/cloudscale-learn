@@ -16,6 +16,8 @@
  *   domaines                 [[clé, libellé], …] — filtre, DOM_LABEL et textes
  *   blancWeights             nombre de questions par domaine dans l'examen blanc
  *   tailleBlanc              longueur annoncée de l'examen blanc
+ *   descBlanc                description de l'examen blanc, si l'examen réel n'a pas
+ *                            d'étude de cas annoncée (facultatif)
  *   descN1, descCode         descriptions des modes où le vocabulaire est propre
  *                            au fournisseur
  *   labsResume/Titre/Note    textes du mode labs
@@ -111,7 +113,7 @@ function construire(c) {
      `<p class="sub">Tape ta réponse pour la plupart des questions — comme si c'était le jour J, sans filet. ${nbDom} domaines officiels, 3 niveaux, examen blanc pondéré.</p>`, "sous-titre"],
 
     ["≈ 45 questions pondérées sur les 5 domaines officiels, études de cas en fin — comme le jour J",
-     `≈ ${c.tailleBlanc} questions pondérées sur les ${nbDom} domaines officiels, études de cas en fin — comme le jour J`, "mode examen blanc"],
+     c.descBlanc || `≈ ${c.tailleBlanc} questions pondérées sur les ${nbDom} domaines officiels, études de cas en fin — comme le jour J`, "mode examen blanc"],
 
     ['$("nblanc").textContent = "≈ 45 q";',
      `$("nblanc").textContent = "≈ ${c.tailleBlanc} q";`, "compteur examen blanc"],

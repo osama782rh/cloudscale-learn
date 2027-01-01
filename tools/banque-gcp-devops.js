@@ -2,12 +2,13 @@
  * PCDE — Google Cloud Professional Cloud DevOps Engineer.
  * Banque au format du moteur de simulation (voir tools/make-certif.js).
  *
- * Domaines officiels :
- *   boot  Bootstrapping de l'organisation        ~15 %
- *   cicd  Pipelines CI/CD                        ~25 %
- *   sre   Pratiques SRE et gestion d'incidents   ~23 %
- *   obs   Supervision et observabilité           ~21 %
- *   perf  Optimisation des performances          ~16 %
+ * Domaines officiels, guide en vigueur depuis le 23 novembre 2026 :
+ *   boot  Socle et gouvernance de l'organisation  ~18 %
+ *   cicd  Pipelines CI/CD, y compris pour le ML    ~30 %
+ *   sre   Pratiques SRE                            ~18 %
+ *   obs   Observabilité et dépannage               ~22 %
+ *   perf  Performance et coût                      ~12 %
+ * https://services.google.com/fh/files/misc/112326_professional_cloud_devops_engineer_exam_guide_english.pdf
  *
  * Les scénarios viennent de contenus/gcp-devops-engineer/ ; les niveaux 1 et 2
  * (vocabulaire, chiffres, commandes) complètent pour coller au format maison.
@@ -1078,6 +1079,224 @@ const code = String.raw`
   explain:"<b>Réponse complète :</b> Les recommandations de redimensionnement de VM fondées sur l'usage observé, à confronter aux pics avant d'être appliquées. La recommandation repose sur une mesure, ce qui la rend défendable ; la vérification des pics reste nécessaire pour ne pas créer un incident." },
 `;
 
+const guide2026 = String.raw`
+/* ====== SUJETS AJOUTÉS PAR LE GUIDE DU 23 NOVEMBRE 2026 ======
+   Chaque groupe cite la page Google Cloud qui fait foi. */
+
+/* --- Gemini Cloud Assist : https://docs.cloud.google.com/cloud-assist/overview
+       et https://docs.cloud.google.com/cloud-assist/investigations --- */
+{ id:"n1-cloudassist", level:1, d:"boot", dom:"Assistance IA", type:"qcm",
+  q:"À quoi sert Gemini Cloud Assist ?",
+  choices:["À concevoir, dépanner et optimiser sur Google Cloud","À héberger et entraîner ses propres modèles de langage","À bloquer les déploiements d'images non signées","À réserver des GPU pour une date précise"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> C'est l'assistant IA intégré à Google Cloud : il aide à concevoir une architecture, à écrire des commandes gcloud ou du Terraform, à chercher la cause d'une panne et à réduire les coûts. Sa réponse peut être plausible mais fausse : Google demande de la vérifier avant de l'appliquer." },
+{ id:"n2-cloudassist-investigation", level:2, d:"obs", dom:"Assistance IA", type:"qcm",
+  q:"Que produit une investigation Gemini Cloud Assist lancée depuis une alerte ?",
+  choices:["Des observations et des causes probables","Un correctif appliqué sans validation","Un postmortem prêt à être publié","Une nouvelle politique d'alerte active"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Elle croise journaux, métriques et configurations, puis propose des observations, des causes probables et des pistes de correction. C'est toi qui décides et qui appliques. On peut la lancer depuis Logs Explorer, une alerte ou le chat. Depuis le 10 avril 2026, il faut un contrat Premium Support ou une demande d'accès." },
+
+/* --- Serveurs MCP : https://docs.cloud.google.com/mcp/overview
+       et https://docs.cloud.google.com/mcp/control-mcp-use-iam --- */
+{ id:"n1-mcp", level:1, d:"boot", dom:"Serveurs MCP", type:"qcm",
+  q:"Que standardise le Model Context Protocol (MCP) ?",
+  choices:["L'accès d'une application IA à des outils et des données","Le format des images de conteneur d'un agent IA","Le chiffrement des échanges entre deux clusters GKE","La facturation des jetons entre plusieurs modèles"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> MCP est un protocole ouvert qui dit comment une application IA se connecte à des outils et à des données externes. Un serveur MCP local échange par l'entrée et la sortie standard, sur la même machine. Un serveur distant expose une adresse HTTP : c'est le cas de ceux de Google Cloud." },
+{ id:"n2-mcp-iam", level:2, d:"boot", dom:"Serveurs MCP", type:"qcm",
+  q:"Un agent appelle un outil du serveur MCP de BigQuery. De quels droits son identité a-t-elle besoin ?",
+  choices:["Du droit d'appel MCP et des droits BigQuery","Du droit d'appel MCP seul, qui couvre BigQuery","Des droits BigQuery seuls, qui couvrent MCP","Du rôle Owner, exigé par le protocole MCP"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Il faut les deux : la permission mcp.tools.call, contenue dans le rôle roles/mcp.toolUser, et la permission sur la ressource visée, par exemple bigquery.datasets.get. S'il en manque une, l'appel échoue. MCP n'est donc pas un moyen de contourner IAM." },
+{ id:"s-boot-mcp-lecture", level:3, d:"boot", dom:"Serveurs MCP", type:"qcm",
+  q:"Des agents IA doivent consulter tes projets par les serveurs MCP de Google Cloud, sans jamais rien modifier. Quel contrôle poser ?",
+  choices:["Une deny policy sur les outils qui écrivent","Une consigne de prudence dans le prompt","Un quota bas sur le nombre d'appels MCP","Une clé JSON distincte pour chaque agent"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Une stratégie de refus IAM sur mcp.googleapis.com/tools.call, avec une condition sur l'attribut tool.isReadOnly, bloque tout outil qui n'est pas en lecture seule. Une consigne dans le prompt n'est pas un contrôle d'accès : le modèle peut l'ignorer. Un quota limite le volume, pas la nature des actions." },
+{ id:"s-perf-mcp-toolsets", level:3, d:"perf", dom:"Coût en jetons", type:"qcm",
+  q:"Un agent relié à dix serveurs MCP devient lent, se trompe d'outil et consomme beaucoup de jetons. Que faire en premier ?",
+  choices:["Ne charger que les jeux d'outils utiles","Ajouter un serveur MCP de secours","Augmenter la mémoire des pods de l'agent","Recopier la liste des outils dans le prompt"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Chaque outil chargé occupe le contexte du modèle : trop d'outils rendent l'agent plus lent, moins fiable et plus cher. Certains serveurs MCP de Google Cloud proposent des toolsets, des groupes d'outils qui ont chacun leur adresse, pour ne charger que le nécessaire." },
+
+/* --- GKE Agent Sandbox : https://docs.cloud.google.com/kubernetes-engine/docs/concepts/machine-learning/agent-sandbox
+       et https://docs.cloud.google.com/kubernetes-engine/docs/how-to/agent-sandbox --- */
+{ id:"n1-agentsandbox", level:1, d:"boot", dom:"Agents sur GKE", type:"qcm",
+  q:"À quoi sert GKE Agent Sandbox ?",
+  choices:["À isoler du code non fiable écrit par une IA","À tester un cluster avant sa mise à niveau","À simuler la perte d'une zone sur un cluster","À limiter la facture d'un cluster de test"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Il donne à chaque agent un pod dédié, isolé du noyau du nœud par gVisor ou par une micro-VM. C'est utile quand un agent exécute du code que personne n'a relu. Le contrôleur s'installe sur le cluster, et c'est à toi de le mettre à jour." },
+{ id:"s-boot-agent-code", level:3, d:"boot", dom:"Agents sur GKE", type:"qcm",
+  q:"Un agent IA écrit puis exécute du code Python à la demande des utilisateurs, sur ton cluster GKE. Comment protéger les nœuds ?",
+  choices:["Exécuter ce code dans GKE Agent Sandbox","Exécuter ce code dans un namespace dédié","Exécuter ce code avec une limite de CPU","Exécuter ce code dans un Deployment à part"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Seul le bac à sable isole le code du noyau du nœud. Un namespace range des objets, une limite de CPU plafonne la consommation, un Deployment gère des répliques : dans les trois cas, le conteneur partage toujours le noyau de l'hôte." },
+{ id:"c-sandbox-warmpool", level:3, d:"boot", dom:"Kubernetes", type:"input",
+  q:"Ce manifeste garde deux bacs à sable déjà démarrés, pour qu'un agent en obtienne un en moins d'une seconde. Quel type d'objet manque à la place de ??? ?",
+  code:"apiVersion: extensions.agents.x-k8s.io/v1beta1\nkind: ???\nmetadata:\n  name: python-pool\nspec:\n  replicas: 2\n  sandboxTemplateRef:\n    name: python-template",
+  accept:["SandboxWarmPool","sandbox warm pool"],
+  explain:"Le SandboxTemplate décrit le pod, le SandboxWarmPool garde des exemplaires prêts, et un SandboxClaim en réclame un. Sans réserve, l'agent attend la planification et le démarrage d'un pod." },
+
+/* --- Application Design Center : https://docs.cloud.google.com/application-design-center/docs/overview
+       Infrastructure Manager : https://docs.cloud.google.com/infrastructure-manager/docs/overview --- */
+{ id:"n1-appdesigncenter", level:1, d:"boot", dom:"Infrastructure as code", type:"qcm",
+  q:"Que publie une équipe plateforme dans Application Design Center ?",
+  choices:["Des modèles d'application approuvés","Des images de conteneur signées","Des tableaux de bord partagés","Des règles de pare-feu communes"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Des modèles d'application déjà approuvés, rangés dans un catalogue, que les développeurs choisissent puis déploient. Les composants viennent de Google ou de tes propres modules Terraform. Les règles de sécurité sont donc dans le modèle, avant le premier déploiement." },
+{ id:"s-boot-appdesigncenter", level:3, d:"boot", dom:"Infrastructure as code", type:"qcm",
+  q:"Les développeurs attendent des semaines une infrastructure conforme, car chaque demande est relue à la main. Que proposer ?",
+  choices:["Un catalogue de modèles approuvés, en libre-service","Un rôle Owner temporaire pour chaque responsable","Un script Terraform que chaque équipe recopie","Une réunion de validation tous les jours"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Application Design Center permet de publier des modèles vérifiés que les équipes déploient seules : la relecture a lieu une fois, sur le modèle. Un script recopié diverge vite d'une équipe à l'autre, et un rôle Owner supprime le contrôle au lieu de l'accélérer." },
+{ id:"n2-inframanager", level:2, d:"boot", dom:"Infrastructure as code", type:"qcm",
+  q:"Quel service managé de Google Cloud déploie des configurations Terraform et garde l'état de chaque révision ?",
+  choices:["Infrastructure Manager","Config Connector","Cloud Deploy","Artifact Registry"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Infrastructure Manager exécute Terraform pour toi, à partir d'un dépôt Git, d'un bucket ou d'un dossier local. Il garde les journaux, la configuration et le fichier d'état de chaque révision. Config Connector passe par des manifestes Kubernetes, et Cloud Deploy livre des applications." },
+
+/* --- Private Service Connect : https://docs.cloud.google.com/vpc/docs/private-service-connect --- */
+{ id:"n2-psc", level:2, d:"boot", dom:"Réseau", type:"qcm",
+  q:"Que permet Private Service Connect ?",
+  choices:["Joindre un service managé par une IP interne","Relier deux VPC en échangeant leurs routes","Donner une sortie Internet à des VM privées","Étendre un VPC vers un site par un tunnel"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Un client joint un service managé, comme Cloud SQL ou une API Google, avec une adresse IP interne de son propre VPC. On n'expose qu'un service, pas un réseau entier. L'échange de routes est le rôle du VPC peering, la sortie Internet celui de Cloud NAT, le tunnel celui de Cloud VPN." },
+
+/* --- Provisioned Throughput : https://docs.cloud.google.com/gemini/platform/models/consumption-options/provisioned-throughput
+       et https://docs.cloud.google.com/gemini/platform/models/consumption-options/provisioned-throughput/use-provisioned-throughput --- */
+{ id:"n1-provisioned", level:1, d:"perf", dom:"Coût des modèles", type:"qcm",
+  q:"Qu'achète-t-on avec Provisioned Throughput ?",
+  choices:["Un débit réservé sur un modèle, à prix fixe","Un stock de jetons, sans date d'expiration","Un cluster de GPU, installé dans son projet","Une remise sur les appels faits la nuit"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> C'est un abonnement à prix fixe et à durée fixe, qui réserve du débit pour un modèle et un emplacement donnés. Il vise les applications en temps réel, comme un agent ou un chatbot, dont le trafic est élevé et régulier." },
+{ id:"s-boot-provisioned-agent", level:3, d:"boot", dom:"Fiabilité des agents", type:"qcm",
+  q:"Un agent de support répond en temps réel à des milliers de clients. Son trafic est élevé et régulier, et le débit du modèle doit rester prévisible. Que mettre en place ?",
+  choices:["Un débit réservé avec Provisioned Throughput","Une inférence par lots, lancée chaque nuit","Un nombre de nouveaux essais illimité","Un cluster plus grand pour héberger l'agent"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Le débit réservé protège une charge critique et régulière. L'inférence par lots ne répond pas en temps réel. Des essais illimités aggravent une saturation. Agrandir le cluster ne change rien au débit du modèle, qui tourne ailleurs." },
+{ id:"n2-provisioned-depassement", level:2, d:"perf", dom:"Coût des modèles", type:"qcm",
+  q:"Par défaut, que devient une requête qui dépasse le débit Provisioned Throughput acheté ?",
+  choices:["Elle est traitée et facturée à l'usage","Elle est refusée avec une erreur 429","Elle attend la prochaine fenêtre de débit","Elle part vers un modèle moins puissant"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Elle bascule en paiement à l'usage, et ce débordement apparaît dans les tableaux de bord. Pour plafonner la dépense, un en-tête HTTP limite l'appel au débit acheté : le surplus reçoit alors une erreur 429." },
+{ id:"c-provisioned-header", level:3, d:"perf", dom:"API Gemini", type:"input",
+  q:"Cet appel ne doit consommer que le débit Provisioned Throughput déjà payé, jamais le paiement à l'usage. Quelle valeur manque à la place de ??? ?",
+  code:"client = genai.Client(\n  http_options=HttpOptions(\n    api_version=\"v1\",\n    headers={\"X-Vertex-AI-LLM-Request-Type\": \"???\"},\n  )\n)",
+  accept:["dedicated"],
+  explain:"Avec dedicated, le surplus est refusé en 429 au lieu d'être facturé. La valeur shared fait l'inverse : elle évite le débit réservé, ce qui convient aux essais et au développement." },
+
+/* --- Coût en jetons : https://docs.cloud.google.com/gemini/platform/models/capabilities/context-caching
+       et https://docs.cloud.google.com/gemini/platform/models/consumption-options/batch-inference --- */
+{ id:"n2-cache-implicite", level:2, d:"perf", dom:"Coût en jetons", type:"qcm",
+  q:"Comment écrire ses prompts pour profiter du cache implicite de Gemini ?",
+  choices:["Placer le contenu commun au début","Placer le contenu commun à la fin","Changer l'ordre à chaque requête","Découper le contenu en dix appels"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Le cache reconnaît un début de prompt déjà vu : on place donc en premier ce qui ne change pas, et la question à la fin. Les jetons relus depuis le cache coûtent moins cher, avec une remise qui dépend du modèle. Le champ cachedContentTokenCount de la réponse dit combien de jetons en ont profité." },
+{ id:"s-perf-cache-contexte", level:3, d:"perf", dom:"Coût en jetons", type:"qcm",
+  q:"Un agent envoie à chaque appel le même manuel de 200 pages, suivi d'une question courte. La facture en jetons explose. Quel est le premier levier ?",
+  choices:["Mettre le manuel en cache de contexte","Placer la question avant le manuel","Ajouter des répliques de l'agent","Relancer les appels trop longs"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Le manuel est un contenu répété : le cache de contexte réduit son coût et la latence. Placer la question en premier casserait le début commun, donc le cache. Le cache explicite ajoute un coût de stockage selon sa durée : on le garde le temps utile, pas plus." },
+{ id:"s-perf-lots-gemini", level:3, d:"perf", dom:"Coût en jetons", type:"qcm",
+  q:"Chaque nuit, un traitement résume 200 000 avis clients avec Gemini. Le résultat est attendu pour le lendemain soir. Quel mode choisir pour payer le moins ?",
+  choices:["L'inférence par lots","Les appels en temps réel","Le débit réservé au mois","Un cluster de GPU dédié"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> L'inférence par lots est proposée à moitié prix par rapport au temps réel, avec un délai visé de 24 heures. Elle convient aux gros volumes sans urgence. Un débit réservé se paie même quand il ne sert pas : il vise un trafic régulier en temps réel." },
+
+/* --- CI/CD pour le ML : https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning --- */
+{ id:"n1-ct-mlops", level:1, d:"cicd", dom:"CI/CD pour le ML", type:"qcm",
+  q:"Que désigne CT dans une chaîne MLOps, à côté de CI et de CD ?",
+  choices:["Le réentraînement automatique des modèles","Le chiffrement du trafic entre les services","Le contrôle des dépenses d'entraînement","Le suivi des tickets ouverts sur un modèle"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> CT signifie continuous training : le système réentraîne et remet en service les modèles tout seul. C'est propre au machine learning. La CI y teste aussi les données et les modèles, pas seulement le code, et la CD livre un pipeline d'entraînement entier." },
+{ id:"n2-ml-pipeline-ordre", level:2, d:"cicd", dom:"CI/CD pour le ML", type:"order",
+  q:"Remets dans l'ordre les étapes d'un pipeline de réentraînement automatisé.",
+  steps:[
+    "Valider les nouvelles données : schéma et répartition des valeurs",
+    "Entraîner le modèle sur ces données",
+    "Mesurer sa qualité sur un jeu de test",
+    "Comparer ses résultats à ceux du modèle en production",
+    "L'exposer en canary à une petite part du trafic" ],
+  explain:"Les données se contrôlent avant l'entraînement : un schéma inattendu doit arrêter le pipeline. Le modèle se valide ensuite hors ligne, puis en ligne sur une part du trafic, comme n'importe quelle version d'application." },
+{ id:"s-cicd-ml-derive", level:3, d:"cicd", dom:"CI/CD pour le ML", type:"qcm",
+  q:"Le code d'un modèle n'a pas changé depuis trois mois, mais ses prédictions sont de moins en moins justes. Que doit faire la chaîne ?",
+  choices:["Réentraîner le modèle quand une dérive est détectée","Redéployer la même version du modèle chaque semaine","Ajouter des tests unitaires sur le code du modèle","Augmenter le nombre d'instances qui le servent"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Les données réelles ont changé, pas le code : c'est une dérive. On surveille la répartition des données et la qualité du modèle, et une alerte relance le pipeline d'entraînement, par exemple avec Cloud Monitoring et Pub/Sub. Ni un redéploiement ni des instances en plus ne corrigent un modèle périmé." },
+{ id:"s-cicd-ml-promotion", level:3, d:"cicd", dom:"CI/CD pour le ML", type:"qcm",
+  q:"Un pipeline vient d'entraîner un nouveau modèle, sans erreur. Que vérifier avant de le promouvoir en production ?",
+  choices:["Qu'il fait mieux que le modèle en production","Qu'il pèse moins que le modèle en production","Qu'il s'est entraîné plus vite que le précédent","Qu'il a reçu plus de données que le précédent"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Un entraînement réussi ne prouve pas que le modèle est bon. On compare ses résultats à ceux du modèle en place, y compris par segment : une moyenne en hausse peut cacher une région où il se dégrade. On vérifie aussi qu'il est compatible avec l'infrastructure qui le servira." },
+
+/* --- Parameter Manager : https://docs.cloud.google.com/secret-manager/parameter-manager/docs/overview
+       et https://docs.cloud.google.com/secret-manager/parameter-manager/docs/reference-secrets-in-parameter --- */
+{ id:"n1-parametermanager", level:1, d:"cicd", dom:"Configuration et secrets", type:"input",
+  q:"Quelle extension de Secret Manager centralise les paramètres de configuration des applications, en YAML, en JSON ou en texte ? Deux mots, en anglais.",
+  accept:["parameter manager","parametermanager"],
+  explain:"Parameter Manager garde la configuration : réglages par environnement, feature flags, chaînes de connexion. Chaque version peut peser jusqu'à 1 Mio, contre 64 Kio pour un secret, et l'application peut la relire sans redéploiement." },
+{ id:"n2-parameter-vs-secret", level:2, d:"cicd", dom:"Configuration et secrets", type:"qcm",
+  q:"Que sait faire Secret Manager, mais pas Parameter Manager ?",
+  choices:["Gérer la rotation automatique","Garder plusieurs versions","Contrôler l'accès par IAM","Chiffrer les valeurs au repos"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> La rotation n'existe que dans Secret Manager. Les deux services gèrent des versions, passent par IAM et chiffrent ce qu'ils stockent. D'où le partage : ce qui est secret et doit tourner va dans Secret Manager, le reste de la configuration dans Parameter Manager." },
+{ id:"s-cicd-parametre-secret", level:3, d:"cicd", dom:"Configuration et secrets", type:"qcm",
+  q:"La configuration d'une application contient un hôte, un port et un mot de passe. Comment la stocker sur Google Cloud ?",
+  choices:["En paramètre, avec une référence vers le secret","En paramètre, avec le mot de passe en clair","En variable de build, masquée dans les journaux","En fichier YAML, chiffré dans le dépôt Git"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Le mot de passe reste dans Secret Manager, et le paramètre ne contient qu'une référence vers lui. L'application récupère la vraie valeur à l'exécution, et la rotation reste possible. Il faut donner au paramètre le rôle Secret Manager Secret Accessor sur ce secret." },
+{ id:"c-parametre-ref", level:3, d:"cicd", dom:"Parameter Manager", type:"input",
+  q:"Ce paramètre YAML doit aller chercher le mot de passe dans Secret Manager. Quelle fonction spéciale manque à la place de ??? ?",
+  code:"hote: db.interne\nport: 5432\ndb_password: ???(\"//secretmanager.googleapis.com/projects/prod/secrets/db_password/versions/1\")",
+  accept:["__REF__","ref"],
+  explain:"La référence s'écrit __REF__(\"...\"), avec le chemin complet de la version du secret. Elle ne marche que dans un paramètre structuré, en YAML ou en JSON." },
+
+/* --- Dynamic Workload Scheduler : https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dws,
+       https://docs.cloud.google.com/compute/docs/instances/provisioning-models
+       et https://docs.cloud.google.com/compute/docs/instances/future-reservations-calendar-mode-overview --- */
+{ id:"n2-flexstart-duree", level:2, d:"sre", dom:"Capacity planning", type:"qcm",
+  q:"Combien de temps au maximum une VM Flex-start, fournie par Dynamic Workload Scheduler, peut-elle tourner ?",
+  choices:["7 jours","24 heures","30 jours","90 jours"],
+  answer:0,
+  explain:"Flex-start attend que la capacité se libère, puis fournit des GPU ou des TPU pour 7 jours au plus, sans réservation de longue durée. Une VM Spot, elle, peut être reprise à tout moment. Au-delà de 7 jours, on regarde les réservations futures." },
+{ id:"s-sre-dws-file", level:3, d:"sre", dom:"Capacity planning", type:"qcm",
+  q:"Un entraînement de deux jours a besoin de 16 GPU en même temps, sur plusieurs nœuds GKE. La date de départ est libre et tu n'as aucune réservation. Quel mode choisir ?",
+  choices:["Flex-start, avec mise en file d'attente","Des VM Spot, ajoutées une par une","Des VM à la demande, créées en boucle","Une réservation ferme, pour un an"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Avec la mise en file d'attente, GKE attend que toute la capacité soit disponible, puis la fournit d'un seul coup. On évite de payer 10 GPU qui attendent les 6 autres. Des VM Spot peuvent être reprises en plein calcul, et une réservation d'un an dépasse largement le besoin." },
+{ id:"s-sre-dws-calendrier", level:3, d:"sre", dom:"Capacity planning", type:"qcm",
+  q:"Un entraînement de trois semaines sur GPU doit démarrer à une date fixée avec le client. Comment garantir la capacité ?",
+  choices:["Une réservation future en mode calendrier","Une demande Flex-start lancée le jour même","Un groupe de VM Spot lancé la veille","Une hausse de quota demandée le jour même"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Le mode calendrier réserve la capacité à une date précise, pour 90 jours au plus. Flex-start s'arrête à 7 jours et ne promet pas de date. Un quota autorise à demander des ressources, il ne garantit pas qu'elles soient libres." },
+{ id:"c-gke-flexstart", level:3, d:"sre", dom:"gcloud", type:"input",
+  q:"Ce pool de nœuds doit recevoir tous ses GPU d'un seul coup, par Dynamic Workload Scheduler. Quel drapeau manque à la place de ??? ?",
+  code:"gcloud container node-pools create gpu-pool \\\n  --cluster=entrainement \\\n  --machine-type=g2-standard-4 \\\n  --accelerator=type=nvidia-l4,count=1 \\\n  --flex-start \\\n  --??? \\\n  --enable-autoscaling --num-nodes=0 --total-max-nodes=4 \\\n  --no-enable-autorepair",
+  accept:["enable-queued-provisioning","enable queued provisioning"],
+  explain:"Sans ce drapeau, Flex-start fournit les nœuds un par un. Avec lui, l'allocation se fait en tout ou rien, ce qu'attend un entraînement réparti sur plusieurs nœuds. Google conseille de l'associer à Kueue pour gérer la file d'attente." },
+
+/* --- Moniteurs synthétiques : https://docs.cloud.google.com/monitoring/uptime-checks/introduction --- */
+{ id:"n1-synthetic", level:1, d:"obs", dom:"Disponibilité", type:"qcm",
+  q:"Que sait faire un moniteur synthétique, mais pas un simple uptime check ?",
+  choices:["Rejouer un parcours, comme un paiement","Interroger une adresse depuis plusieurs régions","Vérifier le contenu d'une réponse HTTP","Déclencher une alerte en cas d'échec"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Un moniteur synthétique exécute un test que tu écris : connexion, panier, paiement. Un uptime check envoie une requête isolée, même s'il sait vérifier la réponse et alerter. Le test tourne dans une fonction Cloud Run, en Node.js." },
+
+/* --- Agents et télémétrie : https://docs.cloud.google.com/stackdriver/docs/instrumentation/ai-agent-adk --- */
+{ id:"n2-adk-otel", level:2, d:"obs", dom:"Observabilité des agents", type:"qcm",
+  q:"Comment suivre les étapes d'un agent écrit avec Agent Development Kit (ADK) dans Google Cloud Observability ?",
+  choices:["Activer son instrumentation OpenTelemetry","Installer l'Ops Agent dans le modèle","Créer un uptime check pour chaque outil","Lire la sortie console de chaque pod"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> ADK contient déjà une instrumentation OpenTelemetry, qui envoie journaux, métriques et traces des actions de l'agent. Elle peut aussi envoyer le texte des prompts et des réponses : vérifie ce qu'ils contiennent avant de l'activer en production." },
+
+/* --- Masquage dans le collecteur : https://docs.cloud.google.com/architecture/hybrid-and-multi-cloud-monitoring-and-logging-patterns --- */
+{ id:"s-obs-masquage", level:3, d:"obs", dom:"Conformité", type:"qcm",
+  q:"Une application journalise des adresses e-mail de clients et ne peut pas être corrigée avant un mois. Où masquer ces données avant leur arrivée dans Cloud Logging ?",
+  choices:["Dans le collecteur, avec un processeur OpenTelemetry","Dans le bucket de journaux, avec une rétention courte","Dans Logs Explorer, avec une requête enregistrée","Dans BigQuery, avec une vue qui cache la colonne"],
+  answer:0,
+  explain:"<b>Réponse complète :</b> Le collecteur est le dernier endroit où l'on peut modifier une entrée avant son stockage : un processeur OpenTelemetry, ou un filtre Fluent Bit, y masque le champ. Les trois autres réponses agissent une fois la donnée déjà stockée. Corriger l'application reste la vraie solution." },
+`;
+
 const cas = String.raw`
 /* ================= ÉTUDES DE CAS ================= */
 
@@ -1288,7 +1507,7 @@ const labs = String.raw`
    les questions de code, puis les études de cas. L'ordre n'a pas d'effet sur
    le tirage — les modes filtrent sur level, code et scen — mais il rend le
    fichier généré lisible. */
-const questions = [niveau1, niveau2, niveau3a, niveau3b, niveau3c, niveau3d, niveau3e, code, cas].join("\n");
+const questions = [niveau1, niveau2, niveau3a, niveau3b, niveau3c, niveau3d, niveau3e, code, guide2026, cas].join("\n");
 
 module.exports = {
   id: "gcp-devops",
@@ -1302,9 +1521,10 @@ module.exports = {
     ["perf", "Performances"]
   ],
   tailleBlanc: 50,
-  blancWeights: "{ boot: 6, cicd: 11, sre: 10, obs: 9, perf: 6 }",
-  commentairePoids: "/* Pourcentages officiels PCDE :\n     bootstrapping de l'organisation ~15 % · pipelines CI/CD ~25 %\n     pratiques SRE ~23 % · supervision ~21 % · optimisation des performances ~16 % */",
-  commentaireBlanc: "42 questions pondérées + UNE étude de cas tirée au sort (8 questions) = 50,\n   soit la longueur d'un vrai PCDE. Le vrai examen ne sert qu'un case study.",
+  descBlanc: "≈ 50 questions pondérées sur les 5 domaines officiels, puis une étude de cas pour s'entraîner",
+  blancWeights: "{ boot: 8, cicd: 13, sre: 7, obs: 9, perf: 5 }",
+  commentairePoids: "/* Pourcentages officiels PCDE (guide du 23 novembre 2026) :\n     socle et gouvernance de l'organisation ~18 % · pipelines CI/CD ~30 %\n     pratiques SRE ~18 % · observabilité ~22 % · performance et coût ~12 % */",
+  commentaireBlanc: "42 questions pondérées + UNE étude de cas tirée au sort (8 questions) = 50.\n   Le vrai PCDE compte 50 à 60 questions ; son guide ne parle pas d'étude de cas,\n   celle-ci est là pour s'entraîner.",
   descN1: "SLI, SLO, toil, projet, compte de service, sigles — le socle de vocabulaire SRE et Google Cloud",
   descCode: "gcloud, cloudbuild.yaml, clouddeploy.yaml, PromQL, Terraform — le format exact de l'examen",
   labsResume: "8 labs sur ton projet Google Cloud, commandes gcloud fournies",
