@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CKA Trainer — Certified Kubernetes Administrator</title>
-<link rel="stylesheet" href="../../assets/simulateur.css?v=773e3a57">
+<link rel="stylesheet" href="../../assets/simulateur.css?v=dc6eb3b1">
 
 <!--CSL:HEAD-->
 <meta name="theme-color" content="#12161f">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../../assets/shell.css?v=a52c39d4">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="icon" href="../../icone.svg">
-<script src="../../assets/data.js?v=e766b20c"></script>
+<script src="../../assets/data.js?v=1226eff7"></script>
 <!--/CSL:HEAD-->
 </head>
 <body>
@@ -31,7 +31,7 @@
     <p class="sub">La CKA est <b>100 % pratique</b> : ici tu tapes de vraies commandes, tu ne cliques pas.</p>
     <div class="exam-banner">
       <b>2 heures · 15 à 20 tâches pratiques · 66 % requis · 1 retake gratuit · valable 2 ans.</b>
-      Un seul onglet de doc autorisé : <code>kubernetes.io/docs</code>, <code>kubernetes.io/blog</code>, <code>helm.sh/docs</code> et <code>gateway-api.sigs.k8s.io</code>. La recherche du site est permise, mais interdiction d'ouvrir un résultat externe.
+      Doc autorisée : <code>kubernetes.io/docs</code>, <code>kubernetes.io/blog</code>, <code>helm.sh/docs</code> et <code>gateway-api.sigs.k8s.io</code>, plus les liens donnés dans l'énoncé. La recherche du site est permise, mais interdiction d'ouvrir un résultat externe. L'examen se passe sur Kubernetes v1.37 (vérifié en janvier 2027).
       <div class="weights">
         <span class="wl big">Troubleshooting</span><span class="wv big">30 %</span>
         <span class="wl">Architecture, installation &amp; configuration</span><span class="wv">25 %</span>
@@ -235,7 +235,7 @@ const QUESTIONS = [
   q:"Que contient un « context » dans un fichier kubeconfig ?",
   choices:["Un cluster, un utilisateur et un namespace","Un cluster, un nœud et un pod","Un certificat, une clé et un token","Un namespace, un rôle et un compte de service"],
   answer:0,
-  explain:"<b>Réponse complète :</b> Un triplet cluster + utilisateur + namespace par défaut. À l'examen, CHAQUE tâche commence par la commande de bascule de contexte : la lancer systématiquement évite de travailler sur le mauvais cluster." },
+  explain:"<b>Réponse complète :</b> Un triplet cluster + utilisateur + namespace par défaut. Dès que tu gères plusieurs clusters, vérifie le contexte actif avant d'agir. À l'examen, la bonne machine s'atteint avec la commande ssh donnée dans chaque tâche." },
 { id:"c-ns", level:1, d:"arch", dom:"Objets", type:"qcm",
   q:"Quelles ressources ne sont PAS namespacées ?",
   choices:["Node, PersistentVolume, StorageClass","Pod, Service, Deployment","ConfigMap, Secret, ServiceAccount","Role, RoleBinding, NetworkPolicy"],
@@ -371,9 +371,9 @@ const QUESTIONS = [
 /* ================= DRILLS DE COMMANDES ================= */
 /* --- Base & navigation --- */
 { id:"k-ctx-use", level:1, d:"arch", dom:"Contexte", type:"cmd",
-  q:"Bascule sur le contexte « k8s-c1 ». (À faire au début de CHAQUE tâche de l'examen.)",
+  q:"Bascule sur le contexte « k8s-c1 ».",
   accept:["kubectl config use-context k8s-c1"],
-  explain:"L'examen fournit cette commande en tête de chaque tâche. La lancer systématiquement évite de perdre des points en travaillant sur le mauvais cluster.",
+  explain:"Réflexe à garder dès que ton kubeconfig contient plusieurs clusters. À l'examen, chaque tâche indique plutôt la machine où travailler : tu t'y connectes avec ssh, puis tu reviens avec exit avant la tâche suivante.",
   doc:"kubernetes.io/docs → Tasks → Configure Access to Multiple Clusters" },
 { id:"k-ctx-current", level:1, d:"arch", dom:"Contexte", type:"cmd",
   q:"Affiche le contexte actuellement actif.",
@@ -598,9 +598,9 @@ const QUESTIONS = [
   explain:"Les 3 chemins de certificats sont TOUJOURS les mêmes sur kubeadm. Apprends-les par cœur : c'est une tâche quasi garantie et chronophage si tu dois les chercher.",
   doc:"kubernetes.io/docs → Tasks → Administer a Cluster → Operating etcd clusters" },
 { id:"k-etcd-restore", level:3, d:"arch", dom:"etcd", type:"cmd",
-  q:"Restaure le snapshot /opt/backup.db dans le répertoire de données /var/lib/etcd-restore.",
-  accept:["ETCDCTL_API=3 etcdctl snapshot restore /opt/backup.db --data-dir=/var/lib/etcd-restore","etcdctl snapshot restore /opt/backup.db --data-dir=/var/lib/etcd-restore"],
-  explain:"Après la restauration, il faut MODIFIER le static pod /etc/kubernetes/manifests/etcd.yaml pour pointer le volume hostPath sur le nouveau data-dir." },
+  q:"Restaure le snapshot /opt/backup.db dans le répertoire de données /var/lib/etcd-restore (etcd 3.6 ou plus récent).",
+  accept:["etcdutl snapshot restore /opt/backup.db --data-dir=/var/lib/etcd-restore"],
+  explain:"Depuis etcd 3.6, la restauration se fait avec etcdutl : « etcdctl snapshot restore » a été supprimé. La sauvegarde, elle, reste « etcdctl snapshot save ». Après la restauration, il faut MODIFIER le static pod /etc/kubernetes/manifests/etcd.yaml pour pointer le volume hostPath sur le nouveau data-dir." },
 { id:"k-etcd-members", level:3, d:"arch", dom:"etcd", type:"cmd",
   q:"Liste les membres du cluster etcd (avec les certificats kubeadm).",
   accept:["ETCDCTL_API=3 etcdctl member list --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key","etcdctl member list --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key"],
@@ -610,8 +610,8 @@ const QUESTIONS = [
   accept:["kubeadm upgrade plan"],
   explain:"Ordre d'une montée de version : upgrade plan → upgrade apply sur le control plane → drain → upgrade node → kubelet → uncordon, nœud par nœud." },
 { id:"k-kubeadm-upgrade-apply", level:3, d:"arch", dom:"kubeadm", type:"cmd",
-  q:"Applique la montée de version du control plane vers la v1.31.1.",
-  accept:["kubeadm upgrade apply v1.31.1"],
+  q:"Applique la montée de version du control plane vers la v1.37.1.",
+  accept:["kubeadm upgrade apply v1.37.1"],
   explain:"Sur les nœuds workers c'est « kubeadm upgrade node », puis mise à jour du paquet kubelet et systemctl restart kubelet." },
 { id:"k-kubeadm-token", level:3, d:"arch", dom:"kubeadm", type:"cmd",
   q:"Régénère la commande complète permettant à un nouveau nœud de rejoindre le cluster.",
@@ -641,7 +641,7 @@ const QUESTIONS = [
 { id:"k-get-ep", level:2, d:"net", dom:"Services", type:"cmd",
   q:"Vérifie quelles adresses de pods sont derrière le Service « web ».",
   accept:["kubectl get endpoints web","kubectl get ep web","kubectl get endpointslices -l kubernetes.io/service-name=web"],
-  explain:"Endpoints vide = le selector du Service ne correspond à aucun pod prêt. Diagnostic n°1 d'un Service injoignable." },
+  explain:"Endpoints vide = le selector du Service ne correspond à aucun pod prêt. Diagnostic n°1 d'un Service injoignable. L'API Endpoints est dépréciée depuis Kubernetes 1.33 : la commande marche encore avec un avertissement, mais prends l'habitude de « kubectl get endpointslices -l kubernetes.io/service-name=web »." },
 { id:"k-port-forward", level:2, d:"net", dom:"Debug réseau", type:"cmd",
   q:"Redirige le port local 8080 vers le port 80 du Service « web ».",
   accept:["kubectl port-forward service/web 8080:80","kubectl port-forward svc/web 8080:80"],
@@ -709,7 +709,7 @@ const QUESTIONS = [
   code:"spec:\n  ____:\n  - name: attente-db\n    image: busybox\n    command: ['sh','-c','until nc -z db 5432; do sleep 2; done']\n  containers:\n  - name: app\n    image: monapp",
   q:"Complète le champ des conteneurs qui doivent se terminer AVANT le démarrage de l'application :",
   accept:["initContainers","init containers","initcontainer"],
-  explain:"Les initContainers s'exécutent séquentiellement jusqu'à complétion. Un pod bloqué en « Init:0/1 » attend un initContainer." },
+  explain:"Les initContainers s'exécutent séquentiellement jusqu'à complétion. Un pod bloqué en « Init:0/1 » attend un initContainer. Exception : avec restartPolicy: Always, c'est un sidecar, qui démarre avant l'application et reste actif." },
 { id:"y-env-cm", level:2, d:"wl", dom:"YAML — config", type:"qcm",
   code:"    env:\n    - name: APP_ENV\n      valueFrom:\n        ____:\n          name: app-config\n          key: APP_ENV",
   q:"Complète pour lire cette valeur depuis une ConfigMap :",
@@ -862,7 +862,7 @@ const QUESTIONS = [
   q:"Quelle est la règle exacte concernant la recherche pendant l'examen ?",
   choices:["Elle est permise, sauf pour ouvrir un site externe","Elle est permise, y compris sur Google","Elle est interdite : seule la navigation est possible","Elle est permise, dans la limite de dix recherches"],
   answer:0,
-  explain:"<b>Réponse complète :</b> La recherche du site kubernetes.io est autorisée, mais il est interdit d'ouvrir un résultat pointant vers un site externe. Un seul onglet supplémentaire, et uniquement kubernetes.io/docs, /blog, helm.sh/docs et gateway-api.sigs.k8s.io. Ouvrir un lien StackOverflow depuis la recherche = infraction." },
+  explain:"<b>Réponse complète :</b> La recherche du site kubernetes.io est autorisée, mais il est interdit d'ouvrir un résultat pointant vers un site externe. Sites permis : kubernetes.io/docs, /blog, helm.sh/docs, gateway-api.sigs.k8s.io et les liens donnés dans l'énoncé. Ouvrir un lien StackOverflow depuis la recherche = infraction." },
 { id:"d-explain", level:2, d:"arch", dom:"Doc", type:"qcm",
   q:"Tu as oublié le nom exact d'un champ YAML. Quel est le moyen le PLUS rapide de le retrouver ?",
   choices:["kubectl explain <ressource>.spec --recursive","kubectl describe <ressource> --show-fields","kubectl get <ressource> --output=schema","kubectl api-resources --fields=<ressource>"],
@@ -897,7 +897,7 @@ const QUESTIONS = [
   q:"Un pod reste bloqué en « Init:0/1 ». Que se passe-t-il ?",
   choices:["Un initContainer n'a pas terminé avec succès","Un initContainer a terminé, l'image principale manque","Un sidecar attend la sonde du conteneur principal","Un volume attend d'être provisionné par le scheduler"],
   answer:0,
-  explain:"<b>Réponse complète :</b> Le premier initContainer ne s'est pas terminé avec succès — il faut lire ses logs avec kubectl logs &lt;pod&gt; -c &lt;init-container&gt;. Les conteneurs principaux ne démarrent JAMAIS tant que tous les initContainers ne se sont pas terminés en succès." },
+  explain:"<b>Réponse complète :</b> Le premier initContainer ne s'est pas terminé avec succès — il faut lire ses logs avec kubectl logs &lt;pod&gt; -c &lt;init-container&gt;. Les conteneurs principaux ne démarrent JAMAIS tant que tous les initContainers ne se sont pas terminés en succès. Exception : un initContainer avec restartPolicy: Always est un sidecar, il lui suffit d'avoir démarré." },
 { id:"t-evicted", level:3, d:"tshoot", dom:"Pods", type:"qcm",
   q:"Plusieurs pods passent en état « Evicted ». Quelle est la cause typique ?",
   choices:["Le nœud manque de mémoire ou de disque","Le nœud a reçu un taint NoSchedule","Le Deployment a réduit son nombre de répliques","La sonde liveness a échoué trois fois"],
@@ -993,8 +993,8 @@ const QUESTIONS = [
   explain:"Ordre à connaître par cœur. Piège fréquent : oublier le uncordon, ou drainer AVANT d'avoir mis à jour le paquet kubeadm." },
 { id:"x-etcd-restore", level:3, d:"arch", dom:"Tâche — etcd", type:"order",
   q:"Restaure etcd depuis un snapshot sur un cluster kubeadm. Remets les étapes dans l'ordre.",
-  steps:["etcdctl snapshot restore <snapshot> --data-dir=/var/lib/etcd-restore","Modifier /etc/kubernetes/manifests/etcd.yaml : hostPath → /var/lib/etcd-restore","Le kubelet détecte le changement et recrée le pod etcd","Vérifier que l'API server répond et que les objets sont revenus"],
-  explain:"L'erreur classique est de restaurer sans repointer le volume : etcd redémarre alors sur l'ancien data-dir et rien ne change." },
+  steps:["etcdutl snapshot restore <snapshot> --data-dir=/var/lib/etcd-restore","Modifier /etc/kubernetes/manifests/etcd.yaml : hostPath → /var/lib/etcd-restore","Le kubelet détecte le changement et recrée le pod etcd","Vérifier que l'API server répond et que les objets sont revenus"],
+  explain:"L'erreur classique est de restaurer sans repointer le volume : etcd redémarre alors sur l'ancien data-dir et rien ne change. La commande est etcdutl depuis etcd 3.6, et non plus etcdctl." },
 { id:"x-newnode", level:3, d:"arch", dom:"Tâche — join", type:"order",
   q:"Ajoute un nouveau worker au cluster. Remets les étapes dans l'ordre.",
   steps:["Sur le control plane : kubeadm token create --print-join-command","Sur le nouveau nœud : installer container runtime, kubeadm, kubelet","Exécuter la commande kubeadm join fournie","Vérifier depuis le control plane : kubectl get nodes"],
@@ -1029,7 +1029,7 @@ const LABS = [
     steps:[
       "Option rapide (95 % des labs) : installe Docker puis kind, et crée un cluster multi-nœuds avec le fichier de config ci-dessous.",
       "Option complète (labs kubeadm, etcd, kubelet) : 3 VM Ubuntu (Multipass en local, ou 3 VM Azure B1s que tu supprimes après) et un kubeadm init.",
-      "Configure ton shell EXACTEMENT comme tu le feras à l'examen : alias k, autocomplétion, variables do et now.",
+      "Configure ton shell : alias k, autocomplétion, variables do et now. À l'examen, l'alias k et l'autocomplétion sont déjà en place.",
       "Configure vim pour le YAML (indentation 2 espaces) — sans ça, tu perdras du temps sur chaque manifeste.",
       "Vérifie : kubectl get nodes doit lister tous les nœuds en Ready.",
       "Entraîne-toi à taper « k get po -A » sans réfléchir : c'est ton réflexe de départ." ],
@@ -1058,8 +1058,8 @@ const LABS = [
       "Depuis un pod busybox jetable, teste nslookup sur le nom court, puis sur le FQDN complet.",
       "Applique une NetworkPolicy deny-all ingress sur le namespace, vérifie que tout est coupé, puis autorise uniquement les pods portant un label précis.",
       "Ajoute une policy egress restrictive SANS autoriser le port 53 : constate la panne DNS. Corrige en autorisant CoreDNS.",
-      "Installe un Ingress Controller (ingress-nginx sur kind) et expose l'app via un Ingress avec pathType." ],
-    cli:"k create deploy web --image=nginx\nk expose deploy web --port=80 --target-port=80\nk get ep web\nk get po --show-labels\nk run tmp --image=busybox -it --rm -- sh\n  # dans le pod : nslookup web / wget -qO- web\nk get netpol\n# ingress-nginx sur kind :\nk apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml",
+      "Lance cloud-provider-kind, qui gère les Ingress sur kind, et expose l'app via un Ingress avec pathType. Le contrôleur ingress-nginx, lui, n'est plus maintenu depuis mars 2026." ],
+    cli:"k create deploy web --image=nginx\nk expose deploy web --port=80 --target-port=80\nk get ep web\nk get po --show-labels\nk run tmp --image=busybox -it --rm -- sh\n  # dans le pod : nslookup web / wget -qO- web\nk get netpol\n# Ingress sur kind, dans un autre terminal (sudo sur macOS et WSL2) :\ngo install sigs.k8s.io/cloud-provider-kind@latest\nsudo ~/go/bin/cloud-provider-kind\n# puis, de retour ici :\nk create ingress web --rule=\"/*=web:80\"\nk get ingress web     # la colonne ADDRESS doit se remplir",
     verif:"tu sais distinguer en 30 secondes « Endpoints vides » (selector) de « Endpoints présents mais pas de réponse » (ports ou application)." },
   { id:"lab3", title:"Lab 3 · Storage (10 %)", time:"≈ 35 min",
     obj:"Enchaîner PV, PVC et montage sans hésiter, et diagnostiquer un PVC bloqué.",
@@ -1103,20 +1103,21 @@ const LABS = [
   { id:"lab6", title:"Lab 6 · etcd : sauvegarde et restauration", time:"≈ 45 min · VM requises",
     obj:"Réussir la tâche etcd, quasi garantie à l'examen et très coûteuse en temps si on ne l'a jamais faite.",
     steps:[
-      "Sur un cluster kubeadm (pas kind), installe etcd-client pour disposer d'etcdctl.",
-      "Prends un snapshot avec les 3 certificats. Vérifie-le : etcdctl snapshot status.",
+      "Sur un cluster kubeadm (pas kind), installe etcdctl et etcdutl depuis les versions publiées par etcd. Le paquet etcd-client d'Ubuntu est trop ancien : il ne contient pas etcdutl.",
+      "Prends un snapshot avec les 3 certificats. Vérifie-le : etcdutl snapshot status.",
       "Crée un objet témoin (un namespace « avant-restore ») APRÈS le snapshot.",
       "Restaure le snapshot dans un nouveau data-dir.",
       "Modifie /etc/kubernetes/manifests/etcd.yaml pour pointer le hostPath sur le nouveau data-dir.",
       "Attends que le kubelet recrée le pod etcd, puis vérifie : le namespace témoin doit avoir DISPARU (preuve que la restauration a fonctionné).",
       "Refais l'exercice entièrement, chronomètre : objectif moins de 8 minutes.",
       "Apprends les 3 chemins de certificats par cœur — c'est ce qui te fera gagner le plus de temps." ],
-    cli:"apt-get install -y etcd-client\n\nETCDCTL_API=3 etcdctl snapshot save /opt/snap.db \\\n  --endpoints=https://127.0.0.1:2379 \\\n  --cacert=/etc/kubernetes/pki/etcd/ca.crt \\\n  --cert=/etc/kubernetes/pki/etcd/server.crt \\\n  --key=/etc/kubernetes/pki/etcd/server.key\n\nETCDCTL_API=3 etcdctl snapshot status /opt/snap.db -w table\n\nETCDCTL_API=3 etcdctl snapshot restore /opt/snap.db \\\n  --data-dir=/var/lib/etcd-restore\n\nvim /etc/kubernetes/manifests/etcd.yaml   # hostPath -> /var/lib/etcd-restore",
+    cli:"# prends la version d'etcd de ton cluster : kubeadm config images list\nV=v3.7.0\ncurl -LO https://github.com/etcd-io/etcd/releases/download/$V/etcd-$V-linux-amd64.tar.gz\ntar xzf etcd-$V-linux-amd64.tar.gz\nsudo cp etcd-$V-linux-amd64/etcdctl etcd-$V-linux-amd64/etcdutl /usr/local/bin/\n\netcdctl snapshot save /opt/snap.db \\\n  --endpoints=https://127.0.0.1:2379 \\\n  --cacert=/etc/kubernetes/pki/etcd/ca.crt \\\n  --cert=/etc/kubernetes/pki/etcd/server.crt \\\n  --key=/etc/kubernetes/pki/etcd/server.key\n\netcdutl snapshot status /opt/snap.db -w table\n\netcdutl snapshot restore /opt/snap.db \\\n  --data-dir=/var/lib/etcd-restore\n\nvim /etc/kubernetes/manifests/etcd.yaml   # hostPath -> /var/lib/etcd-restore",
     verif:"après restauration, l'objet créé APRÈS le snapshot a bien disparu — sinon la restauration n'a pas été prise en compte." },
   { id:"lab7", title:"Lab 7 · Upgrade kubeadm", time:"≈ 50 min · VM requises",
     obj:"Dérouler une montée de version complète, control plane puis workers, sans interruption.",
     steps:[
-      "Installe un cluster kubeadm sur une version N-1 (ex : 1.30 si la dernière est 1.31).",
+      "Installe un cluster kubeadm sur une version N-1 (ex : 1.36 si tu vises la 1.37).",
+      "Sur chaque nœud : fais pointer le dépôt pkgs.k8s.io vers la nouvelle version mineure, car chacune a le sien.",
       "Sur le control plane : mets à jour le paquet kubeadm uniquement.",
       "kubeadm upgrade plan : lis attentivement les versions proposées.",
       "kubeadm upgrade apply <version>.",
@@ -1124,13 +1125,13 @@ const LABS = [
       "Sur chaque worker : drain (depuis le control plane), kubeadm upgrade node, mise à jour kubelet, restart, uncordon.",
       "Vérifie kubectl get nodes : toutes les versions doivent être alignées.",
       "Note le temps total. À l'examen, la tâche ne porte souvent que sur UN nœud — mais il faut connaître l'ordre." ],
-    cli:"apt-mark unhold kubeadm && apt-get update && apt-get install -y kubeadm=1.31.1-1.1 && apt-mark hold kubeadm\nkubeadm upgrade plan\nkubeadm upgrade apply v1.31.1\nk drain <node> --ignore-daemonsets\napt-mark unhold kubelet kubectl && apt-get install -y kubelet=1.31.1-1.1 kubectl=1.31.1-1.1 && apt-mark hold kubelet kubectl\nsystemctl daemon-reload && systemctl restart kubelet\nk uncordon <node>",
+    cli:"# sur chaque noeud : passer le depot de v1.36 a v1.37\nsed -i 's#/v1.36/#/v1.37/#' /etc/apt/sources.list.d/kubernetes.list\n\napt-mark unhold kubeadm && apt-get update && apt-get install -y kubeadm=1.37.1-1.1 && apt-mark hold kubeadm\nkubeadm upgrade plan\nkubeadm upgrade apply v1.37.1\nk drain <node> --ignore-daemonsets\napt-mark unhold kubelet kubectl && apt-get install -y kubelet=1.37.1-1.1 kubectl=1.37.1-1.1 && apt-mark hold kubelet kubectl\nsystemctl daemon-reload && systemctl restart kubelet\nk uncordon <node>",
     verif:"kubectl get nodes affiche la nouvelle version sur tous les nœuds, et aucun n'est resté SchedulingDisabled." },
   { id:"lab8", title:"Lab 8 · Simulation d'examen chronométrée", time:"2 h — conditions réelles",
-    obj:"Se mettre en conditions réelles : 17 tâches, 2 heures, un seul onglet de doc.",
+    obj:"Se mettre en conditions réelles : 17 tâches, 2 heures, la doc officielle et rien d'autre.",
     steps:[
       "Prépare 17 tâches en piochant dans les labs précédents, réparties selon les pondérations : 5 troubleshooting, 4 architecture, 3 réseau, 3 workloads, 2 storage.",
-      "Règle un minuteur sur 2 heures. Ferme tout sauf le terminal et UN onglet kubernetes.io.",
+      "Règle un minuteur sur 2 heures. Ferme tout sauf le terminal et la doc autorisée.",
       "Applique la règle d'or : si une tâche te bloque plus de 8 minutes, note-la et PASSE à la suivante.",
       "Fais un premier passage complet, puis reviens sur les tâches sautées avec le temps restant.",
       "À la fin, calcule ton score : il te faut 66 %, soit environ 11 tâches sur 17 pleinement réussies.",
@@ -1147,24 +1148,23 @@ const PLAYBOOK = `
 
 <h3>Les 5 premières minutes</h3>
 <ol>
-<li>Configure ton shell AVANT de commencer la première tâche — ces 60 secondes t'en feront gagner 15 :
-<span class="sol">alias k=kubectl
-complete -o default -F __start_kubectl k
-export do="--dry-run=client -o yaml"
+<li>L'alias <code>k</code> et l'autocomplétion sont déjà en place sur les machines de l'examen. Si tu utilises les variables <code>do</code> et <code>now</code>, tape-les après chaque connexion, car chaque tâche a sa machine :
+<span class="sol">export do="--dry-run=client -o yaml"
 export now="--force --grace-period=0"</span></li>
-<li>Configure vim pour le YAML (sinon l'indentation te fera perdre des points sur chaque manifeste) :
+<li>Si l'indentation de vim te gêne sur une machine, règle-la pour le YAML :
 <span class="sol">cat &gt;&gt; ~/.vimrc &lt;&lt;'EOF'
 set expandtab tabstop=2 shiftwidth=2 number
 EOF</span></li>
-<li>Ouvre ton unique onglet sur <code>kubernetes.io/docs</code> et laisse-le là.</li>
+<li>Ouvre <code>kubernetes.io/docs</code> et garde la page sous la main.</li>
 </ol>
 
 <h3>Le rituel de chaque tâche</h3>
 <ol>
-<li><b>Copie-colle la commande de contexte</b> fournie par l'énoncé. Toujours. Une tâche parfaite sur le mauvais cluster vaut zéro.</li>
+<li><b>Connecte-toi à la machine indiquée</b> avec la commande <code>ssh</code> de l'énoncé. Toujours. Une tâche parfaite sur la mauvaise machine vaut zéro. <code>sudo -i</code> te donne les droits root.</li>
 <li><b>Lis l'énoncé en entier</b>, surtout le namespace demandé. Beaucoup d'échecs viennent d'un objet créé dans <code>default</code> au lieu du namespace exigé.</li>
 <li><b>Génère, n'écris pas.</b> <code>k run/create ... $do &gt; f.yaml</code> puis <code>vim f.yaml</code>. Écrire un manifeste de zéro est la première cause de perte de temps.</li>
 <li><b>Vérifie ton travail</b> : <code>k get</code> pour confirmer que l'objet existe et est dans l'état attendu. Une tâche « faite » mais dont le pod est en CrashLoop n'est pas validée.</li>
+<li><b>Tape <code>exit</code></b> pour revenir à la machine de départ avant la tâche suivante : on ne passe pas d'une machine à l'autre directement.</li>
 </ol>
 
 <h3>Les commandes à connaître par cœur (aucune recherche possible)</h3>
@@ -1202,7 +1202,7 @@ Pour les objets qu'aucune commande ne génère (PV, NetworkPolicy, Ingress), rep
 <ul>
 <li><b>Pièce d'identité officielle</b> en cours de validité, nom identique à celui de l'inscription.</li>
 <li><b>Bureau totalement vide</b>, pièce fermée, personne d'autre. Le surveillant fait un scan complet de la pièce par webcam.</li>
-<li><b>Aucune note</b>, aucun second écran. Un seul onglet navigateur en plus du terminal.</li>
+<li><b>Aucune note</b>, aucun second écran. Dans le navigateur de l'examen, seulement la doc autorisée.</li>
 <li><b>Connexion filaire</b> si possible. Teste ton matériel avec le vérificateur système la veille, pas le jour même.</li>
 <li><b>Arrive 15 minutes en avance</b> : le check-in prend du temps et empiète sinon sur tes 2 heures.</li>
 <li><b>1 retake gratuit</b> est inclus. Le savoir enlève une bonne partie de la pression.</li>
@@ -1746,7 +1746,7 @@ show("home");
 </script>
 
 <!--CSL:FOOT-->
-<script src="../../assets/shell.js?v=c6adb083" data-csl-root="../../" data-csl-index="../../assets/recherche.js?v=a5160098"></script>
+<script src="../../assets/shell.js?v=c6adb083" data-csl-root="../../" data-csl-index="../../assets/recherche.js?v=696b3d36"></script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
   addEventListener("load",()=>navigator.serviceWorker.register("../../sw.js").catch(()=>{}));

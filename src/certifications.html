@@ -14,6 +14,8 @@
   .cert h2 a{color:var(--ink);text-decoration:none} .cert h2 a:hover{color:var(--accent)}
   .cert h2 b{font-weight:inherit;font-variant-numeric:tabular-nums}
   .cert p{margin:0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+  .cert .avis{padding:9px 12px;border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:8px;background:var(--warn-soft);font-size:13.5px}
+  .avis b,.retrait{color:var(--warn)} .retrait{display:block;font-size:13.5px}
   .cert .etat{margin-top:auto;padding-top:4px;font-size:13.5px;color:var(--faint);font-variant-numeric:tabular-nums}
   .cert .actions{gap:8px}
   .cours-lie{font-size:14px;margin-left:6px}
@@ -61,6 +63,8 @@ function carte(c) {
     <header><span class="pt" data-fam="${c.famille}"></span>${esc(nomFamille(c.famille))}</header>
     <h2><a href="${esc(c.url)}"><b>${esc(c.code)}</b> ${esc(c.titre)}</a></h2>
     <p>${esc(c.desc)}</p>
+    ${c.avis ? `<p class="avis"><b>${esc(c.avis.titre)}.</b> Les questions restent utiles pour apprendre.
+      <a href="${esc(c.avis.liens[0][1])}" target="_blank" rel="noopener">${esc(c.avis.liens[0][0])}</a></p>` : ""}
     <div class="etat">${p.vues ? `${p.vues} vue${p.vues > 1 ? "s" : ""} sur ${p.total}, ${p.acquises} ancrée${p.acquises > 1 ? "s" : ""}, ${p.aRevoir} à revoir` : contenu}</div>
     ${p.vues ? `<div class="bar"><i style="width:${Math.max(Math.round(p.vues / p.total * 100), 2)}%"></i></div>` : ""}
     <div class="actions"><a class="btn sec petit" href="${esc(c.url)}">${p.vues ? "Reprendre" : "S'entraîner"}</a>
@@ -85,7 +89,7 @@ $("#t-examens").innerHTML =
   "<thead><tr><th>Certification</th><th>Format et seuil</th><th>Questions ici</th><th>Labs</th></tr></thead><tbody>" +
   RANGES.map(c => `<tr>
     <td><a href="${esc(c.url)}"><b>${esc(c.code)}</b></a> ${esc(c.court)}</td>
-    <td>${esc(c.examen)}</td><td class="num">${c.questions}</td><td class="num">${c.labs || "Aucun"}</td>
+    <td>${esc(c.examen)}${c.avis ? `<span class="retrait">${esc(c.avis.titre)}</span>` : ""}</td><td class="num">${c.questions}</td><td class="num">${c.labs || "Aucun"}</td>
   </tr>`).join("") + "</tbody>";
 </script>
 </body>

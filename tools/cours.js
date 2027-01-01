@@ -24,7 +24,7 @@ const PARCOURS = [
       ["Examen blanc", "certifs/terraform/index.html", "Simulateur Terraform Associate"]
     ]},
   { n: 3, titre: "Azure en profondeur", duree: "3 à 4 semaines", couleur: "azure",
-    quoi: "AZ-104 d'abord (l'administration), puis AZ-305 (la conception) ou AZ-400 (la chaîne de livraison).",
+    quoi: "AZ-104 d'abord (l'administration), puis AZ-305 (la conception). L'AZ-400 (la chaîne de livraison) est retiré le 1er février 2027.",
     faire: [
       ["Lire", "etude.html#azure", "Fiche Azure"],
       ["S'entraîner", "certifs/az104/index.html", "AZ-104 : 3 niveaux + 10 labs"],
@@ -115,7 +115,7 @@ const EXTERNE = [
   ]},
   { g: "Labs et bacs à sable", l: [
     { t: "Google Cloud Skills Boost", u: "https://www.cloudskillsboost.google/", d: "Labs guidés sur un vrai projet temporaire ; le parcours Cloud DevOps Engineer suit le programme du PCDE.", k: "labs" },
-    { t: "Microsoft Learn", u: "https://learn.microsoft.com/training/", d: "Modules officiels avec bac à sable Azure gratuit, alignés sur AZ-104, AZ-305 et AZ-400.", k: "cours" },
+    { t: "Microsoft Learn", u: "https://learn.microsoft.com/training/", d: "Modules officiels avec bac à sable Azure gratuit, alignés sur AZ-104 et AZ-305.", k: "cours" },
     { t: "AWS Skill Builder", u: "https://skillbuilder.aws/", d: "Cours officiels AWS, dont des parcours gratuits et les examens blancs officiels.", k: "cours" },
     { t: "Killercoda", u: "https://killercoda.com/", d: "Terminaux Kubernetes et Linux prêts à l'emploi, idéals pour les drills du CKA.", k: "labs" },
     { t: "Play with Docker", u: "https://labs.play-with-docker.com/", d: "Un démon Docker dans le navigateur, sans rien installer.", k: "labs" }

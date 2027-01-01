@@ -26,6 +26,9 @@ header.top h1 span{color:var(--fam,var(--accent))}
 .home p.sub{margin:0 0 20px;color:var(--muted);max-width:70ch}
 .exam-banner{margin:0 0 14px;padding:15px 18px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:14.5px;color:var(--muted)}
 .exam-banner b{color:var(--ink)}
+.avis{margin:0 0 20px;padding:15px 18px;border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:10px;background:var(--warn-soft);font-size:14.5px;line-height:1.55;color:var(--muted)}
+.avis b{color:var(--warn);font-size:15.5px}
+.avis p{margin:6px 0 0;max-width:76ch} .avis a{color:var(--accent)}
 .weights{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:12px 0 0;font-size:14px}
 .weights .wv{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
 
